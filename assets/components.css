@@ -815,3 +815,58 @@ body[data-theme="night"] .app-header{background:color-mix(in srgb,#151820 92%,tr
 body[data-theme="night"] .audio-dock{background:#151820}
 body[data-theme="night"] .recent-row{background:rgba(255,255,255,.04)}
 @media (max-width:1023px){.cat-chip{padding:12px 14px;min-height:44px}}
+
+/* ===== تجربة القراءة ===== */
+body[data-page="reader"]{--bg:#FAF7F0;--text:#2A2521;--text-strong:#1F1B18;--card:rgba(255,255,255,.62);--border:rgba(42,37,33,.10);--border-strong:rgba(42,37,33,.18);--muted:#6B6259;--muted-2:#8A8076;--input-bg:rgba(42,37,33,.04);--accent-ink:#1d4ed8}
+body[data-page="reader"] .reader-content{max-width:620px;margin:0 auto;padding:8px 24px 72px}
+body[data-page="reader"] .reader-block{font-size:var(--reader-size);line-height:2;margin:0 0 1.4em;padding:0 0 0 2px;border-radius:0;background:none!important;box-shadow:none!important}
+body[data-page="reader"] .reader-block.is-speaking{background:rgba(217,119,6,.06)!important;box-shadow:none!important}
+body[data-page="reader"] .reader-block mark{background:rgba(217,119,6,.18);border-bottom:0}
+body[data-page="reader"] .paragraph-play{border:0;background:transparent;color:var(--muted-2);opacity:.5}
+body[data-page="reader"] .reader-block:hover .paragraph-play{opacity:1;color:var(--c-gold)}
+body[data-page="reader"] .bookmark-mini{opacity:0}
+body[data-page="reader"] .reader-block:hover .bookmark-mini{opacity:.55}
+body[data-page="reader"] .reader-toolbar{background:transparent;border-bottom:1px solid var(--border);box-shadow:none;padding:6px 0}
+body[data-page="reader"] .toolbar-group{background:transparent;border-color:transparent}
+body[data-page="reader"] .toolbar-group button[aria-pressed="true"]{background:rgba(42,37,33,.08);color:#1d4ed8}
+body[data-page="reader"] .chapter-divider{background:none;color:var(--text-strong);border:0;border-top:1px solid var(--border);border-radius:0;padding:28px 0 8px;margin-bottom:18px;min-height:0}
+body[data-page="reader"] .chapter-divider h2{color:var(--text-strong);font-family:var(--display);font-size:22px;font-weight:700;max-width:none}
+body[data-page="reader"] .chapter-divider .eyebrow{color:var(--c-gold);letter-spacing:.08em}
+body[data-page="reader"] .chapter-bookmark{background:transparent;border-color:var(--border);color:var(--muted)}
+body[data-page="reader"] .reader-chapter{margin:0 0 56px}
+body[data-page="reader"] .chapter-divider + .reader-block{font-weight:700;color:var(--text-strong)}
+body[data-page="reader"] .reader-heading{border-bottom:0;padding-bottom:4px}
+body[data-page="reader"] .reader-heading p{display:none}
+body[data-page="reader"] .reader-heading h1{font-size:20px}
+body[data-page="reader"] .crumbs{margin:0 0 6px}
+body[data-page="reader"] .audio-dock{background:#FFFDF8;border-top:1px solid var(--border);box-shadow:0 -10px 30px rgba(42,37,33,.08)}
+.toc-back{display:flex;align-items:center;min-height:40px;margin:0 0 8px;padding:0 10px;border-radius:10px;background:rgba(37,99,235,.06);color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none}
+
+/* وضع التركيز */
+body.focus-mode .app-header,body.focus-mode .tabbar,body.focus-mode .reader-toolbar,body.focus-mode .reader-heading,body.focus-mode .reader-toc,body.focus-mode .site-footer{display:none!important}
+body.focus-mode .app-main{padding:0}
+body.focus-mode.focus-peek .reader-toolbar{display:flex!important;position:sticky;top:0;background:color-mix(in srgb,#FAF7F0 94%,transparent);backdrop-filter:blur(12px)}
+
+/* الهيدر: مسافات موحدة */
+.app-header{gap:12px;padding:0 24px}
+.header-actions{gap:12px}
+.header-actions .icon-button,.header-actions .avatar{width:36px;height:36px;display:grid;place-items:center}
+.app-header .brand{margin-inline-end:4px}
+.app-header [data-back]{width:36px;height:36px}
+
+/* عناوين الأقسام: قاعدة واحدة */
+.section-heading{justify-content:flex-start;margin:32px 0 16px;gap:10px}
+.section-heading h2{font-size:20px;font-weight:700}
+
+/* شبكة الكروت */
+.book-grid{align-items:stretch;gap:16px}
+.book-grid>.book-card{height:100%}
+.bento-grid{gap:16px;align-items:stretch}
+.book-card,.bento-card{display:flex;flex-direction:column}
+@media (max-width:1023px){
+  .section-heading{margin:24px 0 12px}
+  .app-header{padding:0 14px;gap:10px}
+  .header-actions{gap:8px}
+  body[data-page="reader"] .reader-content{padding:8px 16px 96px}
+  body[data-page="reader"] .reader-block{line-height:1.95;margin-bottom:1.3em}
+}
