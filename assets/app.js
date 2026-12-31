@@ -19,11 +19,12 @@ let catalog=[],book=null,audioMap={};
 const CATS={'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
  'أذكار':{c:'#F59E0B',i:'sun'},'قصص':{c:'#F97316',i:'library'},'حديث':{c:'#0EA5E9',i:'book'},
  'تفسير':{c:'#10B981',i:'book'},'رقائق':{c:'#EC4899',i:'flame'}};
-const COVER_IMGS=Array.from({length:13},(_,i)=>`${base}assets/img/cover-${String(i+1).padStart(2,'0')}.webp`);
+const IMG_ROOT=new URL(base+'assets/img/',location.href).href;
+const COVER_IMGS=Array.from({length:13},(_,i)=>`${IMG_ROOT}cover-${String(i+1).padStart(2,'0')}.webp`);
 const hashOf=b=>Math.abs(String(b.slug||b.title||'x').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0));
 const coverImg=b=>COVER_IMGS[hashOf(b)%COVER_IMGS.length];
-const HERO_IMG=`${base}assets/img/hero-1600.webp`;
-const SECTION_IMGS=[1,2,3,4].map(i=>`${base}assets/img/card-0${i}.webp`);
+const HERO_IMG=`${IMG_ROOT}hero-1600.webp`;
+const SECTION_IMGS=[1,2,3,4].map(i=>`${IMG_ROOT}card-0${i}.webp`);
 const catOf=b=>CATS[b.category]||{c:'#A9834B',i:'book'};
 function starPath(cx,cy,r,points=8){let p='';for(let k=0;k<points*2;k++){const rr=k%2?r*.45:r;const a=Math.PI*k/points-Math.PI/2;p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)}return p+'Z'}
 function coverPattern(seed){const n=Math.abs(seed)%4;let g='';const step=44;for(let y=step/2;y<200;y+=step){for(let x=step/2;x<200;x+=step){const off=(Math.round(y/step)%2)*step/2;g+=`<path d="${starPath(x+off,y,n===1?15:n===2?11:13,n===3?6:8)}" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/>`}}return g}
