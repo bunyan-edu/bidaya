@@ -425,3 +425,19 @@ body{animation:pagefade 150ms ease both}
 
 /* شرح وتيسير */
 .book-source{margin:10px 0 0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--input-bg);color:var(--muted);font-size:12px;line-height:1.9}
+
+/* أيقونات */
+.sidebar-cta svg{width:16px;height:16px;flex:0 0 16px}
+.sidebar-cta{height:44px}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px}
+.button-primary svg,.button-secondary svg,.button-quiet svg,.icon-button svg{width:14px;height:14px;flex:0 0 14px}
+.stat-ico svg{width:20px;height:20px}
+.hero-cover{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:4px}
+.hero-cover svg{width:18px;height:18px;opacity:.85}
+.hero-cover strong{font-size:10.5px}
+.book-cover{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
+.book-cover svg{width:18px;height:18px;opacity:.8;flex:0 0 auto}
+.book-cover-title{display:block;margin:auto 0;font-size:12.5px}
+.book-cover-author{display:block;margin-top:0}
+.dock-play svg{width:14px;height:14px}
+.search-icon svg{width:16px;height:16px}
