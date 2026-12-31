@@ -916,3 +916,6 @@ body.sheet-open{overflow:hidden}
 
 /* سطر مصدر الغلاف: شريحة مقروءة على الصورة */
 .book-hero-cover .sp-credit{display:inline-block;margin:8px auto 0;padding:5px 12px;border-radius:999px;background:rgba(8,10,16,.72);color:rgba(255,255,255,.86)!important;font-size:var(--fs-micro);line-height:1.45;text-align:center;max-width:270px}
+
+/* سطر المصدر: شريط ثابت أسفل صورة السبريد (لا يغطي الغلاف) */
+.book-hero-cover .sp-credit{position:absolute;inset:auto 0 0 0;display:block;margin:0;max-width:none;border-radius:0;padding:6px 10px;background:rgba(8,10,16,.82);color:rgba(255,255,255,.9)!important;font-size:var(--fs-micro);line-height:1.45;text-align:center;z-index:2}
