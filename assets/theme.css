@@ -540,3 +540,36 @@ body[data-theme="night"] .ico-circle{box-shadow:inset 0 1px 0 rgba(255,255,255,.
 .spread-cover.real{aspect-ratio:3/4;overflow:hidden;border-radius:4px;background:#0e1016;box-shadow:0 30px 60px -18px rgba(0,0,0,.82);display:block;padding:0}
 .spread-cover.real img{width:100%;height:100%;object-fit:cover;display:block}
 .spread-cover.real .sp-credit{position:absolute;bottom:0;left:0;right:0;padding:6px 8px;font-size:9px;line-height:1.3;color:rgba(255,255,255,.85);background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
+
+/* ============================================================
+   PASS 3 — القارئ على الهاتف: قياس مريح للإبهام
+   ============================================================ */
+@media (max-width:767px){
+  /* النص: ١٧px بسطر ١٫٩ وهامش أوسع — كان ١٨px بتباعد ٢٫٢٤ يستهلك الشاشة */
+  body[data-page="reader"] .reader-block,
+  body[data-page="reader"] .reader-block:first-of-type{
+    font-size:17px!important;line-height:1.9!important;margin:0 0 1.02em!important}
+  body[data-page="reader"] .reader-content{padding:6px 15px 104px}
+  /* عنوان الصفحة: اسم الكتاب بدل كلمة «القارئ» */
+  body[data-page="reader"] .reader-heading{padding:10px 15px 6px}
+  body[data-page="reader"] .reader-heading h1{display:none}
+  body[data-page="reader"] .reader-heading .eyebrow{
+    font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.02em;
+    color:var(--text-strong);text-transform:none}
+  body[data-page="reader"] .reader-heading-row{align-items:center;gap:10px;flex-wrap:nowrap}
+  body[data-page="reader"] .reader-heading-row>div{min-width:0}
+  /* زر السماع: قرص صغير بدل شريط يعرض الشاشة كله */
+  body[data-page="reader"] .reader-heading-row .button-primary{
+    width:auto!important;flex:0 0 auto;height:38px;padding:0 12px;border-radius:11px;font-size:12.5px}
+  body[data-page="reader"] .reader-heading-row .button-primary span{display:none}
+  /* صناديق الشرح والملاحظات: أكبر قليلًا وأوضح */
+  body[data-page="reader"] .note-box,
+  body[data-page="reader"] .ghaz-box,
+  body[data-page="reader"] .ayah-box{font-size:15px!important;line-height:1.85!important}
+  body[data-page="reader"] .reader-block.type-legend,
+  body[data-page="reader"] .reader-block.type-toc{font-size:14px!important;line-height:1.85!important}
+  body[data-page="reader"] .reader-block.type-narr{font-size:13.5px!important;line-height:1.85!important}
+  /* فواصل الفصول: أقرب للنص */
+  body[data-page="reader"] .chapter-divider{margin:26px 0 14px;padding-bottom:12px}
+  body[data-page="reader"] .chapter-divider h2{font-size:23px;line-height:1.28}
+}
