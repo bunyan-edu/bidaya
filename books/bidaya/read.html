@@ -3,34 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17130F">
+  <meta name="theme-color" content="#f2f4f9">
   <meta name="app-base" content="../../">
   <title>قارئ بداية الهداية | مكتبة بنيان</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../../assets/tokens.css"><link rel="stylesheet" href="../../assets/components.css">
+  <meta name="description" content="قارئ بداية الهداية مع الصوت والتظليل والملاحظات.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
   <script defer src="../../assets/app.js"></script>
 </head>
 <body data-page="reader" data-slug="bidaya">
   <div class="reading-progress" aria-hidden="true"><span></span></div>
-  <header class="topbar reader-topbar">
-    <a class="brand" href="../../" aria-label="مكتبة بنيان، الرئيسية">
-      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 42V22a17 17 0 0 1 34 0v20M14 42V23a10 10 0 0 1 20 0v19M20 42V25a4 4 0 0 1 8 0v17M4 42h40M21 8h6M24 5v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <span><strong>بنيان</strong><small>مكتبة عربية</small></span>
-    </a>
-    <div class="global-search-wrap">
-      <label class="search-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" autocomplete="off" placeholder="ابحث في الكتب والفصول" aria-label="ابحث في الكتب والفصول"><kbd>بحث</kbd></label>
-      <div id="search-results" class="search-results" hidden></div>
-    </div>
-    <nav class="top-actions" aria-label="التنقل">
-      <a class="top-link" href="../../">المكتبة</a>
-      <button class="top-link" type="button" data-open-panel="saved">محفوظاتي</button>
-      <button class="top-link" type="button" data-open-panel="favorites">المفضلة</button>
-    </nav>
-  </header>
-  <main id="app" class="app-main reader-app" tabindex="-1"></main>
-  <footer class="site-footer"><span class="footer-mark">بنيان</span><span>قراءة هادئة، ومعرفة تبني.</span><a href="./">العودة للمكتبة</a></footer>
+  <div class="app">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+      <header class="app-header" id="app-header"></header>
+      <div id="app"></div>
+      <footer class="site-footer">
+        <span class="footer-mark">بنيان</span>
+        <span>شرح وتيسير من إعداد بنيان، والنص الأصلي لكتابه وطبعته المذكورة في صفحة كل كتاب.</span>
+        <a href="../../">المكتبة</a>
+      </footer>
+    </main>
+  </div>
   <div id="modal-root"></div>
   <audio id="audio-engine" preload="none"></audio>
 </body>
