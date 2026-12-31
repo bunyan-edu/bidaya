@@ -103,7 +103,7 @@ body{
 .hero-card::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(9,11,16,.88),rgba(9,11,16,.42) 58%,rgba(9,11,16,.16));pointer-events:none}
 .hero-card>*{position:relative;z-index:1}
 .hero-badge{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
-.hero .stat-card{grid-column:span 4!important;justify-content:space-between;min-height:0}
+.hero .stat-card{grid-column:span 2!important;justify-content:space-between;min-height:0}
 .hero-track{background:rgba(255,255,255,.25)}
 .hero-track span{background:#fff}
 .hero-card .button-secondary{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(10px)}
@@ -236,6 +236,7 @@ body[data-page="reader"] .reader-block.is-speaking{background:rgba(245,158,11,.1
 .book-hero-cover{position:relative;min-height:340px;background-color:#0B0E14;background-size:cover;background-position:center;display:grid;place-items:center;padding:24px}
 
 .book-hero-cover .book-cover{position:relative;z-index:1;box-shadow:0 30px 60px -30px #000}
+.spread-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.1)}
 .book-hero h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,52px);line-height:1.04;letter-spacing:-.02em;margin:8px 0 12px}
 .book-hero .book-source{border-inline-start:2px solid var(--primary);padding-inline-start:12px;font-size:13px}
 .book-hero .stat-pill{border-radius:2px}
