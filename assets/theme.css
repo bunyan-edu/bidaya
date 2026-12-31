@@ -791,3 +791,6 @@ body.sheet-open{overflow:hidden}
 .sheet-cats .sheet-opt{height:40px;display:inline-flex;align-items:center;gap:6px}
 .sheet-cats .sheet-opt i{font-style:normal;opacity:.7;font-size:var(--fs-micro)}
 .sheet-cats .sheet-opt.active{background:var(--primary);color:#fff}
+/* زخرفة زاوية الكارت: خلف القلب وخفيفة جدًا */
+.book-card .orn-corner{width:20px;height:20px;opacity:.16;z-index:0;top:4px;inset-inline-start:4px}
+.book-card .card-top-row{position:relative;z-index:1}
