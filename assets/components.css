@@ -770,3 +770,4 @@ body[data-theme="night"] .ico-circle.gold{background:rgba(217,119,6,.15);color:#
 }
 .reader-controls button[data-last-pos]>svg{display:block;width:18px;height:18px}
 @media (min-width:1024px){.reader-controls button[data-last-pos]{width:36px;padding:0}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
