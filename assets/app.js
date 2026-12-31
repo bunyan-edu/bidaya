@@ -20,7 +20,7 @@ return `<div class="book-cover cv" data-v="${v}" style="--cover:${c};--cv-top:${
 const ORNAMENT=`<svg class="ornament" viewBox="0 0 120 16" aria-hidden="true"><path d="M4 8h34M82 8h34" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M60 2l4.5 6L60 14l-4.5-6z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="45" cy="8" r="2" fill="currentColor"/><circle cx="75" cy="8" r="2" fill="currentColor"/></svg>`;function skeleton(){const app=$('#app');if(!app)return;app.innerHTML='<div class="skel-wrap" aria-hidden="true"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div>'}
 function navLinks(){return `<a class="top-link ${page==='library'?'active':''}" href="${base}">المكتبة</a><a class="top-link ${page==='personal'?'active':''}" href="${base}my-library.html">مكتبتي</a><a class="top-link ${page==='stats'?'active':''}" href="${base}statistics.html">إحصائياتي</a><a class="top-link ${page==='highlights'?'active':''}" href="${base}highlights.html">تظليلاتي</a>`}
 /* ===== Lucide (inline, 1.75) ===== */
-const LUCIDE={bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+const LUCIDE={filter:'<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   book:'<svg class="lucide lucide-book" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />',
   layout_grid:'<svg class="lucide lucide-layout-grid" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
   chart_no_axes_column:'<svg class="lucide lucide-chart-no-axes-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="18" x2="18" y1="20" y2="10" /> <line x1="12" x2="12" y1="20" y2="4" /> <line x1="6" x2="6" y1="20" y2="14" />',
@@ -205,7 +205,7 @@ function renderHome(){let app=$('#app');
    <p class="lib-standfirst">مجلة شروح وتيسير — مكتبة الكتب الإسلامية والتربوية</p>
    <div class="lib-searchbar">
      <div class="lib-search"><span class="lib-search-ico">${ico('search')}</span><input id="lib-q" type="search" placeholder="ابحث في كتب المكتبة، المؤلفين، أو الشروح…" aria-label="ابحث في المكتبة"></div>
-     <button class="lib-filter" type="button" aria-label="تصفية النتائج">${ico('align_justify')}</button>
+     <button class="lib-filter" type="button" aria-label="تصفية النتائج">${ico('filter')}</button>
    </div>
    <div class="lib-tabs" role="group" aria-label="أقسام المكتبة"><button class="lib-tab active" data-cat="">الكل <i>(${arabic(catalog.length)})</i></button>${cats.map(c=>`<button class="lib-tab" data-cat="${esc(c)}">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}</div>
  </section>
