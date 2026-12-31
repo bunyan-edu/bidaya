@@ -885,3 +885,22 @@ body.sheet-open{overflow:hidden}
   .book-tools>a[href*="resume"]{grid-column:1/-1}
   .credits-list li,.credits-lead,.credits-intro{text-align:start}
 }
+
+/* ===== الموبايل: القارئ — شريط أدوات واحد نظيف ونص بهامش مريح ===== */
+@media(max-width:767px){
+  body[data-page="reader"] .reader-toolbar{flex-wrap:nowrap;overflow:visible;gap:4px;padding:8px 14px}
+  body[data-page="reader"] .toolbar-group:nth-child(n+2){display:none}
+  body[data-page="reader"] .toolbar-group{height:42px;padding:2px}
+  body[data-page="reader"] .toolbar-group button{width:40px;height:40px;min-width:40px}
+  body[data-page="reader"] .reader-controls{height:42px;gap:4px;margin-inline-start:auto}
+  body[data-page="reader"] .reader-controls button{width:40px;height:40px;min-width:40px;border-radius:11px}
+  body[data-page="reader"] .rt-more{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border-radius:11px;border:1px solid var(--border);background:var(--panel);font-size:var(--fs-h3);line-height:1}
+  body[data-page="reader"] .reader-content{padding:14px 18px 104px}
+  body[data-page="reader"] .reader-block{padding:2px 0;margin-bottom:1.05em}
+  body[data-page="reader"] .reader-block[data-has-audio="true"]{padding-inline-start:0}
+  body[data-page="reader"] .chapter-divider p{color:var(--muted)}
+  body[data-page="reader"] .chapter-divider{margin:22px 0 12px;padding-bottom:10px}
+  body[data-page="reader"] .reader-heading-row{gap:8px}
+  body[data-page="reader"] .reader-heading-row .button-primary{width:100%;height:42px;justify-content:center}
+  body[data-page="reader"] .reader-heading-row .button-primary span{display:inline}
+}
