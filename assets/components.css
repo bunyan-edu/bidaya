@@ -768,3 +768,5 @@ body[data-theme="night"] .ico-circle.gold{background:rgba(217,119,6,.15);color:#
   .goal-card .big-number{font-size:20px}
   .recent-row{padding:12px}
 }
+.reader-controls button[data-last-pos]>svg{display:block;width:18px;height:18px}
+@media (min-width:1024px){.reader-controls button[data-last-pos]{width:36px;padding:0}}
