@@ -677,3 +677,6 @@ body[data-theme="night"] .ico-circle{box-shadow:inset 0 1px 0 rgba(255,255,255,.
   .card-actions .button-primary,.card-actions .button-secondary,.card-actions .soon{font-size:10.5px;padding:0 4px;white-space:nowrap}
   .card-actions{gap:4px}
 }
+/* الغلاف: لا إطار أسود أثناء التحميل — خلفية هادئة بنفس النسبة */
+.book-cover.real{background:linear-gradient(135deg,var(--input-bg),color-mix(in srgb,var(--primary) 7%,var(--input-bg)))}
+.book-cover.real img{opacity:1!important;transition:none!important}
