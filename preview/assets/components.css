@@ -87,14 +87,14 @@ mark{background:rgba(250,204,21,.45);color:inherit;border-radius:3px;padding:0 .
 .button-quiet:hover{border-color:var(--accent);color:var(--accent-ink)}
 .icon-button{width:34px;min-width:34px;height:34px;padding:0;border-color:var(--border);background:var(--input-bg);color:var(--muted)}
 .icon-button:hover{color:var(--accent-ink);border-color:var(--accent)}
-.icon-button[aria-pressed="true"]{color:var(--rose);border-color:rgba(225,29,72,.4)}
+.icon-button[aria-pressed="true"]{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 40%,transparent);background:var(--primary-soft)}
 
 /* ===== الرقائق ===== */
 .pills,.category-strip{display:flex;align-items:center;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
 .pills::-webkit-scrollbar,.category-strip::-webkit-scrollbar{display:none}
 .pill,.category-chip{flex:0 0 auto;padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);color:var(--muted);font-size:var(--fs-caption);font-weight:600;transition:all var(--t)}
 .pill:hover,.category-chip:hover{border-color:var(--accent);color:var(--accent-ink)}
-.pill.active,.category-chip[aria-pressed="true"]{background:#0f172a;border-color:#0f172a;color:#fff;box-shadow:var(--shadow)}
+.pill.active,.category-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:var(--shadow)}
 body[data-theme="night"] .pill.active{background:var(--accent);border-color:var(--accent)}
 .eyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--accent-ink);font-size:var(--fs-micro);font-weight:700;letter-spacing:.02em}
 .section-heading{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:14px 0 8px}
@@ -130,14 +130,14 @@ body[data-theme="night"] .pill.active{background:var(--accent);border-color:var(
 .stat-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:var(--radius-md)}
 .stat-ico svg{width:20px;height:20px}
 .stat-ico.emerald{background:rgba(16,185,129,.15);color:#059669}
-.stat-ico.purple{background:rgba(147,51,234,.15);color:#9333ea}
+.stat-ico.purple{background:var(--primary-soft);color:var(--primary)}
 .stat-ico.amber{background:rgba(245,158,11,.15);color:#d97706}
 .stat-card .stat-label{margin:10px 0 0;font-size:var(--fs-micro);font-weight:500;color:var(--muted)}
 .stat-card .stat-value{display:flex;align-items:baseline;gap:6px;margin-top:2px}
 .stat-card .stat-value strong{font-family:var(--display);font-size:var(--fs-h1);font-weight:800;color:var(--text-strong)}
 .stat-card .stat-value small{font-size:var(--fs-micro);font-weight:600}
 .stat-card .stat-value small.emerald{color:#059669}
-.stat-card .stat-value small.purple{color:#9333ea}
+.stat-card .stat-value small.purple{color:var(--primary)}
 .stat-card .stat-value small.amber{color:#d97706}
 
 /* ===== شبكة الكتب ===== */
@@ -775,7 +775,7 @@ body[data-theme="night"] .ico-circle.gold{background:rgba(217,119,6,.15);color:#
 .recent-copy small{font-size:var(--fs-micro);color:var(--muted)}
 .recent-pct{margin-inline-start:auto;font-size:var(--fs-caption);font-weight:700;color:var(--c-blue);font-variant-numeric:tabular-nums}
 .bookmark-mini .icon{width:15px;height:15px}
-.bookmark-mini[aria-pressed="true"]{color:var(--c-blue);opacity:1}
+.bookmark-mini[aria-pressed="true"]{color:var(--primary);opacity:1}
 @media (max-width:1279px){.goals-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1023px){
   .goals-grid{grid-template-columns:1fr}
@@ -1119,4 +1119,205 @@ body{line-height:1.7}
 @media(max-width:720px){
   .lib-tabs{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%);
             mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%)}
+}
+/* ===== إيقاع بصري ومقياس مسافات واحد ===== */
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--sp-8:64px;
+  --gap-section:clamp(28px,4.5vw,56px);
+  --cover-shadow:0 1px 2px rgba(31,27,24,.10),0 10px 24px -12px rgba(31,27,24,.45);
+  --cover-shadow-hover:0 2px 4px rgba(31,27,24,.12),0 18px 34px -14px rgba(31,27,24,.55);
+}
+.shelf-block{margin-top:var(--gap-section)}
+.shelf-block:first-of-type{margin-top:clamp(18px,3vw,32px)}
+.shelf-head{margin-bottom:var(--sp-4)}
+.shelf-note{margin-bottom:var(--sp-4)}
+.home-rail{margin-top:var(--gap-section);gap:var(--sp-4)}
+#app>.lib-head{padding-bottom:clamp(16px,2.4vw,28px)}
+
+/* ===== الغلاف: حد رقيق، ظل متدرّج، تفاعل واضح ===== */
+.book-cover{position:relative;border:1px solid rgba(31,27,24,.12);
+  box-shadow:var(--cover-shadow);
+  transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s ease,border-color .22s ease}
+.book-card:hover .book-cover,.cover-link:focus-visible .book-cover{transform:translateY(-3px);box-shadow:var(--cover-shadow-hover);border-color:rgba(31,27,24,.2)}
+.book-card:active .book-cover{transform:translateY(-1px) scale(.995)}
+/* الكتاب اللي بتقرأه: توهّج بنفسجي خفيف */
+.book-card:has(.card-progress) .book-cover{
+  box-shadow:0 0 0 2px rgba(91,75,214,.26),0 10px 26px -12px rgba(91,75,214,.45),var(--cover-shadow)}
+.soon-cover{border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(31,27,24,.10)}
+@media(max-width:720px){
+  :root{--gap-section:34px}
+  .book-cover{box-shadow:0 1px 2px rgba(31,27,24,.10),0 6px 16px -10px rgba(31,27,24,.4)}
+}
+@media(prefers-reduced-motion:reduce){
+  .book-cover{transition:none}
+  .book-card:hover .book-cover{transform:none}
+}
+/* ===== P0 القارئ: أشرطة صلبة ===== */
+body[data-page="reader"] .app-header{
+  background:var(--bg)!important;border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 rgba(31,27,24,.04),0 10px 24px -22px rgba(31,27,24,.8);z-index:70}
+body[data-page="reader"] .reader-toolbar{
+  background:var(--bg)!important;border-bottom:1px solid var(--border);
+  box-shadow:0 10px 22px -22px rgba(31,27,24,.8);z-index:65}
+@media(min-width:721px){body[data-page="reader"] .reader-toolbar{top:64px}}
+@media(max-width:720px){body[data-page="reader"] .reader-toolbar{top:0}}
+
+/* P0: السطر التعريفي تحت عنوان الفصل — تباين AA في الثيمات الثلاثة */
+body[data-page="reader"] .chapter-divider p{color:var(--muted);opacity:1;font-size:var(--fs-caption)}
+
+/* ===== P0: وضع التركيز ===== */
+body.focus-mode .sidebar,
+body.focus-mode .app-sidebar,
+body.focus-mode aside.sidebar,
+body.focus-mode .crumbs,
+body.focus-mode .reader-heading,
+body.focus-mode .reading-progress{display:none!important}
+body.focus-mode .app-main{padding:0}
+body.focus-mode .reader-shell{grid-template-columns:minmax(0,1fr)!important}
+body.focus-mode .reader-content{padding-top:64px}
+#focus-exit{
+  position:fixed;z-index:95;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;
+  display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--border-strong,var(--border));background:var(--bg);color:var(--text);
+  font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  box-shadow:0 10px 26px -14px rgba(31,27,24,.5)}
+body.focus-mode #focus-exit{display:inline-flex}
+#focus-exit:hover{border-color:var(--primary);color:var(--primary)}
+#focus-exit:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* ===== P0: وقت المشغل في RTL ===== */
+.dock-time{direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:baseline;gap:4px}
+#audio-cur,#audio-dur{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.dock-close{width:44px;height:44px;min-width:44px;display:grid;place-items:center;border:0;border-radius:12px;
+  background:transparent;color:var(--muted);cursor:pointer}
+.dock-close:hover{background:var(--input-bg);color:var(--text)}
+.dock-close:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* ===== P1: شريط قارئ واحد بدل ثلاث طبقات ===== */
+body[data-page="reader"] .app-header{display:none!important}
+.reader-bar{position:sticky;top:0;z-index:72;display:flex;align-items:center;gap:12px;
+  padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--border);
+  box-shadow:0 10px 22px -24px rgba(31,27,24,.9)}
+.reader-back,.reader-bar-listen{display:grid;place-items:center;width:44px;height:44px;min-width:44px;
+  border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--text);cursor:pointer}
+.reader-back:hover,.reader-bar-listen:hover{border-color:var(--primary);color:var(--primary)}
+.reader-back:focus-visible,.reader-bar-listen:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.reader-bar-title{flex:1;min-width:0;font-family:var(--display);font-size:16px;font-weight:700;color:var(--text-strong);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+body[data-page="reader"] .reader-toolbar{top:60px}
+@media(max-width:720px){body[data-page="reader"] .reader-toolbar{top:60px}}
+body.focus-mode .reader-bar{display:none!important}
+body.focus-mode .reader-content{padding-top:24px}
+/* ===== P1: شريط أدوات القارئ كأزرار حقيقية ===== */
+.reader-toolbar{gap:10px;flex-wrap:wrap}
+.reader-toolbar .toolbar-group{border:1px solid var(--border);border-radius:12px;background:var(--input-bg);
+  padding:3px;gap:2px;height:auto}
+.reader-toolbar .toolbar-group button{min-height:38px;padding:0 10px;border-radius:9px;color:var(--text);
+  font-size:14px;font-weight:600;background:transparent}
+.reader-toolbar .toolbar-group button:hover{background:var(--bg)}
+.reader-toolbar .toolbar-group button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.reader-toolbar .toolbar-group button[aria-pressed="true"] svg{stroke:#fff}
+.rt-readout{font-family:var(--ui);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;
+  padding:0 4px;font-variant-numeric:tabular-nums}
+.rt-reset{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:transparent;
+  color:var(--text);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rt-reset:hover{border-color:var(--primary);color:var(--primary)}
+.rt-reset:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(max-width:1023px){.rt-readout,.rt-reset{display:none}}
+/* فصول الكتاب: درج مغلق افتراضيًا على الديسكتوب، والزر يفتحه فعليًا */
+@media(min-width:1024px){
+  body[data-page="reader"] .reader-shell{grid-template-columns:minmax(0,1fr)}
+  body[data-page="reader"] .reader-toc{display:none}
+  body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1fr) 272px}
+  body[data-page="reader"].toc-open .reader-toc{display:block}
+  body[data-page="reader"] [data-reader-toc][aria-pressed="true"]{background:var(--primary);color:#fff;border-color:transparent}
+}
+.reader-bar{direction:rtl}
+/* ===== إصلاح: الثيمات داخل القارئ (كانت تتغطى ببلوك ألوان القارئ) ===== */
+body[data-page="reader"][data-theme="night"]{
+  --bg:#171310;--panel:#1E1915;--card:rgba(255,255,255,.045);--card-solid:#1E1915;
+  --text:#E9E2D6;--text-strong:#F6F0E6;--border:rgba(233,226,214,.13);--border-strong:rgba(233,226,214,.22);
+  --muted:#BDB2A2;--muted-2:#948A7C;--input-bg:rgba(255,255,255,.05);--accent-ink:#E8D5B0;
+  background-image:none!important;background-color:var(--bg)}
+body[data-page="reader"][data-theme="night"] .reader-block,
+body[data-page="reader"][data-theme="night"] .chapter-divider h2{color:var(--text)}
+body[data-page="reader"][data-theme="night"] .chapter-divider p{color:var(--muted)}
+body[data-page="reader"][data-theme="sepia"]{
+  --bg:#EFE0C6;--panel:#F7ECD8;--card:rgba(255,255,255,.55);--card-solid:#F7ECD8;
+  --text:#3B3228;--text-strong:#241E18;--border:rgba(59,50,40,.16);--border-strong:rgba(59,50,40,.26);
+  --muted:#5B5348;--muted-2:#7A6F60;--input-bg:rgba(59,50,40,.05);--accent-ink:#8F6C3A;
+  background-image:none!important;background-color:var(--bg)}
+body[data-page="reader"][data-theme="sepia"] .reader-block,
+body[data-page="reader"][data-theme="sepia"] .chapter-divider h2{color:var(--text)}
+body[data-page="reader"][data-theme="sepia"] .chapter-divider p{color:var(--muted)}
+/* ===== P1: مؤشر تقدم + اسم الفصل في شريط القارئ ===== */
+.reader-bar-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.reader-bar-main .reader-bar-title{flex:none;width:100%;text-align:center}
+.rb-chapter{display:block;width:100%;text-align:center;font-family:var(--ui);font-size:11px;font-weight:500;
+  color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-pct{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--muted);min-width:34px;text-align:center;
+  font-variant-numeric:tabular-nums}
+body[data-page="reader"] .reading-progress{height:2px;background:transparent}
+body[data-page="reader"] .reading-progress span{background:var(--primary);opacity:.9}
+@media(max-width:400px){.rb-chapter{font-size:10px}}
+.rb-pct{padding:2px 8px;border-radius:999px;background:var(--input-bg);min-width:auto}
+.reader-bar{gap:8px}
+/* ===== P1-11/12: أزرار الفقرة في مساحة مخصصة وظاهرة دائمًا ===== */
+body[data-page="reader"] .reader-block{padding-inline:38px 38px!important;padding-block:2px}
+body[data-page="reader"] .paragraph-play{
+  inset-inline-start:0;top:2px;width:32px;height:32px;min-width:32px;min-height:32px;
+  border:1px solid var(--border)!important;border-radius:50%;background:var(--bg);
+  color:var(--muted);opacity:.55;transition:opacity .18s ease,color .18s ease,border-color .18s ease}
+body[data-page="reader"] .reader-block:hover .paragraph-play,
+body[data-page="reader"] .paragraph-play:focus-visible{opacity:1;color:var(--primary);border-color:var(--primary)!important}
+body[data-page="reader"] .bookmark-mini{
+  inset-inline-end:0;top:2px;width:32px;height:32px;min-width:32px;min-height:32px;
+  border:1px solid var(--border);border-radius:50%;background:var(--bg);opacity:.55}
+body[data-page="reader"] .reader-block:hover .bookmark-mini,
+body[data-page="reader"] .bookmark-mini:focus-visible,
+body[data-page="reader"] .bookmark-mini[aria-pressed="true"]{opacity:1}
+/* لمس: الأزرار أوضح وأكبر */
+@media(max-width:720px){
+  body[data-page="reader"] .reader-block{padding-inline:34px 34px!important}
+  body[data-page="reader"] .paragraph-play,
+  body[data-page="reader"] .bookmark-mini{width:34px;height:34px;min-width:34px;min-height:34px;opacity:.7}
+}
+.reader-audio-note{margin:0 0 18px;padding:10px 12px;border:1px dashed var(--border);border-radius:12px;
+  background:var(--input-bg);color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+/* ===== P1-8: عمودان — إصلاح جذري ===== */
+body[data-page="reader"].cols-2 .reader-content{
+  max-width:1040px!important;column-gap:56px;column-rule:1px solid var(--border);column-fill:balance}
+body[data-page="reader"].cols-2 .reader-block,
+body[data-page="reader"].cols-2 .reader-audio-note{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+body[data-page="reader"].cols-2 .chapter-divider{column-span:all;-webkit-column-span:all;margin-bottom:24px}
+body[data-page="reader"].cols-2 .reader-block{padding-inline:34px 34px!important}
+@media(max-width:1023px){body[data-page="reader"].cols-2 .reader-content{column-count:1!important;column-gap:0;column-rule:0}}
+
+/* ===== عقد القارئ ١٣–١٦: مشغّل الصوت صفّان على الموبايل ===== */
+@media (max-width:720px){
+  body[data-page="reader"] .audio-dock{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"track track" "book controls";
+    align-items:center;
+    gap:4px 8px;
+    height:auto;
+    /* يتجاوز حافة الشاشة ٢٤px ويعوّضها بالحشو: يغطي شريط الأمان السفلي على iOS
+       ويمنع ظهور أي نص من الصفحة تحته في أي محرّك */
+    padding:10px 12px calc(34px + env(safe-area-inset-bottom));
+    bottom:-24px;
+    border-radius:0}
+  body[data-page="reader"] .audio-dock .dock-track{grid-area:track;width:100%;gap:8px}
+  body[data-page="reader"] .audio-dock .dock-book{grid-area:book;min-width:0;padding-inline-end:6px}
+  body[data-page="reader"] .audio-dock .audio-dock-controls{grid-area:controls;justify-content:flex-end;width:auto;gap:2px}
+  body[data-page="reader"] .audio-dock .dock-cover{display:none}
+  body[data-page="reader"] .audio-dock .dock-meta strong{font-size:var(--fs-micro);line-height:1.3}
+  body[data-page="reader"] .audio-dock .dock-meta small{display:none}
+  body[data-page="reader"] .audio-dock .audio-progress{height:3px}
+  body[data-page="reader"] .audio-dock .dock-time{display:inline-flex;font-size:10px}
+  body[data-page="reader"] .audio-dock .dock-btn,
+  body[data-page="reader"] .audio-dock .dock-play,
+  body[data-page="reader"] .audio-dock .dock-speed,
+  body[data-page="reader"] .audio-dock .dock-close{width:44px;height:44px;min-width:44px;min-height:44px}
+  body[data-page="reader"] .audio-dock .dock-speed{width:auto;min-width:44px;padding:0 6px}
+  body[data-page="reader"].dock-open .app-main,
+  body[data-page="reader"].dock-open .reader-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 }

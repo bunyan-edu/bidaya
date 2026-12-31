@@ -393,7 +393,7 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .hero-progress .hero-progress-label{font-size:var(--fs-micro);letter-spacing:.04em;color:rgba(255,255,255,.72);margin:0}
 .hero-progress .hero-progress-label span:first-child{color:#fff;font-weight:700}
 .hero-progress .hero-track{height:3px;margin-top:9px;background:rgba(255,255,255,.16)}
-.hero-progress .hero-track span{background:linear-gradient(to left,#fbbf24,#f59e0b);box-shadow:0 0 12px rgba(251,191,36,.45)}
+.hero-progress .hero-track span{background:linear-gradient(to left,var(--primary),#7C3AED);box-shadow:0 0 12px rgba(79,70,229,.45)}
 
 /* 3. سبريد الكتاب: العمود الأيمن موزّع على كامل الارتفاع، مفيش فراغ تحت الأزرار */
 .book-hero-copy{display:flex;flex-direction:column;justify-content:space-between;gap:0;padding-bottom:26px}
@@ -936,3 +936,29 @@ html[lang="ar"] :where(h1,h2,h3,h4,h5,h6,p,span,a,button,li,strong,small,label,i
 @media(max-width:720px){
   input,select,textarea,.lib-search input,#lib-q,.search-field input{font-size:16px!important}
 }
+
+/* ===== تمريرة الأيقونات: عائلة واحدة (Lucide)، ثلاثة مقاسات، حاوية لمس ٤٤ ===== */
+:root{--ico-sm:18px;--ico-md:20px;--ico-lg:24px;--ico-stroke:1.75;--hit:44px}
+/* الأساس: المقاس المتوسط، الوزن موحّد، والمحاذاة على منتصف ارتفاع الكاب لا على خط القاعدة */
+svg.icon,.icon{
+  width:var(--ico-md);height:var(--ico-md);flex:0 0 var(--ico-md);
+  fill:none;stroke:currentColor;stroke-width:var(--ico-stroke);
+  stroke-linecap:round;stroke-linejoin:round;
+  vertical-align:-0.125em;overflow:visible}
+/* المقاس الصغير: داخل الأزرار والنصوص والأشرطة المضغوطة */
+.button-primary .icon,.button-secondary .icon,.button-quiet .icon,.icon-button .icon,
+.dock-btn .icon,.chip .icon,.pill .icon,.segmented .icon,
+.rail-ico .icon,.mini-row .icon,.feat-card .icon,.card-meta .icon,
+.bookmark-mini .icon,.lib-search .icon,.search-field .icon,.toolbar .icon,
+.reader-bar .icon,.bookmark-row .icon,.hl-row .icon{width:var(--ico-sm);height:var(--ico-sm);flex:0 0 var(--ico-sm)}
+/* المقاس الكبير: الشريط العلوي، شريط التبويب، وزر التشغيل الأساسي */
+.app-header .icon,.tabbar .icon,.tab-item .icon,.dock-play .icon,
+.empty-state .icon,.state-ico .icon{width:var(--ico-lg);height:var(--ico-lg);flex:0 0 var(--ico-lg)}
+/* الدائرة الملوّنة تحتفظ بمقاس متوسط */
+.ico-circle .icon{width:var(--ico-md);height:var(--ico-md);stroke-width:var(--ico-stroke)}
+/* الحالة النشطة: نفس الوزن، تمييز باللون والتعبئة فقط */
+.tab-item.active .icon{stroke-width:var(--ico-stroke);fill:currentColor;fill-opacity:.16}
+/* حاوية اللمس: ٤٤×٤٤ دائمًا، حتى لو كان الصندوق المرئي أصغر */
+.icon-button{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:12px}
+.icon-button::after{content:"";position:absolute;top:50%;left:50%;width:var(--hit);height:var(--hit);transform:translate(-50%,-50%);border-radius:inherit}
+.header-actions .icon-button,.header-actions .avatar{width:40px;height:40px}
