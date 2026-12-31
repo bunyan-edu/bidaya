@@ -30,7 +30,8 @@
       "sample": true,
       "data": null,
       "page": "books/riyad-salihin/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#A9834B"
     },
     {
       "slug": "arbain-nawawiyya",
@@ -46,7 +47,8 @@
       "sample": true,
       "data": null,
       "page": "books/arbain-nawawiyya/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#7A6A3F"
     },
     {
       "slug": "madarij-salikin",
@@ -62,7 +64,8 @@
       "sample": true,
       "data": null,
       "page": "books/madarij-salikin/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#5C7A6B"
     },
     {
       "slug": "ihya-ulum",
@@ -78,7 +81,8 @@
       "sample": true,
       "data": null,
       "page": "books/ihya-ulum/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#B06B4A"
     },
     {
       "slug": "sayd-khatir",
@@ -94,7 +98,8 @@
       "sample": true,
       "data": null,
       "page": "books/sayd-khatir/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#8A5A5A"
     },
     {
       "slug": "mukhtasar-minhaj",
@@ -110,7 +115,8 @@
       "sample": true,
       "data": null,
       "page": "books/mukhtasar-minhaj/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#C08A3E"
     },
     {
       "slug": "wabil-sayyib",
@@ -126,7 +132,8 @@
       "sample": true,
       "data": null,
       "page": "books/wabil-sayyib/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#6B4444"
     },
     {
       "slug": "lataif-maarif",
@@ -142,7 +149,8 @@
       "sample": true,
       "data": null,
       "page": "books/lataif-maarif/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#9A6B2A"
     },
     {
       "slug": "tadhkirat-sami",
@@ -158,7 +166,8 @@
       "sample": true,
       "data": null,
       "page": "books/tadhkirat-sami/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#7D5A3C"
     },
     {
       "slug": "adab-dunya-din",
@@ -174,7 +183,8 @@
       "sample": true,
       "data": null,
       "page": "books/adab-dunya-din/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#5F6B4A"
     },
     {
       "slug": "risala-qushayriyya",
@@ -190,7 +200,8 @@
       "sample": true,
       "data": null,
       "page": "books/risala-qushayriyya/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#A2703F"
     },
     {
       "slug": "hikam-ataiyya",
@@ -206,7 +217,8 @@
       "sample": true,
       "data": null,
       "page": "books/hikam-ataiyya/",
-      "reader": null
+      "reader": null,
+      "coverColor": "#6E5A6B"
     }
   ]
 }

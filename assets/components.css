@@ -167,7 +167,7 @@ body[data-theme="night"] .book-lang{background:rgba(255,255,255,.1);color:#cbd5e
 .continue-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
 .continue-card small{display:block;color:var(--muted);font-size:11.5px}
 .continue-card h3{margin:2px 0;font-family:var(--display);font-size:16px}
-.badge-sample{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(169,131,75,.45);background:rgba(169,131,75,.10);color:var(--accent-ink);font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.badge-sample{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(169,131,75,.45);background:rgba(169,131,75,.10);color:var(--accent-ink);font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .soon-card{display:flex;align-items:flex-start;gap:14px}
 .soon-card h2{margin:0 0 4px;font-family:var(--display);font-size:17px}
 .soon-card p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.8;max-width:62ch}
