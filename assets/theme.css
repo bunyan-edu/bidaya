@@ -406,3 +406,9 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .figures{grid-template-columns:repeat(2,minmax(0,1fr))}
   .figures .stat-card:last-child{grid-column:span 2!important}
 }
+
+/* ٣٦٠ بكسل: لافتات شريط الأرقام تتلفّ على سطرين بدل ما تتقطع بنقط */
+@media (max-width:400px){
+  .figures .stat-label{font-size:10px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
+  .figures .stat-value strong{font-size:15px}
+}
