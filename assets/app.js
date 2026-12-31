@@ -186,7 +186,9 @@ function homeRich(){
 function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[b.slug]);const first=catalog.find(b=>!b.sample)||catalog[0];const hero=last||first;const pct=Math.round((hero&&hero.progress)||0);const cpos=state.positions[hero.slug]||{};const cpct=Math.min(100,Math.max(Math.round((cpos.pct||0)*100),Math.round(((state.progress[hero.slug]||{}).progress)||0)));
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,streak=streakDays();
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
- app.innerHTML=`<section class="hero">
+ app.innerHTML=`<header class="masthead"><span class="masthead-mark">بنيان</span><span class="masthead-line">مجلة شروح وتيسير</span><span class="masthead-meta"><b>العدد ${arabic(catalog.filter(b=>!b.sample).length)}</b><span class="page-no">${arabic(catalog.length)} عنوانًا</span></span></header>
+   <div class="cover-lines">${catalog.slice(0,3).map((b,i)=>`<a class="cover-line" href="${bookUrl(b.slug)}"><i>${arabic(i+1)}</i><b>${esc(b.title)}</b><span>${esc(b.category||'')}</span></a>`).join('')}</div>
+   <section class="hero">
    ${hero?`<div class="hero-card" style="--hero-img:url('${HERO_IMG}');--hero-tint:${catOf(hero).c}"><span class="hero-badge"><i></i>${last?'متابعة القراءة':'ابدأ من هنا'}</span>
      <div class="hero-body"><div class="hero-cover"><span class="cover-ico">${ICONS.book}</span><strong>${esc(hero.title)}</strong><span class="hero-cover-brand">بنيان</span></div>
        <div class="hero-meta"><span class="hero-cat">${esc(hero.category||'كتاب')}</span><h2>${esc(hero.title)}</h2><p class="hero-author">${esc(hero.author||'')}</p>

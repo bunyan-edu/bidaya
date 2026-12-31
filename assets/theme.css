@@ -178,3 +178,76 @@ body[data-page="reader"] .reader-block.is-speaking{background:rgba(245,158,11,.1
 @media (prefers-reduced-motion:reduce){
   .book-card:hover,.feat-card:hover,.cat-chip:hover,.button-primary:hover{transform:none}
 }
+
+/* ============================================================
+   طبقة المجلة: غلاف، افتتاحية، فهرس، سبريد
+   ============================================================ */
+.masthead{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  margin:0 0 18px;padding:0 0 10px;border-bottom:2px solid var(--text-strong);
+}
+.masthead-mark{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1;letter-spacing:-.02em;color:var(--text-strong)}
+.masthead-line{font-family:var(--ui);font-size:13px;color:var(--muted);letter-spacing:.04em}
+.masthead-meta{margin-inline-start:auto;font-family:var(--ui);font-size:12px;color:var(--muted-2);display:flex;gap:10px;align-items:center}
+.masthead-meta b{color:var(--primary);font-weight:700}
+
+/* الغلاف */
+.hero-card{border-radius:6px;box-shadow:0 40px 80px -50px rgba(10,14,22,.75)}
+.hero-card .hero-cat{font-family:var(--ui);letter-spacing:.16em;font-size:11px;text-transform:uppercase;opacity:.9}
+.hero-card h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.6vw,54px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 8px}
+.hero-card .hero-author{font-family:var(--ui);font-size:13.5px;letter-spacing:.02em}
+.hero-badge{border-radius:2px;font-family:var(--ui);letter-spacing:.1em;font-size:10.5px;text-transform:uppercase}
+
+/* سطور الغلاف */
+.cover-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0 26px;border-top:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong)}
+.cover-line{padding:14px 16px;border-inline-start:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.cover-line:first-child{border-inline-start:0}
+.cover-line b{font-family:var(--display);font-size:15px;color:var(--text-strong)}
+.cover-line span{font-family:var(--ui);font-size:12px;color:var(--muted)}
+.cover-line i{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;color:var(--primary);font-style:normal}
+
+/* عناوين تحريرية */
+.section-heading{border-bottom:1px solid var(--border-strong);padding-bottom:10px;margin-bottom:18px;align-items:flex-end}
+.section-heading h2{font-family:var(--display);font-weight:800;font-size:clamp(24px,2.6vw,34px);line-height:1.1;letter-spacing:-.02em}
+.section-heading .eyebrow{font-family:var(--ui);letter-spacing:.18em;text-transform:uppercase;font-size:10.5px}
+.topic-tag{border-radius:2px;font-family:var(--ui);letter-spacing:.06em}
+
+/* الفهرس: فصول مميزة كصفحات مجلة */
+.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;border-top:1px solid var(--border)}
+.feat-card{border:0;border-bottom:1px solid var(--border);border-radius:0!important;background:transparent;box-shadow:none!important;padding:14px 4px;gap:12px;align-items:baseline}
+.feat-card:hover{background:var(--primary-soft);transform:none}
+.feat-num{background:none!important;box-shadow:none!important;color:var(--primary);font-family:var(--display);font-weight:800;font-size:15px;width:auto;height:auto;border-radius:0;min-width:28px}
+.feat-copy strong{font-family:var(--display);font-size:16px;font-weight:700}
+.feat-copy small{color:var(--muted)}
+
+/* افتتاحية الكتاب: سبريد بعمودين */
+.book-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border:1px solid var(--border);background:var(--card);border-radius:6px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.book-hero-copy{padding:clamp(18px,3vw,40px)}
+.book-hero-cover{position:relative;min-height:340px;background:#0B0E14;display:grid;place-items:center;padding:24px}
+.book-hero-cover::before{content:"";position:absolute;inset:0;background:var(--hero-img,none) center/cover;opacity:.5}
+.book-hero-cover .book-cover{position:relative;z-index:1;box-shadow:0 30px 60px -30px #000}
+.book-hero h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,52px);line-height:1.04;letter-spacing:-.02em;margin:8px 0 12px}
+.book-hero .book-source{border-inline-start:2px solid var(--primary);padding-inline-start:12px;font-size:13px}
+.book-hero .stat-pill{border-radius:2px}
+
+/* القارئ: إحساس الصفحة المطبوعة */
+body[data-page="reader"] .reader-block:first-of-type::first-letter,
+.reader-body .reader-block:first-child::first-letter{float:right;font-family:var(--display);font-size:3.1em;line-height:.86;padding:0 0 0 .12em;color:var(--primary)}
+body[data-page="reader"] .reader-block h2,body[data-page="reader"] .reader-block h3{font-family:var(--display);letter-spacing:-.01em}
+
+/* أرقام الصفحات */
+.page-no{font-family:var(--ui);font-size:11px;letter-spacing:.1em;color:var(--muted-2)}
+
+/* الاقتباسات: بلوكات تحريرية */
+.quote-card{border-radius:4px!important}
+.quote-card p{font-family:var(--display);font-size:clamp(17px,1.6vw,21px);line-height:1.7}
+
+/* الموبايل: صفحة واحدة */
+@media (max-width:900px){
+  .cover-lines{grid-template-columns:1fr}
+  .cover-line{border-inline-start:0;border-top:1px solid var(--border)}
+  .cover-line:first-child{border-top:0}
+  .book-hero{grid-template-columns:1fr}
+  .book-hero-cover{min-height:260px;order:-1}
+  .feat-grid{grid-template-columns:1fr!important}
+}
