@@ -899,3 +899,27 @@ body[data-theme="night"] .quote-box p{color:#F1E9DA}
 .quote-card:hover .q-actions{opacity:1}
 .quote-card .q-actions button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center}
 @media (max-width:1023px){.quote-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quote-card{padding:16px}.quote-card p{font-size:16px}}
+
+/* الرئيسية الغنية */
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat-card{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--border);text-decoration:none;color:inherit;transition:transform 180ms ease,border-color 180ms ease,box-shadow 180ms ease}
+.feat-card:hover{transform:translateY(-2px);border-color:rgba(169,131,75,.45);box-shadow:0 12px 28px -18px rgba(23,19,15,.45)}
+.feat-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(169,131,75,.12);color:#A9834B;font-family:var(--display);font-weight:700;font-size:13px;flex:0 0 34px}
+.feat-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+.feat-copy strong{font-size:13.5px;font-weight:600;color:var(--text-strong)}
+.feat-copy small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feat-card .icon{width:16px;height:16px;color:var(--muted-2)}
+.part-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.part-card{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--border);text-decoration:none;color:inherit;transition:transform 180ms ease,border-color 180ms ease}
+.part-card:hover{transform:translateY(-2px);border-color:rgba(169,131,75,.4)}
+.part-card strong{display:block;font-size:13.5px;color:var(--text-strong)}
+.part-card small{font-size:11px;color:var(--muted)}
+.about-card{display:flex;gap:16px;align-items:flex-start}
+.about-card h2{font-family:var(--display);font-size:18px;margin:2px 0 6px;color:var(--text-strong)}
+.about-card p{margin:0;font-size:13px;line-height:1.9;color:var(--muted)}
+@media (max-width:1279px){.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.part-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1023px){
+ .feat-grid{grid-template-columns:1fr;gap:12px}
+ .part-grid{grid-template-columns:1fr 1fr;gap:12px}
+ .feat-card,.part-card{padding:14px;min-height:44px}
+}

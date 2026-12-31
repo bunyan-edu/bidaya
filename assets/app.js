@@ -144,7 +144,7 @@ async function init(){
  setNav();applySettings();skeleton();
  try{catalog=(await (await fetch(base+'books.json')).json()).books||[]}catch{catalog=[]}
  setNav();
- if(page==='library')return renderHome();
+ if(page==='library'){const first=catalog[0];if(first){try{book=await(await fetch(`${base}books/${first.slug}/book.json`)).json()}catch{book=null}}return renderHome();}
  if(page==='personal')return renderPersonal();
  if(page==='stats')return renderStats();
  if(page==='highlights')return renderHighlights();
@@ -153,6 +153,26 @@ async function init(){
  if(page==='book')renderBook();
  if(page==='reader')await renderReader();
  setupSearch();
+}
+function homeRich(){
+ if(!book)return '';
+ const chs=(book.chapters||[]);
+ const feat=chs.slice(0,6);
+ const quotes=[];
+ chs.slice(0,4).forEach(ch=>{ch.blocks.forEach(b=>{const t=(b.text||'').trim();if(quotes.length<6&&t.length>50&&t.length<190&&['q','ghaz','t','hadith','lead'].includes(b.type))quotes.push({t,ch:ch.title,id:b.id,chid:ch.id})})});
+ const grad=['g-gold','g-blue','g-green','g-violet'];
+ const parts={};chs.forEach(c=>{const k=c.partTitle||'فصول الكتاب';(parts[k]=parts[k]||[]).push(c)});
+ const partKeys=Object.keys(parts).slice(0,4);
+ const colors=['#7c3aed','#10b981','#06b6d4','#f59e0b'];
+ const icons=['flame','book','sun','library'];
+ return `
+ <section class="mb-6"><div class="section-heading"><h2>فصول مميزة</h2><span class="topic-tag">${arabic(chs.length)} فصلًا</span></div>
+  <div class="feat-grid">${feat.map((c,i)=>`<a class="feat-card" href="${readUrl(slug)}#${encodeURIComponent(c.id)}"><span class="feat-num">${arabic(i+1)}</span><span class="feat-copy"><strong>${esc(c.title)}</strong><small>${esc(c.subtitle||c.kicker||'')}</small></span>${ico('play')}</a>`).join('')}</div></section>
+ ${quotes.length?`<section class="mb-6"><div class="section-heading"><h2>اقتباسات مختارة</h2><a class="button-quiet" href="${base}highlights.html">كل الاقتباسات</a></div>
+  <div class="quote-gallery">${quotes.map((q,i)=>`<article class="quote-card ${grad[i%4]}"><p>${esc(q.t.slice(0,150))}</p><small>${esc(q.ch)}</small></article>`).join('')}</div></section>`:''}
+ ${partKeys.length?`<section class="mb-6"><div class="section-heading"><h2>أقسام الكتاب</h2></div>
+  <div class="part-grid">${partKeys.map((k,i)=>`<a class="part-card" href="${readUrl(slug)}#${encodeURIComponent(parts[k][0].id)}"><span class="ico-circle" style="background:color-mix(in srgb,${colors[i%4]} 12%,transparent);color:${colors[i%4]}">${ico(icons[i%4])}</span><span><strong>${esc(k)}</strong><small>${arabic(parts[k].length)} فصول</small></span></a>`).join('')}</div></section>`:''}
+ ${book.author?`<section class="mb-6"><div class="bento-card about-card"><span class="ico-circle gold">${ico('book')}</span><div><span class="eyebrow">عن المؤلف</span><h2>${esc(book.author)}</h2><p>${esc(book.description||'')} النص الأصلي محفوظ، والشرح والتيسير من إعداد بنيان.</p></div></div></section>`:''}`;
 }
 function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[b.slug]);const first=catalog[0];const hero=last||first;const pct=Math.round((hero&&hero.progress)||0);
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,streak=streakDays();
@@ -168,6 +188,7 @@ function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[
    <div class="stat-card"><span class="ico-circle purple">${ico('clock')}</span><p class="stat-label">دقائق هذا الشهر</p><div class="stat-value"><strong><span data-count="${mins}">${arabic(mins)}</span></strong><small class="purple">دقيقة</small></div></div>
    <div class="stat-card"><span class="ico-circle amber">${ico('flame')}</span><p class="stat-label">سلسلة القراءة</p><div class="stat-value"><strong><span data-count="${streak}">${arabic(streak)}</span></strong><small class="amber">يوم</small></div></div>
  </section>
+ ${homeRich()}
  ${state.positions[slug]?`<section class="mb-6"><div class="bento-card continue-card"><div><small>كمّل من حيث ما وقفت</small><h3>${esc(hero.title)} · ${Math.round((state.positions[slug].pct||0)*100)}%</h3><div class="progress-track"><span style="width:${Math.round((state.positions[slug].pct||0)*100)}%"></span></div></div><a class="button-primary" href="${readUrl(slug)}">${ico('play')}كمّل القراءة</a></div></section>`:''}
  ${cats.length?`<section class="mb-6"><div class="cat-strip">${cats.map(c=>`<a class="cat-chip" href="#shelf" data-cat="${esc(c)}" style="--cc:${(CATS[c]||{}).c||'#2563eb'}"><span class="ico-circle" style="background:color-mix(in srgb, ${(CATS[c]||{}).c||'#2563eb'} 10%, transparent);color:${(CATS[c]||{}).c||'#2563eb'}">${ico((CATS[c]||{}).i||'book')}</span><span>${esc(c)}</span><b>${arabic(catalog.filter(b=>b.category===c).length)}</b></a>`).join('')}</div></section>`:''}
  <section class="mb-6"><div class="bento-card goal-today"><div class="goal-flex">${ringSVG(Math.min(1,todayMinutes()/Math.max(1,state.goals.day)))}<div class="goal-today-copy"><span class="eyebrow">هدف اليوم</span><h2>${arabic(todayMinutes())} من ${arabic(state.goals.day)} دقيقة</h2><p>${todayMinutes()>=state.goals.day?'تحقّق هدف اليوم — استمر':'فاضل '+arabic(Math.max(0,state.goals.day-todayMinutes()))+' دقيقة على هدف اليوم'}</p></div><a class="button-quiet" href="${base}statistics.html">أهدافي</a></div></div></section>
