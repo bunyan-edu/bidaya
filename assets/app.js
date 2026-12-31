@@ -172,8 +172,8 @@ function shellHeader(){
       <div id="search-results" class="search-results" hidden></div></div>
     <div class="header-actions">
       <button class="icon-button" data-search-open aria-label="بحث">${ico('search')}</button>
-      <a class="button-quiet header-quotes" href="${base}highlights.html" aria-label="اقتباساتي">${ico('highlighter')}<span>اقتباساتي</span></a>
-      <a class="icon-button header-bell" href="${base}my-library.html" aria-label="تنبيهات"><span class="bell-dot" aria-hidden="true"></span>${ico('bell')}</a>
+      <a class="button-quiet header-quotes" href="${base}highlights.html" aria-label="تظليلاتي">${ico('highlighter')}<span>تظليلاتي</span></a>
+      <a class="icon-button header-bell" href="${base}my-library.html" aria-label="مكتبتي">${ico('book')}</a>
       <button class="icon-button" data-theme-toggle aria-label="تبديل الوضع الليلي">${ico('moon')}</button>
       <a class="avatar" href="${base}my-library.html" aria-label="مكتبتي">ب</a>
     </div>`;
@@ -324,11 +324,11 @@ async function renderHome(){let app=$('#app');
        <p class="rail-issue-copy">العدد الأول يفتح مكتبة بنيان: كتب محققة، وشروح ميسّرة، ولطائف تُقرأ في دقائق.</p>
        <div class="rail-bar"><span style="width:${pct}%"></span></div>
        <div class="rail-bar-label"><span>من المكتبة مقروء</span><b>${arabic(pct)}%</b></div>
-       <div class="rail-mini"><span>${arabic(done)} كتب مكتملة</span><span>${arabic(Math.max(1,Math.round(mins/60)))} ساعة قراءة</span></div>
+       <div class="rail-mini"><span>${arabic(done)} كتب مكتملة</span><span>${arabic(Math.round(mins/60))} ساعة قراءة</span></div>
      </section>
      <section class="rail-card rail-figures">
        <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('book')}</span><span class="rail-row-label">كتب مكتملة</span><b>${arabic(done)}</b></a>
-       <a class="rail-row" href="./statistics.html"><span class="rail-ico">${ico('clock')}</span><span class="rail-row-label">ساعات القراءة</span><b>${arabic(Math.max(1,Math.round(mins/60)))} ساعة</b></a>
+       <a class="rail-row" href="./statistics.html"><span class="rail-ico">${ico('clock')}</span><span class="rail-row-label">ساعات القراءة</span><b>${arabic(Math.round(mins/60))} ساعة</b></a>
        <a class="rail-row" href="./highlights.html"><span class="rail-ico">${ico('pencil')}</span><span class="rail-row-label">الملاحظات والشروح</span><b>${arabic(notes)}</b></a>
      </section>
      <section class="rail-card rail-audio">
@@ -360,7 +360,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
    ${pct>0?`<span class="card-progress" data-p="${arabic(pct)}" title="تقدم القراءة ${arabic(pct)}%" aria-label="تقدم القراءة ${arabic(pct)}%"></span>`:''}
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
      <div class="card-meta"><span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
-     <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?'<a class="button-quiet soon" href="${bookUrl(b.slug)}">تنبيه بالتوفر</a>':`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
+     <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?`<a class="button-quiet soon" href="${bookUrl(b.slug)}">تنبيه بالتوفر</a>`:`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
    </div>
 </article>`}
 function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p><p class="book-source">شرح وتيسير من إعداد بنيان، والنص الأصلي لـ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}. كلام المؤلف محفوظ في إطاره الخاص داخل الفصول، وما حوله شرحنا.</p><div class="book-stats"><div class="stat-pill"><strong>${arabic(b.chapterCount)}</strong><small>فصلًا</small></div><div class="stat-pill"><strong>${arabic(b.wordCount)}</strong><small>كلمة</small></div><div class="stat-pill"><strong>${arabic(b.audio?.availableSegments||0)}</strong><small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">${ico('book')}ابدأ القراءة</a><a class="button-secondary" href="${readUrl(slug)}?listen=1">${ico('headphones')}اسمع الكتاب كله</a>${state.positions[slug]?`<a class="button-secondary" href="${readUrl(slug)}?resume=1">${ico('rotate_ccw')}كمّل من حيث ما وقفت</a>`:''}<button class="button-quiet" data-status="${slug}" data-value="reading">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div><div class="book-hero-cover"><img class="spread-photo" src="${coverImg(b)}" alt="" loading="lazy" decoding="async">${spreadCover(b)}</div></section>${bookPanels(b)}
