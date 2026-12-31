@@ -359,3 +359,11 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .empty-state{padding:22px 18px!important;border-radius:18px!important;font-size:12.5px!important;min-height:0!important;align-self:start}
 .empty-state::before{width:34px!important;height:34px!important;margin:0 auto 8px!important;font-size:18px!important;border-radius:11px!important}
 .bento-grid{align-items:start}
+
+/* ألوان التظليل: بدل الذهبي الواحد */
+.saved-color{background:var(--primary)!important;width:34px;height:4px}
+.saved-color.sky,.saved-color.blue{background:#0EA5E9!important}
+.saved-color.green{background:#10B981!important}
+.saved-color.amber,.saved-color.gold{background:#F59E0B!important}
+.saved-color.rose{background:#F43F5E!important}
+.saved-color.violet,.saved-color.purple{background:#7C3AED!important}
