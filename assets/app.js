@@ -262,7 +262,7 @@ function openFilterSheet(){
 }
 function setNav(){shellSidebar();shellHeader();shellTabbar();}
 async function init(){ensureIcons();ensureOrn();
- setNav();applySettings();skeleton();
+ setNav();applySettings();if(page==='static'){setupSearch();return}skeleton();
  try{catalog=(await (await fetch(base+'books.json',{cache:'no-cache'})).json()).books||[]}catch{catalog=[]}
  if(new URLSearchParams(location.search).get('sample')==='0')catalog=catalog.filter(b=>!b.sample)
  setNav();

@@ -843,3 +843,37 @@ body.sheet-open{overflow:hidden}
 .rt-sheet-groups .toolbar-group button,.rt-sheet-controls button{width:auto;min-width:0;height:42px;padding:0 13px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-family:var(--ui);font-size:var(--fs-caption);color:var(--text)}
 .rt-sheet-groups .tb-label{display:inline}
 .rt-sheet-controls{margin-top:6px;padding-top:12px;border-top:1px solid var(--border)}
+
+/* ============================================================
+   PASS 9 — تصحيح العرض على الموبايل (٣٦٠/٣٩٠) من الجذر
+   ============================================================ */
+.credits-intro h1{font-size:var(--fs-h1)}
+.credits-list{margin:0 0 18px;padding-inline-start:18px;display:flex;flex-direction:column;gap:10px}
+.credits-list li{font-family:var(--ui);font-size:var(--fs-caption);line-height:1.95;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:9px}
+.credits-list li b{color:var(--text-strong);font-weight:500}
+.credits-list li a{color:var(--primary)}
+.credits-lead{font-size:var(--fs-sm);color:var(--muted);margin:0 0 16px;line-height:1.9}
+.credits-back{margin-top:18px}
+@media (max-width:1023px){
+  /* عناوين الصفحات: حجم معقول على الهاتف بدل عنوان يملأ الشاشة */
+  .page-intro h1{font-size:clamp(1.5rem,7.4vw,2.05rem);line-height:1.18;margin:4px 0 6px}
+  .page-intro{margin-bottom:16px;padding-bottom:12px}
+  .page-intro::before{margin-bottom:6px}
+  .page-intro p{font-size:var(--fs-caption);line-height:1.85}
+  /* أرقام الكتاب: ثلاثة أعمدة متساوية */
+  .book-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+  .book-stats .stat-pill{min-width:0;padding:9px 8px;text-align:center}
+  .book-stats .stat-pill strong{font-size:var(--fs-body)}
+  .book-stats .stat-pill small{font-size:var(--fs-micro);line-height:1.5}
+  /* مكتبتي: كروت مضغوطة مثل رف المكتبة بدل كارت عريض فاضي */
+  .mini-book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mini-book-grid .book-card{width:100%}
+  /* رسم الأشهر: تسميات لا تتراكب */
+  .bars .bar-cap{font-size:9px}
+  .bento-grid{gap:12px}
+  .section-inline{gap:8px;flex-wrap:wrap}
+}
+@media (max-width:400px){
+  .mini-book-grid{grid-template-columns:1fr}
+  .book-stats .stat-pill strong{font-size:var(--fs-sm)}
+}
