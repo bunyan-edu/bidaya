@@ -412,3 +412,21 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .figures .stat-label{font-size:10px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
   .figures .stat-value strong{font-size:15px}
 }
+
+/* ---------- أغلفة الكتب: تصميم بالكود لكل كتاب ---------- */
+.book-cover.cv{container-type:inline-size;position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(165deg,var(--cv-top,var(--cover,#4F46E5)),var(--cv-bot,#141821));
+  background-image:linear-gradient(165deg,var(--cv-top,var(--cover,#4F46E5)),var(--cv-bot,#141821));
+  border-radius:3px;overflow:hidden;padding:9% 9% 8%;box-shadow:0 14px 30px -16px rgba(0,0,0,.65)}
+.book-cover.cv .cover-art{display:none}
+.cv-motif{position:absolute;inset:0;opacity:.85}
+.cv[data-v="0"] .cv-motif{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 13%)}
+.cv[data-v="1"] .cv-motif{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 11%)}
+.cv[data-v="2"] .cv-motif{background-image:radial-gradient(circle at 50% 24%,rgba(255,255,255,.2) 0 27%,transparent 28%),repeating-linear-gradient(0deg,rgba(255,255,255,.09) 0 1px,transparent 1px 16%)}
+.cv[data-v="3"] .cv-motif{background-image:radial-gradient(circle at 16% 84%,rgba(255,255,255,.17) 0 33%,transparent 34%),radial-gradient(circle at 80% 10%,rgba(255,255,255,.15) 0 21%,transparent 22%)}
+.cv-spine{position:absolute;top:0;bottom:0;inset-inline-start:0;width:7%;background:linear-gradient(to right,rgba(0,0,0,.4),transparent)}
+.cv-cat{position:relative;font-family:var(--ui);font-weight:600;font-size:clamp(8px,6.4cqw,11px);line-height:1;letter-spacing:.08em;color:rgba(255,255,255,.74);margin-bottom:6cqw}
+.cv-title{position:relative;font-family:var(--display);font-weight:700;font-size:clamp(13px,15cqw,26px);line-height:1.16;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.cv-rule{position:relative;display:block;width:20%;height:2px;background:rgba(255,255,255,.55);margin:7cqw 0 6cqw}
+.cv-author{position:relative;font-family:var(--ui);font-weight:500;font-size:clamp(9px,7.6cqw,13px);line-height:1.25;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-mark{position:absolute;top:7%;inset-inline-end:8%;font-family:var(--display);font-weight:700;font-size:clamp(8px,6.2cqw,12px);color:rgba(255,255,255,.6);letter-spacing:.06em}
