@@ -2,55 +2,55 @@
   "chapterId": "ch2",
   "segments": {
     "ch2-p01": {
-      "audio": "ch2-p01.mp3",
+      "audio": "ch2-p01.m4a",
       "timings": "ch2-p01.json"
     },
     "ch2-p02": {
-      "audio": "ch2-p02.mp3",
+      "audio": "ch2-p02.m4a",
       "timings": "ch2-p02.json"
     },
     "ch2-p03": {
-      "audio": "ch2-p03.mp3",
+      "audio": "ch2-p03.m4a",
       "timings": "ch2-p03.json"
     },
     "ch2-p04": {
-      "audio": "ch2-p04.mp3",
+      "audio": "ch2-p04.m4a",
       "timings": "ch2-p04.json"
     },
     "ch2-p05": {
-      "audio": "ch2-p05.mp3",
+      "audio": "ch2-p05.m4a",
       "timings": "ch2-p05.json"
     },
     "ch2-p06": {
-      "audio": "ch2-p06.mp3",
+      "audio": "ch2-p06.m4a",
       "timings": "ch2-p06.json"
     },
     "ch2-p07": {
-      "audio": "ch2-p07.mp3",
+      "audio": "ch2-p07.m4a",
       "timings": "ch2-p07.json"
     },
     "ch2-p08": {
-      "audio": "ch2-p08.mp3",
+      "audio": "ch2-p08.m4a",
       "timings": "ch2-p08.json"
     },
     "ch2-p09": {
-      "audio": "ch2-p09.mp3",
+      "audio": "ch2-p09.m4a",
       "timings": "ch2-p09.json"
     },
     "ch2-p10": {
-      "audio": "ch2-p10.mp3",
+      "audio": "ch2-p10.m4a",
       "timings": "ch2-p10.json"
     },
     "ch2-p11": {
-      "audio": "ch2-p11.mp3",
+      "audio": "ch2-p11.m4a",
       "timings": "ch2-p11.json"
     },
     "ch2-p12": {
-      "audio": "ch2-p12.mp3",
+      "audio": "ch2-p12.m4a",
       "timings": "ch2-p12.json"
     },
     "ch2-p13": {
-      "audio": "ch2-p13.mp3",
+      "audio": "ch2-p13.m4a",
       "timings": "ch2-p13.json"
     }
   }
