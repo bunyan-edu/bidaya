@@ -396,6 +396,7 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .hero-progress .hero-track span{background:linear-gradient(to left,#fbbf24,#f59e0b);box-shadow:0 0 12px rgba(251,191,36,.45)}
 
 /* 3. سبريد الكتاب: العمود الأيمن موزّع على كامل الارتفاع، مفيش فراغ تحت الأزرار */
-.book-hero-copy{display:flex;flex-direction:column;justify-content:space-between;gap:0}
+.book-hero-copy{display:flex;flex-direction:column;justify-content:space-between;gap:0;padding-bottom:26px}
+.book-tools{border-top:1px solid var(--border);padding-top:16px}
 .book-hero-copy>*{margin-block:0}
 @media (max-width:900px){.book-hero-copy{gap:12px;justify-content:flex-start}}
