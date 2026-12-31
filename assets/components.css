@@ -457,3 +457,116 @@ body{animation:pagefade 150ms ease both}
   .stat-card .stat-value{margin-top:0;margin-inline-start:auto}
   .stat-card .stat-value strong{font-size:22px}
 }
+
+/* ===== موبايل أولًا ===== */
+.tabbar{display:none}
+.toolbar-group button>svg,.reader-controls button>svg{display:none}
+@media (min-width:1024px){.tabbar{display:none!important}}
+
+@media (max-width:1023px){
+  html,body{overflow-x:hidden}
+  .sidebar,.sidebar-backdrop{display:none!important}
+  .menu-btn{display:none!important}
+  .app-main{padding:12px 16px calc(88px + env(safe-area-inset-bottom))}
+  .app-header{top:6px;margin-bottom:14px}
+  .app-header .search-box input{font-size:16px}
+
+  /* شريط تنقّل سفلي */
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset-inline:0;bottom:0;z-index:80;
+    height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    background:var(--card-solid);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgba(15,23,42,.06)}
+  .tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:56px;font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .tabbar .tab-item svg{width:20px;height:20px}
+  .tabbar .tab-item.active,.tabbar .tab-item.active svg{color:#2563eb}
+  .tabbar .tab-item.active svg{stroke-width:2.3}
+
+  /* أهداف لمس 44 */
+  .button-primary,.button-secondary,.button-quiet,.pill{min-height:44px}
+  .button-primary,.button-secondary,.button-quiet{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px}
+  .icon-button{min-width:44px;min-height:44px}
+  .pills{gap:8px}
+  .card-actions{gap:8px;margin-top:10px}
+  .card-actions .button-primary,.card-actions .button-quiet{min-height:44px;padding:0 16px;flex:1}
+  .book-tools{gap:8px}
+
+  /* الهيرو */
+  .hero{gap:12px;margin-bottom:14px}
+  .hero-card{padding:14px}
+  .hero-meta h2{font-size:17px;white-space:normal}
+  .hero-meta .hero-author{font-size:11px}
+  .hero-cover{width:56px;height:76px;padding:6px;border-radius:10px}
+  .hero-cover strong{font-size:9px;-webkit-line-clamp:2}
+  .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .hero-actions .button-primary,.hero-actions .button-secondary{width:100%;justify-content:center;min-height:44px;padding:0 10px;font-size:12.5px}
+  .stat-card{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+
+  /* كروت الكتب: عمود واحد */
+  .book-grid{display:flex;flex-direction:column;gap:12px}
+  .book-grid>.book-card{flex:0 0 auto;width:100%;max-width:none}
+  .book-card{padding:14px}
+  .book-card-top{padding:0 0 10px}
+  .book-cover{width:100%;max-width:118px;height:auto;aspect-ratio:3/4}
+  .book-card h3{font-size:15px;white-space:normal;overflow:visible}
+  .book-card p{font-size:11.5px}
+  .card-meta{font-size:11px}
+
+  /* القارئ */
+  :root{--reader-size:18px;--reader-leading:1.9}
+  body[data-page="reader"] .app-header{display:none}
+  body[data-page="reader"] .site-footer{display:none}
+  body[data-page="reader"] .app-main{padding:0 0 calc(150px + env(safe-area-inset-bottom))}
+  body[data-page="reader"] .reading-progress{top:0}
+  .reader-heading{padding:12px 16px 8px;border-bottom:0}
+  .reader-heading h1{font-size:18px;margin:2px 0}
+  .reader-heading p{display:none}
+  .reader-toolbar{top:0;gap:6px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 6px 14px -10px rgba(15,23,42,.35)}
+  .toolbar-group{height:46px;gap:2px;border-radius:12px}
+  .toolbar-group button{width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center}
+  .toolbar-group button>svg,.reader-controls button>svg{display:block;width:19px;height:19px}
+  .tb-label{display:none}
+  .reader-controls{height:46px;margin-inline-start:auto}
+  .reader-controls button{width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;border-radius:12px}
+  .reader-content{max-width:none;padding:6px 16px 20px}
+  .reader-block{padding:4px 32px 4px 0;margin-bottom:1.1em}
+  .reader-block[data-has-audio="true"]{padding-inline-start:32px}
+  .chapter-divider{padding:16px;border-radius:16px}
+  .chapter-divider h2{font-size:17px}
+
+  /* لوحة الفصول bottom sheet */
+  .reader-toc{position:fixed;z-index:90;inset:auto 0 0 0;width:auto;max-height:72vh;overflow:auto;
+    padding:14px 14px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:0;border-top:1px solid var(--border);
+    transform:translateY(105%);transition:transform .26s cubic-bezier(.22,1,.36,1);box-shadow:0 -14px 40px rgba(15,23,42,.2)}
+  .reader-toc.open{transform:translateY(0)}
+  .reader-toc::before{content:"";display:block;width:44px;height:4px;margin:0 auto 10px;border-radius:999px;background:var(--border-strong)}
+  .reader-toc a{min-height:44px;display:flex;align-items:center;font-size:13.5px}
+
+  /* المشغل فوق شريط التنقّل */
+  .audio-dock{bottom:calc(56px + env(safe-area-inset-bottom));height:56px;padding:6px 12px;gap:8px;border-radius:0}
+  .dock-play,.dock-speed,.dock-close{min-width:44px;min-height:44px;display:grid;place-items:center}
+  .dock-cover{flex:0 0 36px;width:36px;height:36px;border-radius:10px}
+  .dock-meta strong{font-size:11.5px}
+  .dock-meta small{display:none}
+  .dock-time{display:none}
+  .audio-toggle{min-width:44px;min-height:44px;display:grid;place-items:center}
+  body.dock-open .app-main{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
+  .selection-popover{bottom:calc(64px + env(safe-area-inset-bottom));right:8px;left:8px;transform:none;max-width:none;justify-content:center}
+  .selection-popover .color-dot{min-width:44px;min-height:44px}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .cmdk{padding-top:6vh}
+
+  /* صفحات داخلية */
+  .book-hero{grid-template-columns:1fr;gap:14px;padding:16px}
+  .book-hero-cover .book-cover{width:104px;height:auto;aspect-ratio:3/4;margin:0}
+  .book-hero-copy h1{font-size:20px}
+  .bento-grid,.highlight-grid,.toc-list,.category-grid,.mini-book-grid{grid-template-columns:1fr}
+  .bento-wide,.stats-grid .stat-feature{grid-column:span 1}
+  .section-heading{margin:16px 0 8px}
+  .page-intro h1{font-size:20px}
+}
+@media (max-width:420px){
+  .app-main{padding-inline:14px}
+  .reader-content{padding-inline:14px}
+  .hero-meta h2{font-size:16px}
+  .toolbar-group button,.reader-controls button{width:42px;min-width:42px}
+}
