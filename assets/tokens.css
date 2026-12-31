@@ -1,6 +1,19 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens{
 /* مكتبة بنيان — التوكنز فقط (Windows 11 Mica / Acrylic).
    لتبديل الاتجاه البصري عدّل هذا الملف فقط. */
 :root{
+  /* مقياس المسافات ٤px */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-7:32px; --sp-8:40px;
+  /* الحواف */
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --radius-2xl:24px; --radius-pill:999px;
+  /* الحركة */
+  --ease-out:cubic-bezier(.22,1,.36,1); --ease-soft:cubic-bezier(.4,0,.2,1);
+  --motion-fast:.18s; --motion-base:.28s; --motion-slow:.45s;
+  /* الطبقات */
+  --z-header:40; --z-dock:50; --z-sheet:60; --z-modal:70; --z-toast:80;
+
   color-scheme:light;
   /* الأسطح */
   --bg:#FAF7F0;
@@ -93,3 +106,9 @@ body[data-theme="sepia"]{
 }
 
 :root{--gold:#A9834B;--gold-soft:rgba(169,131,75,.12);--charcoal:#17130F;--ivory:#FAF7F0}
+
+  /* تباين أعلى عند طلبه من النظام */
+  @media (prefers-contrast:more){
+    :root{--border:rgba(42,37,33,.28);--border-strong:rgba(42,37,33,.42);--muted:#4A4239;--muted-2:#5C5348}
+  }
+}

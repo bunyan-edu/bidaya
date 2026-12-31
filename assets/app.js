@@ -16,11 +16,18 @@ const toast=t=>{let n=$('#toast');if(!n){n=document.createElement('div');n.id='t
 const bookUrl=s=>`${base}books/${encodeURIComponent(s)}/`;
 const readUrl=s=>`${base}books/${encodeURIComponent(s)}/read.html`;
 let catalog=[],book=null,audioMap={};
-const CATS={'تزكية':{c:'#A9834B',i:'flame'},'تزكية وسلوك':{c:'#A9834B',i:'flame'},'فقه':{c:'#5C7A6B',i:'book'},'أذكار':{c:'#C08A3E',i:'sun'},'قصص':{c:'#B06B4A',i:'library'},'حديث':{c:'#7A6A3F',i:'book'},'تفسير':{c:'#8A5A5A',i:'book'},'رقائق':{c:'#6B4444',i:'flame'}};
+const CATS={'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
+ 'أذكار':{c:'#F59E0B',i:'sun'},'قصص':{c:'#F97316',i:'library'},'حديث':{c:'#0EA5E9',i:'book'},
+ 'تفسير':{c:'#10B981',i:'book'},'رقائق':{c:'#EC4899',i:'flame'}};
+const COVER_IMGS=Array.from({length:13},(_,i)=>`${base}assets/img/cover-${String(i+1).padStart(2,'0')}.webp`);
+const hashOf=b=>Math.abs(String(b.slug||b.title||'x').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0));
+const coverImg=b=>COVER_IMGS[hashOf(b)%COVER_IMGS.length];
+const HERO_IMG=`${base}assets/img/hero-1600.webp`;
+const SECTION_IMGS=[1,2,3,4].map(i=>`${base}assets/img/card-0${i}.webp`);
 const catOf=b=>CATS[b.category]||{c:'#A9834B',i:'book'};
 function starPath(cx,cy,r,points=8){let p='';for(let k=0;k<points*2;k++){const rr=k%2?r*.45:r;const a=Math.PI*k/points-Math.PI/2;p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)}return p+'Z'}
 function coverPattern(seed){const n=Math.abs(seed)%4;let g='';const step=44;for(let y=step/2;y<200;y+=step){for(let x=step/2;x<200;x+=step){const off=(Math.round(y/step)%2)*step/2;g+=`<path d="${starPath(x+off,y,n===1?15:n===2?11:13,n===3?6:8)}" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/>`}}return g}
-function cover(b){const c=b.coverColor||catOf(b).c;const seed=(b.slug||b.title||'').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);return `<div class="book-cover" style="--cover:${c}"><svg class="cover-art" viewBox="0 0 180 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${coverPattern(seed)}</svg><span class="book-cover-title">${esc(b.title)}</span><span class="book-cover-author">بنيان</span></div>`}
+function cover(b){const c=catOf(b).c;const seed=(b.slug||b.title||'').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);return `<div class="book-cover" style="--cover:${c};--cover-img:url('${coverImg(b)}')"><svg class="cover-art" viewBox="0 0 180 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${coverPattern(seed)}</svg><span class="book-cover-title">${esc(b.title)}</span><span class="book-cover-author">بنيان</span></div>`}
 const ORNAMENT=`<svg class="ornament" viewBox="0 0 120 16" aria-hidden="true"><path d="M4 8h34M82 8h34" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M60 2l4.5 6L60 14l-4.5-6z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="45" cy="8" r="2" fill="currentColor"/><circle cx="75" cy="8" r="2" fill="currentColor"/></svg>`;function skeleton(){const app=$('#app');if(!app)return;app.innerHTML='<div class="skel-wrap" aria-hidden="true"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div>'}
 function navLinks(){return `<a class="top-link ${page==='library'?'active':''}" href="${base}">المكتبة</a><a class="top-link ${page==='personal'?'active':''}" href="${base}my-library.html">مكتبتي</a><a class="top-link ${page==='stats'?'active':''}" href="${base}statistics.html">إحصائياتي</a><a class="top-link ${page==='highlights'?'active':''}" href="${base}highlights.html">تظليلاتي</a>`}
 /* ===== Lucide (inline, 1.75) ===== */
@@ -179,7 +186,7 @@ function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,streak=streakDays();
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
  app.innerHTML=`<section class="hero">
-   ${hero?`<div class="hero-card"><span class="hero-badge"><i></i>${last?'متابعة القراءة':'ابدأ من هنا'}</span>
+   ${hero?`<div class="hero-card" style="--hero-img:url('${HERO_IMG}');--hero-tint:${catOf(hero).c}"><span class="hero-badge"><i></i>${last?'متابعة القراءة':'ابدأ من هنا'}</span>
      <div class="hero-body"><div class="hero-cover"><span class="cover-ico">${ICONS.book}</span><strong>${esc(hero.title)}</strong><span class="hero-cover-brand">بنيان</span></div>
        <div class="hero-meta"><span class="hero-cat">${esc(hero.category||'كتاب')}</span><h2>${esc(hero.title)}</h2><p class="hero-author">${esc(hero.author||'')}</p>
          <div class="hero-progress"><div class="hero-progress-label"><span>${arabic(pct)}% مقروء</span><span>${arabic(hero.chapterCount||0)} فصلًا</span></div><div class="hero-track"><span style="width:${Math.min(100,pct)}%"></span></div></div></div></div>
@@ -206,7 +213,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
    <div><div class="book-card-top">
      <button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>
      <span class="book-lang">${b.language==='ar'||!b.language?'عربي':'EN'}</span>${b.sample?'<span class="badge-sample">نموذج</span>':''}
-     <a class="book-cover" style="--cover:${b.coverColor||catOf(b).c}" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}"><span class="cover-ico">${ICONS.book}</span><strong class="book-cover-title">${esc(b.title)}</strong><span class="book-cover-author">بنيان</span></a>
+     <a class="book-cover" style="--cover:${catOf(b).c};--cover-img:url('${coverImg(b)}')" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}"><span class="cover-ico">${ICONS.book}</span><strong class="book-cover-title">${esc(b.title)}</strong><span class="book-cover-author">بنيان</span></a>
      ${pct>0?`<span class="card-progress" style="--p:${pct}" title="${pct}% مقروء" aria-label="تقدم القراءة ${pct}%"></span>`:''}
    </div>
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>

@@ -1,0 +1,180 @@
+/* ============================================================
+   بنيان — الهوية الملوّنة (2026)
+   ملف مستقل يُحمّل بعد components.css، فبيغلب عليه بالترتيب
+   بدون !important. غيّر اللوحة من هنا فقط.
+   ============================================================ */
+
+:root{
+  color-scheme: light;
+  --bg:#F4F6FB;
+  --bg-2:#EEF1F9;
+  --card:rgba(255,255,255,.92);
+  --card-solid:#ffffff;
+  --card-soft:rgba(255,255,255,.7);
+  --panel:#FFFFFF;
+  --input-bg:rgba(20,24,33,.05);
+  --border:rgba(20,24,33,.09);
+  --border-strong:rgba(20,24,33,.16);
+  --text:#141821;
+  --text-strong:#0B0E14;
+  --muted:#5B6472;
+  --muted-2:#818B9B;
+
+  /* الألوان */
+  --primary:#4F46E5;
+  --primary-hover:#4338CA;
+  --primary-soft:rgba(79,70,229,.10);
+  --violet:#7C3AED;
+  --sky:#0EA5E9;
+  --teal:#14B8A6;
+  --green:#10B981;
+  --amber:#F59E0B;
+  --orange:#F97316;
+  --rose:#EC4899;
+  --red:#EF4444;
+  --indigo-soft:rgba(79,70,229,.10);
+  --sky-soft:rgba(14,165,233,.12);
+  --teal-soft:rgba(20,184,166,.12);
+  --green-soft:rgba(16,185,129,.12);
+  --amber-soft:rgba(245,158,11,.14);
+  --rose-soft:rgba(236,72,153,.12);
+  --violet-soft:rgba(124,58,237,.12);
+
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 12px 28px -18px rgba(16,24,40,.28);
+  --shadow-lg:0 24px 60px -32px rgba(16,24,40,.45);
+  --radius-lg:18px; --radius-xl:24px; --radius-2xl:28px;
+  --accent:#4F46E5; --accent-hover:#4338CA; --accent-soft:rgba(79,70,229,.10); --accent-ink:#4F46E5;
+}
+
+body[data-theme="night"]{
+  color-scheme: dark;
+  --bg:#0A0C11; --bg-2:#0F1219;
+  --card:rgba(23,27,36,.86); --card-solid:#161A23; --card-soft:rgba(23,27,36,.6); --panel:#12151D;
+  --input-bg:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.09); --border-strong:rgba(255,255,255,.18);
+  --text:#E9ECF3; --text-strong:#F7F9FC; --muted:#98A2B3; --muted-2:#7A8494;
+  --primary:#818CF8; --primary-hover:#A5B4FC; --primary-soft:rgba(129,140,248,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -24px rgba(0,0,0,.8);
+  --shadow-lg:0 30px 70px -34px rgba(0,0,0,.9);
+  --accent:#818CF8; --accent-hover:#A5B4FC; --accent-soft:rgba(129,140,248,.16); --accent-ink:#A5B4FC;
+}
+
+/* ---------- الخلفية: تدرّج لوني هادئ ---------- */
+body{
+  background:
+    radial-gradient(1100px 620px at 88% -8%, var(--indigo-soft), transparent 62%),
+    radial-gradient(900px 520px at 4% 2%, var(--sky-soft), transparent 60%),
+    radial-gradient(800px 520px at 50% 108%, var(--teal-soft), transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+}
+
+/* ---------- الهيدر ---------- */
+.app-header{background:color-mix(in srgb,var(--panel) 82%,transparent);border-bottom:1px solid var(--border)}
+.brand-logo{background:linear-gradient(135deg,var(--primary),var(--violet) 60%,var(--rose));box-shadow:0 10px 22px -12px var(--primary)}
+.brand-name{background:linear-gradient(90deg,var(--primary),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- أيقونات ملوّنة ---------- */
+.ico-circle{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;flex:0 0 42px}
+.ico-circle.blue{background:linear-gradient(135deg,var(--sky),#2563EB);color:#fff;box-shadow:0 10px 20px -12px #2563EB}
+.ico-circle.purple{background:linear-gradient(135deg,var(--violet),#6D28D9);color:#fff;box-shadow:0 10px 20px -12px #6D28D9}
+.ico-circle.green{background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 10px 20px -12px #059669}
+.ico-circle.amber,.ico-circle.gold{background:linear-gradient(135deg,var(--amber),var(--orange));color:#fff;box-shadow:0 10px 20px -12px var(--orange)}
+.ico-circle.teal{background:linear-gradient(135deg,var(--teal),#0F766E);color:#fff}
+.ico-circle.rose{background:linear-gradient(135deg,var(--rose),#BE185D);color:#fff}
+
+/* ---------- الأزرار ---------- */
+.button-primary{background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;border:0;box-shadow:0 12px 26px -14px var(--primary)}
+.button-primary:hover{background:linear-gradient(135deg,var(--primary-hover),var(--violet));transform:translateY(-1px)}
+.button-secondary{background:var(--panel);border:1px solid var(--border-strong);color:var(--text)}
+.button-quiet{color:var(--primary)}
+
+/* ---------- الهيرو بصورة حقيقية ---------- */
+.hero-card{
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:360px;border:0;color:#fff;
+  background-image:linear-gradient(115deg,color-mix(in srgb,var(--hero-tint,#4F46E5) 88%,#0B0E14) 8%,color-mix(in srgb,var(--hero-tint,#4F46E5) 45%,transparent) 62%,transparent),
+    var(--hero-img,linear-gradient(135deg,#4F46E5,#7C3AED));
+  background-size:cover;background-position:center;
+  box-shadow:0 30px 70px -40px color-mix(in srgb,var(--hero-tint,#4F46E5) 70%,#000);
+}
+.hero-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(9,11,16,.55),transparent 55%);z-index:-1}
+.hero-card h1,.hero-card h2,.hero-card p,.hero-card small,.hero-card span{color:#fff}
+.hero-card .hero-author,.hero-card .hero-meta{color:rgba(255,255,255,.82)}
+.hero-badge{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+.hero-track{background:rgba(255,255,255,.25)}
+.hero-track span{background:#fff}
+.hero-card .button-secondary{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(10px)}
+.hero-card .book-cover{box-shadow:0 24px 48px -22px rgba(0,0,0,.65)}
+
+/* ---------- أغلفة بصور ---------- */
+.book-cover{
+  background-image:linear-gradient(to bottom,rgba(10,12,18,.05),rgba(10,12,18,.72)),var(--cover-img,none),linear-gradient(135deg,var(--cover,#4F46E5),#141821);
+  background-size:cover;background-position:center;
+}
+.book-cover-title,.book-cover-author,.cover-ico{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+
+/* ---------- كروت ---------- */
+.book-card,.bento-card,.stat-card{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
+.book-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--primary) 30%,var(--border))}
+
+/* أرقام الإحصاء ملوّنة */
+.stat-card{position:relative;overflow:hidden}
+.stat-card:nth-child(1){background:linear-gradient(160deg,var(--indigo-soft),transparent 70%)}
+.stat-card:nth-child(2){background:linear-gradient(160deg,var(--sky-soft),transparent 70%)}
+.stat-card:nth-child(3){background:linear-gradient(160deg,var(--teal-soft),transparent 70%)}
+.stat-value strong{background:linear-gradient(90deg,var(--primary),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- شرائح التصنيفات ---------- */
+.cat-chip{background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow)}
+.cat-chip:hover{border-color:color-mix(in srgb,var(--cc,var(--primary)) 45%,var(--border));transform:translateY(-2px)}
+.pill.active,.segmented button[aria-pressed="true"]{background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;border-color:transparent}
+
+/* ---------- فصول مميزة ---------- */
+.feat-card{background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow)}
+.feat-card:hover{border-color:color-mix(in srgb,var(--primary) 35%,var(--border));transform:translateY(-3px)}
+.feat-num{background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;box-shadow:0 8px 18px -10px var(--primary)}
+
+/* ---------- كروت الاقتباس ---------- */
+.quote-card{color:#fff;border:0;box-shadow:var(--shadow-lg)}
+.g-gold{background:linear-gradient(140deg,#F59E0B,#F97316 70%,#EA580C)}
+.g-blue{background:linear-gradient(140deg,#0EA5E9,#2563EB 70%,#4F46E5)}
+.g-green{background:linear-gradient(140deg,#14B8A6,#10B981 65%,#059669)}
+.g-violet{background:linear-gradient(140deg,#8B5CF6,#7C3AED 60%,#6D28D9)}
+.quote-card figcaption,.quote-card small{color:rgba(255,255,255,.85)}
+
+/* ---------- أقسام الكتاب ---------- */
+.part-card{background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.part-card:nth-child(4n+1){border-top:3px solid var(--primary)}
+.part-card:nth-child(4n+2){border-top:3px solid var(--sky)}
+.part-card:nth-child(4n+3){border-top:3px solid var(--teal)}
+.part-card:nth-child(4n+4){border-top:3px solid var(--amber)}
+
+/* ---------- عناوين الأقسام ---------- */
+.eyebrow{color:var(--primary)}
+.section-heading h2{letter-spacing:-.01em}
+.topic-tag{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+
+/* ---------- التبويب السفلي ---------- */
+.tabbar{background:color-mix(in srgb,var(--panel) 88%,transparent);border-top:1px solid var(--border);backdrop-filter:blur(18px)}
+.tabbar a[aria-current="page"],.tabbar .tab-active{color:var(--primary)}
+.tabbar a[aria-current="page"] .ico,.tabbar .tab-active .ico{background:var(--primary-soft);border-radius:12px}
+
+/* ---------- القارئ ---------- */
+body[data-page="reader"] .reader-block a{color:var(--primary)}
+.reader-heading .eyebrow{color:var(--violet)}
+.hl-blue{background:rgba(14,165,233,.22)!important;border-color:#0EA5E9!important}
+.hl-green{background:rgba(16,185,129,.22)!important;border-color:#10B981!important}
+body[data-page="reader"] .reader-block.is-speaking{background:rgba(245,158,11,.10)!important}
+
+/* ---------- الهدف اليومي ---------- */
+.goal-today{background:linear-gradient(140deg,var(--indigo-soft),var(--sky-soft) 55%,transparent);border-color:transparent}
+
+/* ---------- الموبايل ---------- */
+@media (max-width:767px){
+  .hero-card{min-height:300px;border-radius:24px}
+  .ico-circle{width:38px;height:38px;flex-basis:38px;border-radius:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .book-card:hover,.feat-card:hover,.cat-chip:hover,.button-primary:hover{transform:none}
+}
