@@ -367,3 +367,15 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .saved-color.amber,.saved-color.gold{background:#F59E0B!important}
 .saved-color.rose{background:#F43F5E!important}
 .saved-color.violet,.saved-color.purple{background:#7C3AED!important}
+
+/* الموبايل: السبريد عمود واحد، وشريط الأرقام بلا قطع */
+@media(max-width:900px){
+  .book-hero{grid-template-columns:1fr!important;gap:16px}
+  .book-hero-cover{min-height:270px;order:-1}
+}
+@media(max-width:480px){
+  .figures .stat-label{font-size:11px}
+  .figures .stat-value small{display:none}
+  .figures .stat-card{padding:9px 11px;gap:8px}
+  .figures .stat-card .ico-circle{width:30px;height:30px;flex:0 0 30px}
+}
