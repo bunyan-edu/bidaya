@@ -570,3 +570,86 @@ body{animation:pagefade 150ms ease both}
   .hero-meta h2{font-size:16px}
   .toolbar-group button,.reader-controls button{width:42px;min-width:42px}
 }
+
+/* ===== نظام التصميم: أيقونات، أزرار، كروت، تبويبات ===== */
+.icon{width:20px;height:20px;flex:0 0 auto;display:inline-block;vertical-align:middle}
+.app-header .icon{width:24px;height:24px}
+
+/* الأزرار */
+.button-primary,.button-secondary,.button-quiet,.icon-button{font-family:var(--ui);font-size:13px;font-weight:600;height:40px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:background 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out,box-shadow 180ms ease-out,transform 120ms ease-out}
+.button-primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.button-primary:hover{background:#1d4ed8;border-color:#1d4ed8}
+.button-secondary{background:var(--card-solid);color:#1e293b;border-color:#e2e8f0}
+.button-secondary:hover{background:#f8fafc}
+.button-quiet{background:transparent;color:#2563eb;border-color:transparent;padding:0 12px}
+.button-quiet:hover{background:rgba(37,99,235,.06)}
+.button-primary:active,.button-secondary:active,.button-quiet:active,.icon-button:active{transform:translateY(1px)}
+.icon-button{width:40px;height:40px;padding:0;border-radius:10px;background:transparent;color:var(--muted)}
+.icon-button:hover{background:rgba(37,99,235,.06);color:#2563eb}
+.button-primary .icon,.button-secondary .icon,.button-quiet .icon{width:18px;height:18px}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.button-primary:disabled,.button-secondary:disabled,.button-quiet:disabled,.icon-button:disabled{opacity:.5;pointer-events:none}
+.is-loading::after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:btnspin .7s linear infinite}
+@keyframes btnspin{to{transform:rotate(360deg)}}
+body[data-theme="night"] .button-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#e2e8f0}
+body[data-theme="night"] .button-secondary:hover{background:rgba(255,255,255,.1)}
+
+/* الكروت */
+.book-card,.stat-card,.bento-card,.continue-card,.toc-item,.reader-toc,.collection-card,.highlight-card,.mini-book{
+  border-radius:16px;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(226,232,240,.9);box-shadow:0 4px 20px -2px rgba(0,0,0,.05);padding:20px;
+  transition:transform 180ms ease-out,box-shadow 180ms ease-out,border-color 180ms ease-out}
+body[data-theme="night"] .book-card,body[data-theme="night"] .stat-card,body[data-theme="night"] .bento-card,body[data-theme="night"] .continue-card,body[data-theme="night"] .toc-item,body[data-theme="night"] .reader-toc,body[data-theme="night"] .collection-card,body[data-theme="night"] .highlight-card,body[data-theme="night"] .mini-book{border-color:rgba(255,255,255,.08)}
+.book-card:hover,.continue-card:hover,.toc-item:hover,.mini-book:hover{transform:translateY(-2px);box-shadow:0 10px 28px -6px rgba(0,0,0,.12);border-color:rgba(37,99,235,.3)}
+.book-card h3{font-size:16px;font-weight:600}
+.book-card p{font-size:13px}
+.stat-card{padding:20px}
+.stat-card .stat-label{font-size:12px}
+.stat-card .stat-value strong{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat-ico{width:40px;height:40px;border-radius:50%}
+.bento-grid{gap:16px}
+
+/* الهيدر */
+.app-header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;height:64px;padding:0 20px;margin:0 0 16px;border-radius:0;border:0;border-bottom:1px solid transparent;
+  background:color-mix(in srgb,var(--card-solid) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:none;
+  transition:height 200ms ease,box-shadow 200ms ease,border-color 200ms ease}
+.app-header.is-scrolled{height:56px;border-bottom-color:var(--border);box-shadow:0 8px 24px -16px rgba(15,23,42,.5)}
+.app-header .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:0 0 auto}
+.brand-logo{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#4338ca);color:#fff}
+.brand-logo .icon{width:20px;height:20px}
+.brand-copy{display:flex;flex-direction:column;line-height:1.15}
+.brand-copy strong{font-family:var(--display);font-size:18px;font-weight:700;color:var(--text-strong)}
+.brand-copy small{font-size:10px;color:var(--muted)}
+.app-header .search-wrap{flex:1;max-width:420px;margin:0 auto}
+.app-header .search-box{height:40px;border-radius:10px;border:1px solid var(--border);background:var(--input-bg)}
+.header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.header-quotes{font-size:13px}
+.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#4338ca);color:#fff;font-family:var(--display);font-size:13px;font-weight:700;text-decoration:none}
+.app-main{padding-top:0}
+
+/* تبويبات */
+.segmented{display:inline-flex;align-items:center;gap:4px;height:36px;padding:3px;border-radius:12px;background:var(--input-bg);border:1px solid var(--border);max-width:100%;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.segmented::-webkit-scrollbar{display:none}
+.segmented button{height:30px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:var(--ui);font-size:14px;font-weight:600;white-space:nowrap;transition:background 180ms ease,color 180ms ease,box-shadow 180ms ease}
+.segmented button[aria-pressed="true"]{background:var(--card-solid);color:#2563eb;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.segmented.primary button[aria-pressed="true"]{background:#2563eb;color:#fff;box-shadow:none}
+.tabbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+[data-panel]{transition:opacity 120ms ease}
+[data-panel][hidden]{display:none}
+
+/* تيبوغرافي */
+h1,h2,h3,h4{letter-spacing:0;line-height:1.25}
+.stat-card .stat-value strong,.big-number,.dock-time,.card-meta span,.tabbar .tab-item{font-variant-numeric:tabular-nums}
+@media (max-width:1023px){
+  .app-header{height:56px;padding:0 14px;gap:8px;margin-bottom:12px}
+  .app-header.is-scrolled{height:52px}
+  .brand-copy small{display:none}
+  .app-header .search-wrap{display:none;position:absolute;inset:0;z-index:5;max-width:none;margin:0;padding:8px 12px;background:var(--card-solid);align-items:center}
+  .app-header.search-open .search-wrap{display:flex}
+  .header-quotes span{display:none}
+  .segmented{height:44px}
+  .segmented button{height:38px;font-size:13px}
+  .book-card,.stat-card,.bento-card,.continue-card,.toc-item,.collection-card,.highlight-card,.mini-book{padding:16px;border-radius:16px}
+  .bento-grid{gap:12px}
+  .book-grid{gap:12px}
+}
