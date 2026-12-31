@@ -130,7 +130,8 @@ const LUCIDE={filter:'<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>',bell:'<path
   library:'<svg class="lucide lucide-library" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />',
   info:'<svg class="lucide lucide-info" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />'
 };
-function ico(n){const p=LUCIDE[n];if(!p)return '';return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`}
+function ensureIcons(){if(document.getElementById('icon-sprite'))return;const syms=Object.keys(LUCIDE).map(k=>`<symbol id="i-${k}" viewBox="0 0 24 24">${LUCIDE[k]}</symbol>`).join('');const w=document.createElement('div');w.innerHTML=`<svg id="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;inset-inline-start:-9999px;overflow:hidden">${syms}</svg>`;document.body.insertBefore(w.firstElementChild,document.body.firstChild)}
+function ico(n){if(!LUCIDE[n])return '';return `<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`}
 const ICONS={book:ico('book'),grid:ico('layout_grid'),chart:ico('chart_no_axes_column'),marker:ico('highlighter'),heart:ico('heart'),play:ico('play'),moon:ico('moon'),menu:ico('menu'),search:ico('search'),clock:ico('clock'),flame:ico('flame'),sun:ico('sun'),sepia:ico('contrast'),aMinus:ico('minus'),aPlus:ico('plus'),leadMinus:ico('rows_2'),leadPlus:ico('rows_3'),col1:ico('square'),col2:ico('columns_2'),narrow:ico('arrow_left_right'),wide:ico('move_horizontal'),list:ico('list')};
 
 
@@ -217,8 +218,55 @@ function openSectionsSheet(){
   sh.querySelector('.ss-close').onclick=()=>{sh.hidden=true};
   sh.hidden=false;
 }
+function sheetOpen(id,html,onMount){
+  let sc=document.getElementById('sheet-scrim');
+  if(!sc){sc=document.createElement('div');sc.id='sheet-scrim';sc.className='sheet-scrim';document.body.appendChild(sc);
+    sc.addEventListener('click',e=>{if(e.target===sc)sheetClose()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')sheetClose()});
+  }
+  sc.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="لوحة"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-body" id="sheet-body">${html}</div></div>`;
+  sc.hidden=false;document.body.classList.add('sheet-open');
+  const close=sc.querySelector('[data-sheet-close]');if(close)close.onclick=sheetClose;
+  const focusable=sc.querySelectorAll('button,input,a[href],[tabindex]:not([tabindex="-1"])');
+  if(focusable.length)focusable[0].focus();
+  sc.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;const f=[...sc.querySelectorAll('button,input,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled);
+    if(!f.length)return;const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  });
+  if(onMount)onMount(sc);
+  return sc;
+}
+function sheetClose(){const sc=document.getElementById('sheet-scrim');if(!sc)return;sc.hidden=true;sc.innerHTML='';document.body.classList.remove('sheet-open')}
+function openFilterSheet(){
+  const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))];
+  const body=`<div class="sheet-head"><strong>تصفية الكتب</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
+   <div class="sheet-group"><span class="sheet-label">الحالة</span><div class="sheet-opts" data-opt="kind">
+     <button class="sheet-opt active" data-val="">الكل</button><button class="sheet-opt" data-val="live">متاح للقراءة</button><button class="sheet-opt" data-val="sample">نماذج</button></div></div>
+   <div class="sheet-group"><span class="sheet-label">القسم</span><div class="sheet-opts" data-opt="cat"><button class="sheet-opt active" data-val="">كل الأقسام</button>${cats.map(c=>`<button class="sheet-opt" data-val="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+   <div class="sheet-group"><span class="sheet-label">الترتيب</span><div class="sheet-opts" data-opt="sort">
+     <button class="sheet-opt active" data-val="">ترتيب المكتبة</button><button class="sheet-opt" data-val="words">الأقصر قراءة</button><button class="sheet-opt" data-val="chapters">الأقل فصولًا</button></div></div>
+   <div class="sheet-actions"><button class="button-quiet" data-filter-reset>إعادة الضبط</button><button class="button-primary" data-filter-apply>اعرض النتائج</button></div>`;
+  sheetOpen('filter',body,sc=>{
+    sc.querySelectorAll('.sheet-opts').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.sheet-opt');if(!b)return;g.querySelectorAll('.sheet-opt').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
+    sc.querySelector('[data-filter-reset]').onclick=()=>{sc.querySelectorAll('.sheet-opts').forEach(g=>{g.querySelectorAll('.sheet-opt').forEach((x,i)=>x.classList.toggle('active',i===0))})};
+    sc.querySelector('[data-filter-apply]').onclick=()=>{
+      const val=k=>sc.querySelector(`[data-opt="${k}"] .sheet-opt.active`)?.dataset.val||'';
+      const kind=val('kind'),cat=val('cat'),sort=val('sort');
+      const grid=$('#shelf');if(!grid)return;
+      let cards=[...grid.querySelectorAll('.book-card')];
+      cards.forEach(c=>{const isSample=c.querySelector('.card-badge.sample');const okKind=!kind||(kind==='sample'?!!isSample:!isSample);const okCat=!cat||c.dataset.cat===cat;c.style.display=(okKind&&okCat)?'':'none'});
+      if(sort==='words'||sort==='chapters'){
+        const num=c=>{const t=c.querySelector('.card-meta')?.textContent||'';const m=t.match(/([\d,٠-٩]+)/);return m?Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'')):0};
+        cards.sort((a,b)=>num(a)-num(b)).forEach(c=>grid.appendChild(c));
+      }
+      sheetClose();toast('تم تطبيق التصفية');
+    };
+  });
+}
 function setNav(){shellSidebar();shellHeader();shellTabbar();}
-async function init(){ensureOrn();
+async function init(){ensureIcons();ensureOrn();
  setNav();applySettings();skeleton();
  try{catalog=(await (await fetch(base+'books.json',{cache:'no-cache'})).json()).books||[]}catch{catalog=[]}
  if(new URLSearchParams(location.search).get('sample')==='0')catalog=catalog.filter(b=>!b.sample)
@@ -265,7 +313,7 @@ function renderHome(){let app=$('#app');
    <p class="lib-standfirst">مجلة شروح وتيسير — مكتبة الكتب الإسلامية والتربوية</p>
    <div class="lib-searchbar">
      <div class="lib-search"><span class="lib-search-ico">${ico('search')}</span><input id="lib-q" type="search" placeholder="ابحث في كتب المكتبة، المؤلفين، أو الشروح…" aria-label="ابحث في المكتبة"></div>
-     <button class="lib-filter" type="button" aria-label="تصفية النتائج">${ico('filter')}</button>
+     <button class="lib-filter" type="button" data-lib-filter aria-label="تصفية النتائج">${ico('filter')}</button>
    </div>
    <div class="lib-tabs" role="group" aria-label="أقسام المكتبة">${ornDivider('lib-head-div')}<button class="lib-tab active" data-cat="">الكل <i>(${arabic(catalog.length)})</i></button>${cats.map(c=>`<button class="lib-tab" data-cat="${esc(c)}">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}</div>
  </section>
@@ -741,6 +789,7 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('[data-theme-toggle]');
   if(th){state.settings.theme=state.settings.theme==='night'?'day':'night';save();applySettings();setNav();return}
   const os=e.target.closest('[data-open-sections]');if(os){openSectionsSheet();return}
+  if(e.target.closest('[data-lib-filter]')){openFilterSheet();return}
   const sb=e.target.closest('[data-sidebar-toggle]');
   if(sb){const el=$('#sidebar'),bd=$('#sidebar-backdrop');if(!el)return;el.classList.toggle('open');if(bd)bd.hidden=!el.classList.contains('open');return}
   const bd=e.target.closest('#sidebar-backdrop');
