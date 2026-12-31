@@ -871,3 +871,11 @@ function openRtSheet(){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rt-more]')){openRtSheet();return}
 });
+
+/* --- PWA: تسجيل عامل الخدمة للعمل بلا اتصال --- */
+if('serviceWorker' in navigator){
+  addEventListener('load',()=>{
+    const scope=new URL('./',document.baseURI).pathname;
+    navigator.serviceWorker.register(new URL('sw.js',document.baseURI).href,{scope}).catch(()=>{});
+  });
+}

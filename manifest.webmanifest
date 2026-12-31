@@ -1,0 +1,22 @@
+{
+  "name": "مكتبة بنيان — شروح وتيسير",
+  "short_name": "بنيان",
+  "description": "مكتبة شروح وتيسير عربية بقارئ مريح وصوت متزامن حيث يتوفر الملف.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F0",
+  "theme_color": "#FAF7F0",
+  "icons": [
+    {"src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "القارئ", "short_name": "اقرأ", "url": "./books/bidaya/read.html"},
+    {"name": "مكتبتي", "short_name": "مكتبتي", "url": "./my-library.html"}
+  ]
+}
