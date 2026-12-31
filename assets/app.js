@@ -4,40 +4,41 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const base=document.querySelector('meta[name="app-base"]')?.content||'./';
 const page=document.body.dataset.page, slug=document.body.dataset.slug||'bidaya';
 const K='bunyan-library-v1';
-const blank=()=>({status:{},favorites:[],collections:[],progress:{},bookmarks:[],highlights:[],sessions:{},chapterDone:{},goal:30,settings:{theme:'day',size:1.26,leading:2.15,columns:1},completed:[]});
+const blank=()=>({status:{},favorites:[],collections:[],progress:{},bookmarks:[],highlights:[],sessions:{},chapterDone:{},goal:30,settings:{theme:'day',size:1.1875,leading:1.95,columns:1},completed:[]});
 let state;try{state={...blank(),...JSON.parse(localStorage.getItem(K)||'{}')};}catch{state=blank()}
 function save(){localStorage.setItem(K,JSON.stringify(state));window.dispatchEvent(new Event('bunyan:change'))}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const arabic=n=>new Intl.NumberFormat('ar-EG').format(n||0);
+const arabic=n=>new Intl.NumberFormat('en-US').format(n||0);
 const localDay=d=>{const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}; const today=()=>localDay(new Date());
 const toast=t=>{let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';n.className='toast';document.body.append(n)}n.textContent=t;n.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.hidden=true,2200)};
 const bookUrl=s=>`${base}books/${encodeURIComponent(s)}/`;
 const readUrl=s=>`${base}books/${encodeURIComponent(s)}/read.html`;
 let catalog=[],book=null,audioMap={};
 const cover=(b)=>`<div class="book-cover" aria-label="غلاف ${esc(b.title)}"><svg viewBox="0 0 180 220" aria-hidden="true"><path d="M90 18v162M38 70h104M54 42l72 95M126 42L54 137M40 170h100M52 192h76" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="104" r="49" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="book-cover-title">${esc(b.title)}</span><span class="book-cover-author">بنيان</span></div>`;
+function skeleton(){const app=$('#app');if(!app)return;app.innerHTML='<div class="skel-wrap" aria-hidden="true"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div>'}
 function navLinks(){return `<a class="top-link ${page==='library'?'active':''}" href="${base}">المكتبة</a><a class="top-link ${page==='personal'?'active':''}" href="${base}my-library.html">مكتبتي</a><a class="top-link ${page==='stats'?'active':''}" href="${base}statistics.html">إحصائياتي</a><a class="top-link ${page==='highlights'?'active':''}" href="${base}highlights.html">تظليلاتي</a>`}
 function setNav(){let n=$('.top-actions');if(n)n.innerHTML=navLinks()}
-async function init(){setNav();applySettings();try{catalog=(await (await fetch(base+'books.json')).json()).books||[]}catch{catalog=[]}
+async function init(){setNav();applySettings();skeleton();try{catalog=(await (await fetch(base+'books.json')).json()).books||[]}catch{catalog=[]}
  if(page==='library')return renderHome();
  if(page==='personal')return renderPersonal(); if(page==='stats')return renderStats(); if(page==='highlights')return renderHighlights();
  try{book=await (await fetch(`${base}books/${slug}/book.json`)).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="empty-state">تعذّر تحميل بيانات الكتاب.</div>';return}
  if(page==='book')renderBook(); if(page==='reader')await renderReader(); setupSearch();
 }
-function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[b.slug]); app.innerHTML=`<section class="hero"><div class="hero-copy"><span class="eyebrow">مكتبة عربية</span><h1>معرفة تُقرأ<br>على مهل</h1><p>كتب عربية في مساحة قراءة هادئة، مع حفظ تقدمك وملاحظاتك على جهازك.</p><div class="hero-actions"><a class="button-primary" href="${catalog[0]?bookUrl(catalog[0].slug):'#shelf'}">استكشف الكتاب الأول</a><a class="button-secondary" href="${base}my-library.html">افتح مكتبتي</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 360 300"><path d="M55 238V68q60-29 125 8 65-37 125-8v170q-60-28-125 8-65-36-125-8Z" fill="#f7efd8" stroke="#342d20" stroke-width="5"/><path d="M180 76v170M78 95q48-15 83 4M78 123q48-15 83 4M78 151q48-15 83 4M201 99q37-19 81-4M201 127q37-19 81-4M201 155q37-19 81-4" fill="none" stroke="#9d772b" stroke-width="4" stroke-linecap="round"/><circle cx="180" cy="53" r="19" fill="#f8edce" stroke="#342d20" stroke-width="4"/></svg></div></section>
+function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[b.slug]); app.innerHTML=`<section class="hero"><div class="hero-copy"><span class="eyebrow">مكتبة عربية</span><h1>معرفة تُقرأ<br>على مهل</h1><span class="hero-rule" aria-hidden="true"></span><p>كتب عربية في مساحة قراءة هادئة، مع حفظ تقدمك وملاحظاتك على جهازك.</p><div class="hero-actions"><a class="button-primary" href="${catalog[0]?bookUrl(catalog[0].slug):'#shelf'}">استكشف الكتاب الأول</a><a class="button-secondary" href="${base}my-library.html">افتح مكتبتي</a></div></div><div class="hero-cover" aria-hidden="true">${catalog[0]?cover(catalog[0]):''}</div></section>
  ${last?`<section class="section-heading"><div><span class="eyebrow">عودتك إلى القراءة</span><h2>كمّل من حيث وقفت</h2></div></section><div class="continue-card"><div><small>${esc(last.title)}</small><h3>تابع قراءتك</h3><div class="progress-track"><span style="width:${Math.min(100,last.progress||0)}%"></span></div><small>${arabic(Math.round(last.progress||0))}٪ من الكتاب</small></div><a class="button-primary" href="${readUrl(last.slug)}${last.chapter?'#'+encodeURIComponent(last.chapter):''}">متابعة القراءة</a></div>`:''}
- <section id="shelf" class="section-heading"><div><span class="eyebrow">الرفوف</span><h2>كتب المكتبة</h2><p>الكتب المتاحة فعليًا في هذه النسخة.</p></div><span class="topic-tag">${arabic(catalog.length)} كتاب</span></section><div class="book-grid">${catalog.map(b=>bookCard(b)).join('')||'<div class="empty-state">لا توجد كتب منشورة بعد.</div>'}</div><section class="section-heading"><div><span class="eyebrow">تصنيفات</span><h2>تصفّح حسب الموضوع</h2></div></section><div class="bento-grid category-grid">${[...new Set(catalog.map(x=>x.category).filter(Boolean))].map((category,i)=>`<div class="bento-card category-card"><span>${i?'◈':'⌁'}</span><strong>${esc(category)}</strong><small>${arabic(catalog.filter(x=>x.category===category).length)} كتاب</small></div>`).join('')||'<div class="empty-state">لا توجد تصنيفات مضافة.</div>'}</div>`;setupSearch();}
-function bookCard(b){const p=state.progress[b.slug]||{};return `<article class="book-card">${cover(b)}<div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p><div class="card-meta"><span>${arabic(b.chapterCount||0)} فصلًا</span><span>${arabic(b.wordCount||0)} كلمة</span></div><div class="card-actions"><a class="button-primary" href="${bookUrl(b.slug)}">تفاصيل الكتاب</a><button class="icon-button" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">♡</button></div></div></article>`}
+ <section id="shelf" class="section-heading"><div><span class="eyebrow">الرفوف</span><h2>كتب المكتبة</h2><p>الكتب المتاحة فعليًا في هذه النسخة.</p></div><span class="topic-tag">${arabic(catalog.length)} كتاب</span></section><div class="book-grid">${catalog.map((b,i)=>bookCard(b,i===0)).join('')||'<div class="empty-state">لا توجد كتب منشورة بعد.</div>'}</div><section class="section-heading"><div><span class="eyebrow">تصنيفات</span><h2>تصفّح حسب الموضوع</h2></div></section><div class="bento-grid category-grid">${[...new Set(catalog.map(x=>x.category).filter(Boolean))].map((category,i)=>`<div class="bento-card category-card"><span>${i?'◈':'⌁'}</span><strong>${esc(category)}</strong><small>${arabic(catalog.filter(x=>x.category===category).length)} كتاب</small></div>`).join('')||'<div class="empty-state">لا توجد تصنيفات مضافة.</div>'}</div>`;setupSearch();}
+function bookCard(b,featured){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card${featured?' featured':''}">${pct>0?`<span class="card-progress" style="--p:${pct}" title="${pct}% مقروء" aria-label="تقدم القراءة ${pct}%"></span>`:''}${cover(b)}<div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p><div class="card-meta"><span>${arabic(b.chapterCount||0)} فصلًا</span><span>${arabic(b.wordCount||0)} كلمة</span></div><div class="card-actions"><a class="button-primary" href="${bookUrl(b.slug)}">تفاصيل الكتاب</a><button class="icon-button" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">♡</button></div></div></article>`}
 function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p><div class="book-stats"><div class="stat-pill"><strong>${arabic(b.chapterCount)}</strong><small>فصلًا</small></div><div class="stat-pill"><strong>${arabic(b.wordCount)}</strong><small>كلمة</small></div><div class="stat-pill"><strong>${arabic(b.audio?.availableSegments||0)}</strong><small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">ابدأ القراءة</a><button class="button-quiet" data-status="${slug}" data-value="reading">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div><div class="book-hero-cover">${cover(b)}</div></section><section class="section-heading"><div><span class="eyebrow">محتويات الكتاب</span><h2>الفصول</h2></div><span class="topic-tag">${arabic(b.chapters.length)} فصلًا</span></section><div class="toc-list">${b.chapters.map((c,i)=>`<a class="toc-item" href="${readUrl(slug)}#${encodeURIComponent(c.id)}"><span class="toc-number">${arabic(i+1)}</span><span class="toc-copy"><strong>${esc(c.title)}</strong><small>${esc(c.partTitle||'')}</small></span></a>`).join('')}</div>`;}
 async function loadAudio(){for(const ch of book.chapters){try{let j=await (await fetch(`${base}books/${slug}/audio/${ch.id}/timings.json`)).json();Object.entries(j.segments||{}).forEach(([id,x])=>audioMap[id]={...x,chapter:ch.id})}catch{}}}
-function renderBlock(ch,b){let cls={'lead':'type-lead','t':'type-q','q':'type-q','hadith':'type-hadith','ghaz':'type-ghaz','take':'type-take','fig':'type-figure'}[b.type]||'';let has=!!audioMap[b.id];let marked=state.highlights.filter(h=>h.book===slug&&h.block===b.id);let text=esc(b.text);for(const h of marked){let q=esc(h.quote);if(q&&text.includes(q))text=text.replace(q,`<mark data-hid="${esc(h.id)}" class="hl-${esc(h.color||'gold')}">${q}</mark>`)}return `<div class="reader-block ${cls}" id="${esc(b.id)}" data-block="${esc(b.id)}" data-chapter="${esc(ch.id)}" ${has?'data-has-audio="true"':''}>${has?`<button class="paragraph-play" data-play="${esc(b.id)}" aria-label="تشغيل المقطع الصوتي">▶</button>`:''}${text}</div>`}
-async function renderReader(){await loadAudio();let app=$('#app');app.innerHTML=`<div class="reader-shell"><section class="reader-main"><div class="reader-heading"><span class="eyebrow">${esc(book.title)}</span><h1>القارئ</h1><p>تقدمك وإعداداتك محفوظة على هذا الجهاز.</p></div><div class="reader-toolbar"><div class="toolbar-group" aria-label="نمط العرض"><button data-theme="day">نهاري</button><button data-theme="night">ليلي</button><button data-theme="sepia">سيبيا</button></div><div class="toolbar-group"><button data-font="-">خط −</button><button data-font="+">خط +</button></div><div class="toolbar-group"><button data-leading="-">تباعد −</button><button data-leading="+">تباعد +</button></div><div class="toolbar-group"><button data-columns="1">عمود</button><button data-columns="2">عمودان</button></div><div class="toolbar-group"><button data-width="narrow">عرض ضيق</button><button data-width="wide">عرض واسع</button></div><div class="reader-controls"><button class="button-quiet" data-reader-toc>الفصول</button></div></div><div class="reader-content">${book.chapters.map((ch,i)=>`<section class="reader-chapter" id="${esc(ch.id)}"><header class="chapter-divider"><span class="eyebrow">الفصل ${arabic(i+1)}</span><h2>${esc(ch.title)}</h2><button class="chapter-bookmark" data-bookmark="${esc(ch.id)}" aria-label="حفظ علامة مرجعية للفصل" aria-pressed="${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)}">${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)?'إزالة العلامة':'حفظ علامة للفصل'}</button>${ch.subtitle?`<p>${esc(ch.subtitle)}</p>`:''}</header>${ch.blocks.map(b=>renderBlock(ch,b)).join('')}<button class="button-quiet chapter-done" data-done="${esc(ch.id)}">أنهيت هذا الفصل</button></section>`).join('')}</div></section><aside class="reader-toc" id="reader-toc"><h2>فصول الكتاب</h2>${book.chapters.map((c,i)=>`<a href="#${esc(c.id)}">${arabic(i+1)}. ${esc(c.title)}</a>`).join('')}</aside></div><div class="selection-popover" id="selection-tools" hidden><span>احفظ التحديد:</span><button class="color-dot" data-highlight="gold" aria-label="ذهبي"></button><button class="color-dot blue" data-highlight="blue" aria-label="أزرق"></button><button class="color-dot green" data-highlight="green" aria-label="أخضر"></button><button class="button-quiet" data-note-selection>ملاحظة</button><button class="button-quiet" data-share-selection>بطاقة اقتباس</button></div><div class="audio-dock" id="audio-dock" hidden><div class="audio-dock-title"><strong id="audio-title"></strong><small id="audio-label">مقطع صوتي</small></div><input class="audio-progress" type="range" min="0" max="100" value="0" aria-label="موضع الصوت"><div class="audio-dock-controls"><button class="icon-button" data-audio-toggle aria-label="تشغيل أو إيقاف">▶</button><label class="audio-toggle"><input type="checkbox" id="follow-audio" checked> متابعة النص</label><button class="icon-button" data-audio-close aria-label="إغلاق المشغل">×</button></div></div>`;applySettings();
- const aud=$('#audio-engine');$('.audio-progress').addEventListener('input',e=>{if(aud.duration)aud.currentTime=aud.duration*Number(e.target.value)/100});aud.addEventListener('timeupdate',()=>{$('.audio-progress').value=aud.duration?aud.currentTime/aud.duration*100:0});aud.addEventListener('ended',()=>{$('[data-audio-toggle]').textContent='▶';$('.audio-progress').value=0});aud.addEventListener('play',()=>{$('[data-audio-toggle]').textContent='Ⅱ'});aud.addEventListener('pause',()=>{$('[data-audio-toggle]').textContent='▶'});
+function renderBlock(ch,b){let cls={'lead':'type-lead','t':'type-t','q':'type-q','ref':'type-ref','tk':'type-tk','hadith':'type-hadith','ghaz':'type-ghaz','take':'type-take','div':'type-div','narr':'type-narr','hdr':'type-hdr','wl':'type-wl','n':'type-n','fig':'type-figure','toc':'type-toc','legend':'type-legend','prevl':'type-prevl'}[b.type]||'';let has=!!audioMap[b.id];let marked=state.highlights.filter(h=>h.book===slug&&h.block===b.id);let text=esc(b.text);for(const h of marked){let q=esc(h.quote);if(q&&text.includes(q))text=text.replace(q,`<mark data-hid="${esc(h.id)}" class="hl-${esc(h.color||'gold')}">${q}</mark>`)}return `<div class="reader-block ${cls}" data-type="${esc(b.type)}" id="${esc(b.id)}" data-block="${esc(b.id)}" data-chapter="${esc(ch.id)}" ${has?'data-has-audio="true"':''}>${has?`<button class="paragraph-play" data-play="${esc(b.id)}" aria-label="تشغيل المقطع الصوتي">▶</button>`:''}${text}</div>`}
+async function renderReader(){await loadAudio();let app=$('#app');app.innerHTML=`<div class="reader-shell"><section class="reader-main"><div class="reader-heading"><span class="eyebrow">${esc(book.title)}</span><h1>القارئ</h1><p>تقدمك وإعداداتك محفوظة على هذا الجهاز.</p></div><div class="reader-toolbar"><div class="toolbar-group" aria-label="نمط العرض"><button data-theme="day">نهاري</button><button data-theme="night">ليلي</button><button data-theme="sepia">سيبيا</button></div><div class="toolbar-group"><button data-font="-">خط −</button><button data-font="+">خط +</button></div><div class="toolbar-group"><button data-leading="-">تباعد −</button><button data-leading="+">تباعد +</button></div><div class="toolbar-group"><button data-columns="1">عمود</button><button data-columns="2">عمودان</button></div><div class="toolbar-group"><button data-width="narrow">عرض ضيق</button><button data-width="wide">عرض واسع</button></div><div class="reader-controls"><button class="button-quiet" data-reader-toc>الفصول</button></div></div><div class="reader-content">${book.chapters.map((ch,i)=>`<section class="reader-chapter" id="${esc(ch.id)}"><header class="chapter-divider"><span class="eyebrow">${esc(ch.kicker||('الفصل '+arabic(i+1)))}</span><h2>${esc(ch.title)}</h2><button class="chapter-bookmark" data-bookmark="${esc(ch.id)}" aria-label="حفظ علامة مرجعية للفصل" aria-pressed="${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)}">${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)?'إزالة العلامة':'حفظ علامة للفصل'}</button>${ch.subtitle?`<p>${esc(ch.subtitle)}</p>`:''}</header>${ch.blocks.map(b=>renderBlock(ch,b)).join('')}<button class="button-quiet chapter-done" data-done="${esc(ch.id)}">أنهيت هذا الفصل</button></section>`).join('')}</div></section><aside class="reader-toc" id="reader-toc"><h2>فصول الكتاب</h2>${book.chapters.map((c,i)=>`<a href="#${esc(c.id)}">${arabic(i+1)}. ${esc(c.title)}</a>`).join('')}</aside></div><div class="selection-popover" id="selection-tools" hidden><span>احفظ التحديد:</span><button class="color-dot" data-highlight="gold" aria-label="ذهبي"></button><button class="color-dot blue" data-highlight="blue" aria-label="أزرق"></button><button class="color-dot green" data-highlight="green" aria-label="أخضر"></button><button class="button-quiet" data-note-selection>ملاحظة</button><button class="button-quiet" data-share-selection>بطاقة اقتباس</button></div><div class="audio-dock" id="audio-dock" hidden><div class="dock-book"><div class="dock-cover" id="audio-cover" aria-hidden="true"></div><div class="dock-meta"><strong id="audio-title"></strong><small id="audio-label">مقطع صوتي</small></div></div><div class="dock-track"><input class="audio-progress" type="range" min="0" max="100" value="0" aria-label="موضع الصوت"><span class="dock-time"><span id="audio-cur">0:00</span> / <span id="audio-dur">0:00</span></span></div><div class="audio-dock-controls"><button class="dock-play" data-audio-toggle aria-label="تشغيل أو إيقاف">▶</button><button class="dock-speed" data-audio-speed aria-label="سرعة التشغيل" title="سرعة التشغيل">1×</button><label class="audio-toggle" title="متابعة النص"><input type="checkbox" id="follow-audio" checked><span>متابعة النص</span></label><button class="dock-close" data-audio-close aria-label="إغلاق المشغل">×</button></div></div>`;applySettings();
+ const aud=$('#audio-engine');const fmtTime=v=>{if(!isFinite(v)||v<0)v=0;const m=Math.floor(v/60),sec=Math.floor(v%60);return m+':'+String(sec).padStart(2,'0')};$('.audio-progress').addEventListener('input',e=>{if(aud.duration)aud.currentTime=aud.duration*Number(e.target.value)/100});aud.addEventListener('timeupdate',()=>{$('.audio-progress').value=aud.duration?aud.currentTime/aud.duration*100:0;const c=$('#audio-cur'),d=$('#audio-dur');if(c)c.textContent=fmtTime(aud.currentTime);if(d)d.textContent=fmtTime(aud.duration||0)});aud.addEventListener('loadedmetadata',()=>{const d=$('#audio-dur');if(d)d.textContent=fmtTime(aud.duration||0)});aud.addEventListener('ended',()=>{$('[data-audio-toggle]').textContent='▶';$('.audio-progress').value=0;const c=$('#audio-cur');if(c)c.textContent='0:00'});aud.addEventListener('play',()=>{$('[data-audio-toggle]').textContent='Ⅱ'});aud.addEventListener('pause',()=>{$('[data-audio-toggle]').textContent='▶'});
  let start=Date.now();let lastSaved=Date.now();setInterval(()=>{if(document.visibilityState==='visible'){state.sessions[today()]=(state.sessions[today()]||0)+Math.max(0,Math.round((Date.now()-lastSaved)/1000));lastSaved=Date.now();const cur=book.chapters.find(ch=>document.getElementById(ch.id)?.getBoundingClientRect().bottom>150);let prog=Math.round((window.scrollY/(document.documentElement.scrollHeight-innerHeight))*100)||0;state.progress[slug]={chapter:cur?.id||book.chapters[0].id,progress:Math.max(0,Math.min(100,prog)),updated:Date.now()};save()}},30000);
  window.addEventListener('scroll',()=>{let v=Math.max(0,Math.min(1,scrollY/(document.documentElement.scrollHeight-innerHeight)));$('.reading-progress span').style.transform=`scaleX(${v})`},{passive:true});
  const hash=decodeURIComponent(location.hash.slice(1));if(hash)setTimeout(()=>document.getElementById(hash)?.scrollIntoView(),200);const find=new URLSearchParams(location.search).get('find');if(find)setTimeout(()=>{document.querySelectorAll('.reader-block').forEach(el=>{const q=find;if(el.textContent.includes(q)){const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode())){let i=n.nodeValue.indexOf(q);if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+q.length);const m=document.createElement('mark');m.className='search-hit';r.surroundContents(m);break}}}});document.querySelector('.search-hit')?.scrollIntoView({behavior:'smooth',block:'center'})},250);setupSearch();}
-function applySettings(){document.body.dataset.theme=state.settings.theme||'day';document.documentElement.style.setProperty('--reader-size',`${state.settings.size||1.26}rem`);document.documentElement.style.setProperty('--reader-leading',state.settings.leading||2.15);const c=$('.reader-content');if(c){c.style.columns=state.settings.columns===2?'2':'1';c.style.maxWidth=state.settings.width==='wide'?'96ch':'68ch';}}
+function applySettings(){document.body.dataset.theme=state.settings.theme||'day';document.documentElement.style.setProperty('--reader-size',`${state.settings.size||1.1875}rem`);document.documentElement.style.setProperty('--reader-leading',state.settings.leading||1.95);const c=$('.reader-content');if(c){c.style.columns=state.settings.columns===2?'2':'1';c.style.maxWidth=state.settings.width==='wide'?'96ch':'68ch';}}
 function renderPersonal(){const app=$('#app');const groups=state.collections||[];app.innerHTML=`<div class="page-intro"><span class="eyebrow">مساحتك الخاصة</span><h1>مكتبتي</h1><p>حالتك ومجموعاتك محفوظة في هذا المتصفح فقط.</p></div><div class="bento-grid personal-grid"><section class="bento-card bento-wide"><span class="eyebrow">أقرأه حاليًا</span><div class="mini-book-grid">${catalog.filter(b=>state.status[b.slug]==='reading').map(bookCard).join('')||'<p class="empty-state">لم تضف كتابًا إلى قائمة القراءة بعد.</p>'}</div></section><section class="bento-card"><span class="eyebrow">أريد قراءته</span>${catalog.filter(b=>state.status[b.slug]==='want').map(b=>`<a class="mini-book" href="${bookUrl(b.slug)}">${cover(b)}<strong>${esc(b.title)}</strong></a>`).join('')||'<p class="empty-state">لا توجد كتب هنا بعد.</p>'}</section><section class="bento-card"><span class="eyebrow">أنهيته</span>${catalog.filter(b=>state.status[b.slug]==='done'||state.completed.includes(b.slug)).map(b=>`<a class="mini-row" href="${bookUrl(b.slug)}">${esc(b.title)} <span>✓</span></a>`).join('')||'<p class="empty-state">ستظهر الكتب التي تنهيها هنا.</p>'}</section><section class="bento-card bento-wide"><div class="section-inline"><div><span class="eyebrow">مجموعاتك</span><h2>رتّب كتبك كما تحب</h2></div><button class="button-primary" data-create-collection>مجموعة جديدة</button></div><div class="collection-grid">${groups.map((g,i)=>`<div class="collection-card"><h3>${esc(g.name)}</h3><small>${arabic(g.books.length)} كتاب</small><div>${g.books.map(s=>esc(catalog.find(b=>b.slug===s)?.title||s)).join('، ')||'أضف كتبًا من صفحة الكتاب'}</div><button class="button-quiet" data-add-to-collection="${i}">إضافة كتاب</button></div>`).join('')||'<p class="empty-state">أنشئ مجموعة للكتب التي تريد جمعها معًا.</p>'}</div></section><section class="bento-card"><span class="eyebrow">المفضلة</span>${catalog.filter(b=>state.favorites.includes(b.slug)).map(b=>`<a class="mini-row" href="${bookUrl(b.slug)}">${esc(b.title)} <span>♡</span></a>`).join('')||'<p class="empty-state">لم تحفظ كتبًا في المفضلة بعد.</p>'}</section><section class="bento-card"><span class="eyebrow">علاماتك المرجعية</span>${state.bookmarks.map(x=>`<a class="mini-row" href="${readUrl(x.book)}#${encodeURIComponent(x.chapter)}">${esc(catalog.find(b=>b.slug===x.book)?.title||'كتاب')} · ${esc(x.title||x.chapter)}</a>`).join('')||'<p class="empty-state">احفظ فصلًا أثناء القراءة ليظهر هنا.</p>'}</section></div>`}
-function renderStats(){const days=Array.from({length:30},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(29-i));let k=localDay(d);return {key:k,label:new Intl.DateTimeFormat('ar',{day:'numeric'}).format(d),value:Math.floor((state.sessions[k]||0)/60)}});let month=today().slice(0,7);let mins=Math.floor(Object.entries(state.sessions).filter(([k])=>k.startsWith(month)).reduce((a,[,v])=>a+v,0)/60);let streak=0;let offset=(state.sessions[today()]||0)>=30?0:1;for(let i=offset;i<365;i++){let d=new Date();d.setDate(d.getDate()-i);let k=localDay(d);if((state.sessions[k]||0)>=30)streak++;else break;}let done=Object.values(state.status).filter(v=>v==='done').length;$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">قراءة حقيقية من جهازك</span><h1>إحصائياتي</h1><p>الأرقام تبدأ بالتسجيل أثناء القراءة على هذا المتصفح، ولا تُرسل إلى خادم.</p></div><div class="bento-grid stats-grid"><div class="bento-card stat-feature"><span class="eyebrow">وقت القراءة المسجّل</span><strong class="big-number">${arabic(mins)} <small>دقيقة</small></strong><p>تُحسب دقائق هذا الشهر من القراءة المسجلة على هذا الجهاز.</p></div><div class="bento-card"><span class="eyebrow">كتب أنهيتها</span><strong class="big-number">${arabic(done)}</strong><small>من الكتب المسجلة في مكتبتك</small></div><div class="bento-card"><span class="eyebrow">سلسلة القراءة</span><strong class="big-number">${arabic(streak)} <small>يوم</small></strong><small>أيام متتابعة بوقت قراءة مسجل</small></div><div class="bento-card goal-card"><span class="eyebrow">هدف الشهر</span><strong class="big-number">${arabic(mins)} <small>/ ${arabic(state.goal)} دقيقة</small></strong><div class="progress-track"><span style="width:${Math.min(100,mins/Math.max(1,state.goal)*100)}%"></span></div><button class="button-quiet" data-set-goal>تعديل الهدف</button></div><div class="bento-card chart-card bento-wide"><span class="eyebrow">آخر ٣٠ يومًا</span><h2>دقائق القراءة اليومية</h2><canvas id="reading-chart" height="220" aria-label="رسم دقائق القراءة اليومية"></canvas><div class="chart-foot"><span>قبل ٣٠ يومًا</span><span>اليوم</span></div></div></div>`;drawChart(days);}
+function renderStats(){const days=Array.from({length:30},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(29-i));let k=localDay(d);return {key:k,label:new Intl.DateTimeFormat('ar',{day:'numeric'}).format(d),value:Math.floor((state.sessions[k]||0)/60)}});let month=today().slice(0,7);let mins=Math.floor(Object.entries(state.sessions).filter(([k])=>k.startsWith(month)).reduce((a,[,v])=>a+v,0)/60);let streak=0;let offset=(state.sessions[today()]||0)>=30?0:1;for(let i=offset;i<365;i++){let d=new Date();d.setDate(d.getDate()-i);let k=localDay(d);if((state.sessions[k]||0)>=30)streak++;else break;}let done=Object.values(state.status).filter(v=>v==='done').length;$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">قراءة حقيقية من جهازك</span><h1>إحصائياتي</h1><p>الأرقام تبدأ بالتسجيل أثناء القراءة على هذا المتصفح، ولا تُرسل إلى خادم.</p></div><div class="bento-grid stats-grid"><div class="bento-card stat-feature"><span class="eyebrow">وقت القراءة المسجّل</span><strong class="big-number"><span data-count="${mins}">${arabic(mins)}</span> <small>دقيقة</small></strong><p>تُحسب دقائق هذا الشهر من القراءة المسجلة على هذا الجهاز.</p></div><div class="bento-card"><span class="eyebrow">كتب أنهيتها</span><strong class="big-number"><span data-count="${done}">${arabic(done)}</span></strong><small>من الكتب المسجلة في مكتبتك</small></div><div class="bento-card"><span class="eyebrow">سلسلة القراءة</span><strong class="big-number"><span data-count="${streak}">${arabic(streak)}</span> <small>يوم</small></strong><small>أيام متتابعة بوقت قراءة مسجل</small></div><div class="bento-card goal-card"><span class="eyebrow">هدف الشهر</span><strong class="big-number">${arabic(mins)} <small>/ ${arabic(state.goal)} دقيقة</small></strong><div class="progress-track"><span style="width:${Math.min(100,mins/Math.max(1,state.goal)*100)}%"></span></div><button class="button-quiet" data-set-goal>تعديل الهدف</button></div><div class="bento-card chart-card bento-wide"><span class="eyebrow">آخر ٣٠ يومًا</span><h2>دقائق القراءة اليومية</h2><canvas id="reading-chart" height="220" aria-label="رسم دقائق القراءة اليومية"></canvas><div class="chart-foot"><span>قبل ٣٠ يومًا</span><span>اليوم</span></div></div></div>`;drawChart(days);}
 function drawChart(days){let c=$('#reading-chart');if(!c)return;let dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;let x=c.getContext('2d');x.scale(dpr,dpr);let max=Math.max(10,...days.map(d=>d.value));let pad=20; x.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');x.lineWidth=1;for(let i=0;i<4;i++){let y=pad+(h-pad*2)*i/3;x.beginPath();x.moveTo(pad,y);x.lineTo(w-pad,y);x.stroke()}let gap=(w-pad*2)/days.length;days.forEach((d,i)=>{let bh=Math.max(d.value?3:0,(h-pad*2)*d.value/max);x.fillStyle=d.key===today()?'#9d772b':'#c9a24e';let xx=pad+i*gap+gap*.2;x.beginPath();x.roundRect(xx,h-pad-bh,gap*.6,bh,[4,4,0,0]);x.fill()});}
 function renderHighlights(){const items=state.highlights||[];$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>تظليلاتي وملاحظاتي</h1><p>كل عنصر يعيدك إلى موضعه في الكتاب.</p></div><div class="bento-grid highlight-grid">${items.map(h=>`<article class="bento-card saved-item"><div class="saved-color ${esc(h.color||'gold')}"></div><blockquote>${esc(h.quote)}</blockquote>${h.note?`<p>${esc(h.note)}</p>`:''}<small>${esc(catalog.find(b=>b.slug===h.book)?.title||h.book)} · ${esc(h.chapterTitle||'')}</small><div class="card-actions"><a class="button-primary" href="${readUrl(h.book)}#${encodeURIComponent(h.block)}">اذهب إلى الموضع</a><button class="button-quiet" data-delete-highlight="${esc(h.id)}">حذف</button></div></article>`).join('')||'<div class="empty-state">لا توجد تظليلات أو ملاحظات محفوظة بعد. حدّد نصًا أثناء القراءة لإضافتها.</div>'}</div>`;}
 function setupSearch(){
@@ -75,12 +76,12 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.dataset.done){state.chapterDone=state.chapterDone||{};state.chapterDone[slug]=state.chapterDone[slug]||[];if(!state.chapterDone[slug].includes(t.dataset.done))state.chapterDone[slug].push(t.dataset.done);save();t.textContent='أُنجز الفصل';toast('سُجّل إنجاز الفصل');}
  if(t.dataset.completeBook){state.status[slug]='done';if(!state.completed.includes(slug))state.completed.push(slug);save();toast('سُجّل الكتاب ضمن ما أنهيته');}
  if(t.dataset.theme){state.settings.theme=t.dataset.theme;save();applySettings()}
- if(t.dataset.font){state.settings.size=Math.max(.9,Math.min(2.1,(state.settings.size||1.26)+(t.dataset.font==='+'?.08:-.08)));save();applySettings()}
+ if(t.dataset.font){state.settings.size=Math.max(.95,Math.min(1.75,(state.settings.size||1.1875)+(t.dataset.font==='+'?.0625:-.0625)));save();applySettings()}
  if(t.dataset.columns){state.settings.columns=Number(t.dataset.columns);save();applySettings()}
  if(t.dataset.width){state.settings.width=t.dataset.width;save();applySettings()}
  if(t.hasAttribute('data-reader-toc'))$('#reader-toc')?.classList.toggle('open');
  if(t.dataset.play){playBlock(t.dataset.play);return}
- if(t.hasAttribute('data-audio-toggle')){let a=$('#audio-engine');a.paused?a.play():a.pause()};if(t.hasAttribute('data-audio-close')){$('#audio-engine').pause();$('#audio-dock').hidden=true}
+ if(t.hasAttribute('data-audio-toggle')){let a=$('#audio-engine');a.paused?a.play():a.pause()};if(t.hasAttribute('data-audio-speed')){const a=$('#audio-engine'),rates=[1,1.25,1.5,2,0.75],cur=rates.findIndex(r=>Math.abs(r-a.playbackRate)<.01);const next=rates[(cur+1)%rates.length];a.playbackRate=next;t.textContent=next+'×';toast('سرعة التشغيل '+next+'×')}if(t.hasAttribute('data-audio-close')){$('#audio-engine').pause();$('#audio-dock').hidden=true;document.body.classList.remove('dock-open')}
  if(t.hasAttribute('data-highlight')||t.hasAttribute('data-note-selection')){let sel=selection||selectQuote();if(!sel)return toast('حدّد جملة من النص أولًا');let chapter=book.chapters.find(c=>c.id===sel.chapter);let item={id:crypto.randomUUID(),book:slug,block:sel.block,chapter:sel.chapter,chapterTitle:chapter?.title,quote:sel.quote,color:t.dataset.highlight||'gold',note:''};let saveItem=note=>{item.note=note;state.highlights.unshift(item);save();$('#selection-tools').hidden=true;renderReader();toast('حُفظ التحديد')};if(t.hasAttribute('data-note-selection'))modal('أضف ملاحظة',`<p>${esc(sel.quote)}</p><textarea id="note-input" placeholder="اكتب ملاحظتك"></textarea>`,`<button class="button-primary" data-save-note>حفظ</button><button class="button-quiet" data-cancel-modal>إلغاء</button>`);else saveItem('')}
  if(t.hasAttribute('data-share-selection')){let s=selection||selectQuote();if(!s)return toast('حدّد جملة أولًا');shareQuote(s.quote)}
  if(t.hasAttribute('data-save-note')){let txt=$('#note-input').value;let sel=selection||selectQuote();let chapter=book.chapters.find(c=>c.id===sel.chapter);state.highlights.unshift({id:crypto.randomUUID(),book:slug,block:sel.block,chapter:sel.chapter,chapterTitle:chapter?.title,quote:sel.quote,note:txt,color:'gold'});save();$('#modal-root').innerHTML='';$('#selection-tools').hidden=true;renderReader();toast('حُفظت الملاحظة')}
@@ -94,7 +95,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.dataset.deleteHighlight){state.highlights=state.highlights.filter(x=>x.id!==t.dataset.deleteHighlight);save();renderHighlights();toast('حُذف التحديد')}
 });
 
-function shareQuote(text){let c=document.createElement('canvas');c.width=1080;c.height=1350;let x=c.getContext('2d');x.fillStyle='#f5f1e7';x.fillRect(0,0,c.width,c.height);x.fillStyle='#c9a24e';x.fillRect(70,70,940,1210);x.fillStyle='#fffdf8';x.fillRect(90,90,900,1170);x.fillStyle='#24221e';x.textAlign='center';x.font='bold 48px serif';let words=text.split(/\s+/),lines=[],line='';for(let w of words){let trial=line?line+' '+w:w;if(x.measureText(trial).width>780&&line){lines.push(line);line=w}else line=trial}if(line)lines.push(line);let lh=76,yy=675-(lines.length*lh)/2;x.font='48px serif';lines.forEach(l=>{x.fillText(l,540,yy,790);yy+=lh});x.font='bold 32px sans-serif';x.fillText(book?.title||'مكتبة بنيان',540,1090);x.fillStyle='#9d772b';x.font='bold 34px sans-serif';x.fillText('بنيان',540,1180);let a=document.createElement('a');a.download='bunyan-quote.png';a.href=c.toDataURL('image/png');a.click();}
+function shareQuote(text){let c=document.createElement('canvas');c.width=1080;c.height=1350;let x=c.getContext('2d');x.fillStyle='#FBF8F1';x.fillRect(0,0,c.width,c.height);x.fillStyle='#A9834B';x.fillRect(70,70,940,1210);x.fillStyle='#F2ECE0';x.fillRect(90,90,900,1170);x.fillStyle='#17130F';x.textAlign='center';x.font='bold 48px serif';let words=text.split(/\s+/),lines=[],line='';for(let w of words){let trial=line?line+' '+w:w;if(x.measureText(trial).width>780&&line){lines.push(line);line=w}else line=trial}if(line)lines.push(line);let lh=76,yy=675-(lines.length*lh)/2;x.font='48px serif';lines.forEach(l=>{x.fillText(l,540,yy,790);yy+=lh});x.font='bold 32px sans-serif';x.fillText(book?.title||'مكتبة بنيان',540,1090);x.fillStyle='#A9834B';x.font='bold 34px "IBM Plex Sans Arabic",sans-serif';x.fillText('بنيان',540,1180);let a=document.createElement('a');a.download='bunyan-quote.png';a.href=c.toDataURL('image/png');a.click();}
 /* --- word-level audio sync + click-to-play (added) --- */
 let activeBlockId=null;const wordCache={};
 function wrapWords(el){
@@ -177,7 +178,10 @@ async function playBlock(id){
   }
   aud.src=`${base}books/${slug}/audio/${info.chapter}/${info.audio}`;
   $('#audio-title').textContent=book.title;
-  $('#audio-dock').hidden=false;
+  const chOf=book.chapters.find(c=>c.blocks.some(x=>x.id===id));
+  const lbl=$('#audio-label');if(lbl)lbl.textContent=chOf?chOf.title:'مقطع صوتي';
+  const cov=$('#audio-cover');if(cov&&!cov.innerHTML.trim())cov.innerHTML=cover(book);
+  $('#audio-dock').hidden=false;document.body.classList.add('dock-open');
   clearActiveWord();
   document.querySelectorAll('.reader-block.is-speaking').forEach(x=>x.classList.remove('is-speaking'));
   if(el){el.classList.add('is-speaking');wrapWords(el)}
@@ -189,7 +193,8 @@ async function playBlock(id){
 document.addEventListener('DOMContentLoaded',()=>{
   if(page!=='reader')return;
   const app=$('#app');
-  if(app)new MutationObserver(()=>wrapAllBlocks()).observe(app,{childList:true,subtree:true});
+  if(app)new MutationObserver(()=>{groupRuns();wrapAllBlocks()}).observe(app,{childList:true,subtree:true});
+  groupRuns();
   wrapAllBlocks();
   const aud=$('#audio-engine');
   if(aud){
@@ -206,6 +211,160 @@ document.addEventListener('click',e=>{
   const sel=window.getSelection();
   if(sel&&sel.toString().trim())return;
   playBlock(blk.dataset.block);
+});
+
+/* --- PDF-style runs: Ghazali box, ayah box, tanbih box --- */
+function boxLabel(el,text){
+  el.innerHTML='<span class="box-label">'+esc(text)+'</span>';
+  return el;
+}
+function groupRuns(){
+  if(page!=='reader')return;
+  document.querySelectorAll('.reader-chapter').forEach(sec=>{
+    if(sec.dataset.grouped)return;
+    const blocks=[...sec.querySelectorAll(':scope > .reader-block')];
+    let i=0;
+    while(i<blocks.length){
+      const b=blocks[i],tp=b.dataset.type;
+      if(tp==='hdr'||tp==='wl'||tp==='q'){
+        const cls=tp==='hdr'?'ghaz-box':(tp==='wl'?'note-box':'ayah-box');
+        const follow=tp==='hdr'?['t']:(tp==='wl'?['div']:['q','ref','tk']);
+        let j=i+1;const run=[];
+        while(j<blocks.length&&follow.includes(blocks[j].dataset.type)){run.push(blocks[j]);j++}
+        if(run.length){
+          const wrap=document.createElement('div');
+          wrap.className=cls;
+          b.parentNode.insertBefore(wrap,b);
+          wrap.appendChild(b);
+          run.forEach(x=>wrap.appendChild(x));
+          if(tp==='hdr'){
+            const raw=b.textContent.trim();
+            const m=raw.match(/ص\s*([0-9\u0660-\u0669]+)\s*$/);
+            const page=m?m[1]:'';
+            const label=page?raw.replace(/ص\s*[0-9\u0660-\u0669]+\s*$/,'').replace(/[\s·]+$/,'').trim():raw;
+            b.innerHTML='<span class="box-label">'+esc(label)+'</span>'+(page?'<span class="box-page">'+esc(page)+' ص</span>':'');
+          }
+          if(tp==='wl')boxLabel(b,'تنبيه');
+        }
+        i=j;
+      } else i++;
+    }
+    sec.dataset.grouped='1';
+  });
+}
+
+/* --- modern layer: header, reveal, palette, count-up, skeletons --- */
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bookCache={};
+async function getBook(slug){if(bookCache[slug])return bookCache[slug];const d=await(await fetch(`${base}books/${slug}/book.json`)).json();bookCache[slug]=d;return d}
+let revealIO=null,countIO=null;
+function initHeader(){
+  const bar=$('.topbar');if(!bar)return;
+  const onScroll=()=>{if(window.scrollY>8)bar.classList.add('is-scrolled');else bar.classList.remove('is-scrolled')};
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+}
+function initReveal(){
+  const els=[...document.querySelectorAll('[data-reveal]')].filter(e=>!e.classList.contains('in-view'));
+  if(!els.length)return;
+  if(reduceMotion){els.forEach(e=>e.classList.add('in-view'));return}
+  if(!revealIO)revealIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');revealIO.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px',threshold:.04});
+  els.forEach(e=>revealIO.observe(e));
+}
+function countUp(el){
+  const target=Number(el.dataset.count)||0;
+  if(el.dataset.counted)return;el.dataset.counted='1';
+  if(reduceMotion){el.textContent=target;return}
+  const dur=700,t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);else el.textContent=target};
+  requestAnimationFrame(step);
+}
+function initCount(){
+  const els=[...document.querySelectorAll('[data-count]')].filter(e=>!e.dataset.counted);
+  if(!els.length)return;
+  if(reduceMotion||!('IntersectionObserver' in window)){els.forEach(countUp);return}
+  if(!countIO)countIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){countUp(e.target);countIO.unobserve(e.target)}})},{threshold:.4});
+  els.forEach(e=>countIO.observe(e));
+}
+function enhance(){
+  document.querySelectorAll('.book-card,.bento-card,.section-heading,.continue-card,.toc-item,.book-hero,.page-intro,.hero-copy,.hero-cover').forEach(el=>{if(!el.hasAttribute('data-reveal'))el.setAttribute('data-reveal','')});
+  initReveal();initCount();
+}
+let cmdkItems=[],cmdkIdx=0;
+function buildCmdk(){
+  if($('#cmdk'))return;
+  const el=document.createElement('div');el.id='cmdk';el.className='cmdk';el.hidden=true;
+  el.innerHTML='<div class="cmdk-backdrop" data-cmdk-close></div><div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="بحث سريع"><div class="cmdk-head"><span class="cmdk-icon" aria-hidden="true">⌕</span><input id="cmdk-input" class="cmdk-input" placeholder="ابحث في الكتب والفصول…" autocomplete="off" aria-label="بحث سريع"><kbd class="cmdk-kbd">Esc</kbd></div><div class="cmdk-list" id="cmdk-list"></div><div class="cmdk-hint"><span>↑ ↓ تنقّل</span><span>Enter فتح</span><span>Esc إغلاق</span></div></div>';
+  document.body.appendChild(el);
+  el.querySelector('[data-cmdk-close]').addEventListener('click',closeCmdk);
+  const inp=$('#cmdk-input');
+  inp.addEventListener('input',()=>runCmdk(inp.value));
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();cmdkIdx=Math.min(cmdkIdx+1,cmdkItems.length-1);paintCmdk()}
+    else if(e.key==='ArrowUp'){e.preventDefault();cmdkIdx=Math.max(cmdkIdx-1,0);paintCmdk()}
+    else if(e.key==='Enter'){const it=cmdkItems[cmdkIdx];if(it){e.preventDefault();location.href=it.href}}
+    else if(e.key==='Escape'){closeCmdk()}
+  });
+}
+function openCmdk(){buildCmdk();const el=$('#cmdk');el.hidden=false;const inp=$('#cmdk-input');inp.value='';cmdkIdx=0;runCmdk('');setTimeout(()=>inp.focus(),20)}
+function closeCmdk(){const el=$('#cmdk');if(el)el.hidden=true}
+async function runCmdk(q){
+  const list=$('#cmdk-list');if(!list)return;
+  const query=(q||'').trim();
+  cmdkItems=[];
+  if(query.length<2){
+    cmdkItems=catalog.map(b=>({kind:'كتاب',title:b.title,sub:(b.author||'')+' · '+(b.category||''),href:bookUrl(b.slug)}));
+    cmdkItems.push({kind:'صفحة',title:'مكتبتي',sub:'حالتك ومجموعاتك',href:base+'my-library.html'});
+    cmdkItems.push({kind:'صفحة',title:'إحصائياتي',sub:'دقائق القراءة والهدف',href:base+'statistics.html'});
+    cmdkItems.push({kind:'صفحة',title:'تظليلاتي',sub:'التظليلات والملاحظات',href:base+'highlights.html'});
+  }else{
+    for(const b of catalog){
+      let data;try{data=await getBook(b.slug)}catch{continue}
+      for(const ch of data.chapters){
+        for(const blk of ch.blocks){
+          const ix=blk.text.indexOf(query);
+          if(ix>=0)cmdkItems.push({kind:'نتيجة',title:ch.title,sub:b.title+' · '+blk.text.slice(Math.max(0,ix-30),ix+query.length+45),href:readUrl(b.slug)+'?find='+encodeURIComponent(query)+'#'+encodeURIComponent(blk.id)});
+          if(cmdkItems.length>=24)break;
+        }
+        if(cmdkItems.length>=24)break;
+      }
+      if(cmdkItems.length>=24)break;
+    }
+  }
+  cmdkIdx=0;paintCmdk();
+}
+function paintCmdk(){
+  const list=$('#cmdk-list');if(!list)return;
+  list.innerHTML=cmdkItems.map((it,i)=>`<a class="cmdk-item${i===cmdkIdx?' active':''}" href="${it.href}"><span class="cmdk-kind">${esc(it.kind)}</span><span class="cmdk-copy"><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></span></a>`).join('')||'<div class="cmdk-empty">لا نتائج مطابقة</div>';
+  const act=list.querySelector('.cmdk-item.active');if(act)act.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();openCmdk();return}
+  if(e.key==='Escape')closeCmdk();
+});
+/* chapter jumps: smooth scroll, cross-fade where the browser supports it */
+document.addEventListener('click',e=>{
+  if(page!=='reader')return;
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id)return;
+  const el=document.getElementById(id);if(!el)return;
+  e.preventDefault();
+  const isChapter=el.classList.contains('reader-chapter')||el.classList.contains('chapter-divider')||!!el.querySelector('.chapter-divider');
+  if(isChapter&&document.startViewTransition&&!reduceMotion){
+    document.startViewTransition(()=>{el.scrollIntoView({behavior:'auto',block:'start'})});
+  }else{
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  history.replaceState(null,'','#'+encodeURIComponent(id));
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  initHeader();buildCmdk();
+  const app=$('#app');
+  if(app){
+    let t=null;
+    new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,60)}).observe(app,{childList:true,subtree:true});
+  }
+  enhance();
+  document.querySelectorAll('img').forEach(i=>{i.loading='lazy';i.decoding='async'});
 });
 
 init();
