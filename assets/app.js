@@ -46,6 +46,19 @@ function shellHeader(){
     <button class="icon-button" data-theme-toggle aria-label="تبديل المظهر">${ICONS.moon}</button>`;
 }
 function setNav(){shellSidebar();shellHeader();}
+async function init(){
+ setNav();applySettings();skeleton();
+ try{catalog=(await (await fetch(base+'books.json')).json()).books||[]}catch{catalog=[]}
+ setNav();
+ if(page==='library')return renderHome();
+ if(page==='personal')return renderPersonal();
+ if(page==='stats')return renderStats();
+ if(page==='highlights')return renderHighlights();
+ try{book=await (await fetch(`${base}books/${slug}/book.json`)).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="empty-state">تعذّر تحميل بيانات الكتاب.</div>';return}
+ if(page==='book')renderBook();
+ if(page==='reader')await renderReader();
+ setupSearch();
+}
 function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[b.slug]);const first=catalog[0];const hero=last||first;const pct=Math.round((hero&&hero.progress)||0);
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,streak=streakDays();
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
