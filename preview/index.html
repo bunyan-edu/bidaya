@@ -45,8 +45,8 @@ a{color:inherit;text-decoration:none}
 .rule{height:3px;margin-top:var(--s4);background:linear-gradient(to left,var(--ink),var(--ink) 42%,var(--line) 42%,var(--line))}
 
 /* ==== الكتاب البطل ==== */
-.hero{display:grid;gap:var(--s5);padding:var(--s5) 0 var(--s6)}
-@media(min-width:860px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:var(--s7)}}
+.hero{display:grid;gap:var(--s4);padding:var(--s4) 0 var(--s5)}
+@media(min-width:860px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:var(--s7);padding:var(--s5) 0 var(--s6)}}
 .hero-copy .eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-deep);font-size:11.5px;font-weight:800;letter-spacing:.03em}
 .hero-copy h2{font-size:clamp(26px,6.6vw,38px);line-height:1.2;font-weight:800;margin:var(--s3) 0 var(--s1)}
 .hero-copy .by{font-size:13.5px;color:var(--muted);margin:0 0 var(--s3)}
@@ -55,12 +55,13 @@ a{color:inherit;text-decoration:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:14px;font-weight:800;font-size:14.5px;border:1px solid transparent}
 .btn-primary{background:linear-gradient(160deg,#B8935A,#8A6A38);color:#fff;box-shadow:0 16px 30px -18px rgba(138,106,56,.95)}
 .btn-ghost{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-1)}
-.hero-art{position:relative;display:grid;place-items:center;padding:var(--s5) 0}
+.hero-art{position:relative;display:grid;place-items:center;padding:var(--s2) 0 var(--s3)}
 .hero-art::before{content:"";position:absolute;inset:6% 8%;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(169,131,75,.22),transparent 62%);filter:blur(6px)}
-.hero-cover{position:relative;width:min(66vw,260px);border-radius:6px 14px 14px 6px;box-shadow:var(--shadow-3);transform:rotate(-1.2deg);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.hero-cover{position:relative;width:min(50vw,232px);border-radius:6px 14px 14px 6px;box-shadow:var(--shadow-3);transform:rotate(-1.2deg);transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .hero-cover img{border-radius:6px 14px 14px 6px}
 .hero-cover::after{content:"";position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(to left,rgba(0,0,0,.16),transparent 14%);pointer-events:none}
 .hero-art:hover .hero-cover{transform:rotate(0) translateY(-4px)}
+.cover-credit{position:absolute;bottom:-6px;font-size:10.5px;color:var(--muted);letter-spacing:.02em}
 
 /* ==== عناوين الأقسام ==== */
 .sec-head{display:flex;align-items:flex-end;gap:var(--s3);margin-bottom:var(--s4)}
@@ -179,7 +180,7 @@ const url=b=>`../${b.page||('books/'+b.slug+'/')}`;
         <a class="btn btn-ghost" href="${url(f)}">عن الكتاب</a>
       </div>
     </div>
-    <div class="hero-art"><a class="hero-cover" href="${url(f)}"><img src="${cover(f)}" alt="${esc(f.title)}" fetchpriority="high"></a></div>`;
+    <div class="hero-art"><a class="hero-cover" href="${url(f)}"><img src="${cover(f)}" alt="${esc(f.title)}" fetchpriority="high"></a><span class="cover-credit">غلاف الطبعة الأصلية — أرشيف الإنترنت</span></div>`;
 
   document.getElementById('rail').innerHTML=books.filter(b=>b.slug!==f.slug).map((b,i)=>`
     <a class="tile rise" style="--i:${i+2}" href="${url(b)}">
