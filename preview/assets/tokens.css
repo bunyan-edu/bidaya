@@ -1,0 +1,130 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens{
+/* مكتبة بنيان — التوكنز فقط (Windows 11 Mica / Acrylic).
+   لتبديل الاتجاه البصري عدّل هذا الملف فقط. */
+:root{
+  /* مقياس المسافات ٤px */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-7:32px; --sp-8:40px;
+  /* الحواف */
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --radius-2xl:24px; --radius-pill:999px;
+  /* الحركة */
+  --ease-out:cubic-bezier(.22,1,.36,1); --ease-soft:cubic-bezier(.4,0,.2,1);
+  --motion-fast:.18s; --motion-base:.28s; --motion-slow:.45s;
+  /* الطبقات */
+  --z-header:40; --z-dock:50; --z-sheet:60; --z-modal:70; --z-toast:80;
+
+  color-scheme:light;
+  /* الأسطح */
+  --bg:#FAF7F0;
+  --card:rgba(255,255,255,.72);
+  --card-solid:#ffffff;
+  --card-soft:rgba(255,255,255,.6);
+  --panel:#f8fafc;
+  --input-bg:rgba(42,37,33,.045);
+  /* الحدود */
+  --border:rgba(42,37,33,.10);
+  --border-strong:rgba(42,37,33,.17);
+  /* النص */
+  --text:#2A2521;
+  --text-strong:#17130F;
+  --muted:#5B5348;
+  --muted-2:#8A8076;
+  /* اللون الأساسي */
+  --accent:#A9834B;
+  --primary:#5B4BD6;
+  --primary-hover:#4A3CC0;
+  --primary-soft:rgba(91,75,214,.12);
+  --accent-hover:#8F6C3A;
+  --accent-soft:rgba(169,131,75,.14);
+  --accent-ink:#8F6C3A;
+  --violet:#8A5A5A;
+  --emerald:#059669;
+  --amber:#d97706;
+  --rose:#e11d48;
+  --purple:#9333ea;
+  /* الخطوط */
+  
+  /* ---------- سلّم الطباعة: قيم واحدة يستخدمها الموقع كله ---------- */
+  --fs-display:clamp(2rem,1.15rem + 2.6vw,3rem); /* 32 → 48 */
+  --fs-h1:1.75rem;      /* 28 */
+  --fs-h2:1.375rem;     /* 22 */
+  --fs-h3:1.0625rem;    /* 17 */
+  --fs-body:1rem;       /* 16 */
+  --fs-sm:0.875rem;     /* 14 */
+  --fs-caption:0.875rem;  /* 14 */
+  --fs-micro:0.75rem;     /* 12 */
+  --lh-display:1.12;--lh-h1:1.22;--lh-h2:1.32;--lh-h3:1.45;
+  --lh-body:1.75;--lh-sm:1.6;--lh-caption:1.55;--lh-micro:1.45;
+  --w-regular:400;--w-medium:500;--w-bold:700;
+--ui:"Tajawal","Cairo",sans-serif;
+  --display:"Cairo","Tajawal",sans-serif;
+  --book:"Amiri",serif;
+  /* المقاسات */
+  --r-xl:24px;--r-lg:16px;--r-md:12px;--r-sm:8px;
+  --sidebar:288px;
+  --reader-size:clamp(19px,5.2vw,24px);--reader-leading:1.95;
+  /* الظلال */
+  --shadow:0 4px 20px -2px rgba(0,0,0,.05),0 0 3px rgba(0,0,0,.04);
+  --shadow-lg:0 18px 40px -12px rgba(15,23,42,.18);
+  --blur:blur(20px) saturate(160%);
+  --t:150ms ease;
+}
+body[data-theme="night"]{
+  color-scheme:dark;
+  --bg:#111318;
+  --card:rgba(28,31,38,.78);
+  --card-solid:#1a1d24;
+  --card-soft:rgba(28,31,38,.6);
+  --panel:#161920;
+  --input-bg:rgba(15,23,42,.8);
+  --border:rgba(51,65,85,.7);
+  --border-strong:rgba(71,85,105,.8);
+  --text:#e2e8f0;
+  --text-strong:#f8fafc;
+  --muted:#94a3b8;
+  --muted-2:#64748b;
+  --accent:#C9A063;
+  --accent-hover:#B08A50;
+  --accent-soft:rgba(201,160,99,.18);
+  --accent-ink:#D9B87E;
+  --shadow:0 8px 30px -4px rgba(0,0,0,.45),0 0 1px rgba(255,255,255,.1);
+  --shadow-lg:0 24px 50px -16px rgba(0,0,0,.6);
+}
+body[data-theme="sepia"]{
+  color-scheme:light;
+  --bg:#efe0c6;
+  --card:rgba(255,252,246,.82);
+  --card-solid:#fffaf2;
+  --card-soft:rgba(255,252,246,.6);
+  --panel:#f7ecd8;
+  --input-bg:rgba(246,238,220,.9);
+  --border:rgba(226,212,188,.85);
+  --border-strong:rgba(214,196,166,.9);
+  --text:#3d3222;
+  --text-strong:#2b2318;
+  --muted:#8a7a63;
+  --muted-2:#a89680;
+  --accent:#b07d3a;
+  --accent-hover:#96682c;
+  --accent-soft:rgba(176,125,58,.14);
+  --accent-ink:#96682c;
+  --shadow:0 4px 20px -2px rgba(90,70,40,.08),0 0 3px rgba(90,70,40,.05);
+}
+
+/* لوحة الألوان */
+:root{
+  --c-blue:#A9834B; --c-purple:#8A5A5A; --c-cyan:#5C7A6B; --c-green:#7A6A3F; --c-amber:#C08A3E; --c-pink:#B06B4A; --c-gold:#A9834B;
+  --c-blue-soft:rgba(169,131,75,.10); --c-purple-soft:rgba(107,68,68,.10); --c-cyan-soft:rgba(6,182,212,.10);
+  --c-green-soft:rgba(16,185,129,.10); --c-amber-soft:rgba(245,158,11,.10); --c-pink-soft:rgba(236,72,153,.10); --c-gold-soft:rgba(217,119,6,.10);
+  --c-blue-deep:#8F6C3A; --c-purple-deep:#6B4444; --c-green-deep:#5F5330; --c-amber-deep:#9A6B2A; --c-pink-deep:#8F4E3C; --c-cyan-deep:#456056;
+  --ink-900:#0f172a; --ink-800:#1e293b; --ink-600:#475569; --ink-400:#94a3b8; --ink-200:#e2e8f0; --ink-50:#f8fafc;
+}
+
+:root{--gold:#A9834B;--gold-soft:rgba(169,131,75,.12);--charcoal:#17130F;--ivory:#FAF7F0}
+
+  /* تباين أعلى عند طلبه من النظام */
+  @media (prefers-contrast:more){
+    :root{--border:rgba(42,37,33,.28);--border-strong:rgba(42,37,33,.42);--muted:#4A4239;--muted-2:#5C5348}
+  }
+}

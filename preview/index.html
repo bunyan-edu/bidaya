@@ -1,211 +1,47 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FAF7F0">
-<title>مكتبة بنيان — تصميم جديد (معاينة)</title>
-<link rel="stylesheet" href="../assets/fonts.css?v=20270103t">
-<style>
-:root{
-  --paper:#FAF7F0; --card:#FFFDF9; --ink:#1B1712; --ink-soft:#3D362D; --muted:#6F665B;
-  --line:#E7DFD1; --accent:#A9834B; --accent-deep:#8A6A38;
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
-  --r-sm:12px; --r-md:18px; --r-lg:26px; --r-xl:34px;
-  --shadow-1:0 1px 2px rgba(27,23,18,.05), 0 6px 16px -10px rgba(27,23,18,.25);
-  --shadow-2:0 2px 4px rgba(27,23,18,.06), 0 18px 40px -24px rgba(27,23,18,.4);
-  --shadow-3:0 30px 70px -40px rgba(27,23,18,.55);
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;font-weight:400;line-height:1.85;
-  background-image:radial-gradient(120% 60% at 100% 0%,rgba(169,131,75,.10),transparent 60%),radial-gradient(90% 50% at 0% 12%,rgba(46,74,63,.07),transparent 55%);
-  background-repeat:no-repeat}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1120px,100%);margin-inline:auto;padding-inline:var(--s4)}
-@media(min-width:768px){.wrap{padding-inline:var(--s6)}}
-
-/* ==== الشريط العلوي ==== */
-.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--paper) 82%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.top-in{display:flex;align-items:center;gap:var(--s3);height:58px}
-.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,#B8935A,#8A6A38);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 18px -10px rgba(138,106,56,.9)}
-.brand{font-weight:800;font-size:16px;letter-spacing:.01em}
-.brand small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.2}
-.top-nav{margin-inline-start:auto;display:flex;gap:var(--s1)}
-.top-nav a{padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-soft)}
-.top-nav a[aria-current]{background:var(--ink);color:#fff}
-
-/* ==== ترويسة المجلة ==== */
-.mast{padding-top:var(--s6);padding-bottom:var(--s5)}
-.issue-line{display:flex;align-items:center;gap:var(--s2);font-size:12px;font-weight:700;color:var(--accent-deep);letter-spacing:.04em}
-.issue-line i{flex:1;height:1px;background:linear-gradient(to left,var(--line),transparent)}
-.mast h1{font-size:clamp(30px,8.4vw,46px);line-height:1.1;font-weight:800;margin:var(--s2) 0 var(--s2);letter-spacing:-.01em}
-.mast p{margin:0;color:var(--muted);font-size:14.5px;max-width:46ch}
-.rule{height:3px;margin-top:var(--s4);background:linear-gradient(to left,var(--ink),var(--ink) 42%,var(--line) 42%,var(--line))}
-
-/* ==== الكتاب البطل ==== */
-.hero{display:grid;gap:var(--s4);padding:var(--s4) 0 var(--s5)}
-@media(min-width:860px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:var(--s7);padding:var(--s5) 0 var(--s6)}}
-.hero-copy .eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-deep);font-size:11.5px;font-weight:800;letter-spacing:.03em}
-.hero-copy h2{font-size:clamp(26px,6.6vw,38px);line-height:1.2;font-weight:800;margin:var(--s3) 0 var(--s1)}
-.hero-copy .by{font-size:13.5px;color:var(--muted);margin:0 0 var(--s3)}
-.hero-copy .desc{font-size:15px;color:var(--ink-soft);margin:0 0 var(--s5);max-width:44ch}
-.cta{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:14px;font-weight:800;font-size:14.5px;border:1px solid transparent}
-.btn-primary{background:linear-gradient(160deg,#B8935A,#8A6A38);color:#fff;box-shadow:0 16px 30px -18px rgba(138,106,56,.95)}
-.btn-ghost{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-1)}
-.hero-art{position:relative;display:grid;place-items:center;padding:var(--s2) 0 var(--s3)}
-.hero-art::before{content:"";position:absolute;inset:6% 8%;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(169,131,75,.22),transparent 62%);filter:blur(6px)}
-.hero-cover{position:relative;width:min(50vw,232px);border-radius:6px 14px 14px 6px;box-shadow:var(--shadow-3);transform:rotate(-1.2deg);transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.hero-cover img{border-radius:6px 14px 14px 6px}
-.hero-cover::after{content:"";position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(to left,rgba(0,0,0,.16),transparent 14%);pointer-events:none}
-.hero-art:hover .hero-cover{transform:rotate(0) translateY(-4px)}
-.cover-credit{position:absolute;bottom:-6px;font-size:10.5px;color:var(--muted);letter-spacing:.02em}
-
-/* ==== عناوين الأقسام ==== */
-.sec-head{display:flex;align-items:flex-end;gap:var(--s3);margin-bottom:var(--s4)}
-.sec-head h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
-.sec-head span{font-size:12px;color:var(--muted)}
-.sec-head .more{margin-inline-start:auto;font-size:12.5px;font-weight:700;color:var(--accent-deep)}
-
-/* ==== رف الكتب ==== */
-.rail{display:flex;align-items:flex-start;gap:var(--s4);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:var(--s4);margin-inline:calc(var(--s4) * -1);padding-inline:var(--s4);scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.tile{flex:0 0 138px;scroll-snap-align:start}
-.tile .cover{position:relative;display:block;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-2);background:var(--card);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
-.tile .cover img{aspect-ratio:3/4;width:100%;object-fit:cover}
-.tile:hover .cover{transform:translateY(-6px);box-shadow:var(--shadow-3)}
-.cap{position:absolute;inset-inline:0;bottom:0;padding:30px 10px 9px;text-align:start;color:#fff;background:linear-gradient(to top,rgba(14,11,8,.9),rgba(14,11,8,.55) 58%,transparent)}
-.cap b{display:block;font-size:12.5px;font-weight:800;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.cap i{display:block;font-style:normal;font-size:10.5px;color:rgba(255,255,255,.78);line-height:1.5}
-.badge{position:absolute;top:8px;inset-inline-start:8px;padding:3px 8px;border-radius:999px;background:rgba(255,253,249,.92);color:var(--accent-deep);font-size:10px;font-weight:800;backdrop-filter:blur(4px)}
-
-/* ==== الأقسام ==== */
-.cats{display:grid;gap:var(--s2);margin-bottom:var(--s7)}
-.cat{display:flex;align-items:center;gap:var(--s3);padding:13px 14px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-1)}
-.cat .ico{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;color:#fff;flex:0 0 auto}
-.cat b{font-size:14px;font-weight:800}
-.cat small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
-.cat .count{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
-
-/* ==== شريط العدد ==== */
-.issue{margin:0 0 var(--s7);padding:var(--s5);border-radius:var(--r-lg);background:linear-gradient(150deg,#20211D,#2B2A24);color:#F3EEE4;box-shadow:var(--shadow-2);position:relative;overflow:hidden}
-.issue::after{content:"";position:absolute;inset-inline-start:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(184,147,90,.35),transparent 70%)}
-.issue .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:#C9A268}
-.issue h3{margin:var(--s1) 0 var(--s4);font-size:20px;font-weight:800}
-.issue-stats{display:flex;gap:var(--s5);flex-wrap:wrap;position:relative}
-.issue-stats b{display:block;font-size:24px;font-weight:800;line-height:1.2}
-.issue-stats span{font-size:11.5px;color:#BDB6A8}
-footer{padding:var(--s5) 0 var(--s8);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-footer b{color:var(--ink)}
-
-/* حركة الظهور */
-.rise{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
-@keyframes rise{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F6FB">
+  <meta name="app-base" content="./">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="بنيان">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>مكتبة بنيان</title>
+  <meta name="description" content="مكتبة شروح وتيسير عربية بقارئ مريح وصوت متزامن حيث يتوفر الملف.">
+    <link rel="preload" href="./assets/fonts/1bb63954e0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/93eb798906.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/3a7b8d1a2f.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/img/covers/bidaya.webp?v=20270103t" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/img/covers/riyad-salihin.webp?v=20270103t" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/img/covers/arbain-nawawiyya.webp?v=20270103t" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/img/covers/ihya-ulum.webp?v=20270103t" fetchpriority="high">
+  <link rel="stylesheet" href="./assets/fonts.css?v=20270103t">
+  <link rel="stylesheet" href="./assets/tokens.css?v=20270103t">
+  <link rel="stylesheet" href="./assets/components.css?v=20270103t">
+  <link rel="stylesheet" href="./assets/theme.css?v=20270103t">
+  <script type="module" src="./assets/app.js?v=20270103t"></script>
 </head>
-<body>
-<header class="top"><div class="wrap top-in">
-  <span class="mark">ب</span>
-  <span class="brand">بنيان<small>شروح وتيسير</small></span>
-  <nav class="top-nav">
-    <a href="#" aria-current="page">المكتبة</a>
-    <a href="#cats">الأقسام</a>
-    <a href="../my-library.html">مكتبتي</a>
-  </nav>
-</div></header>
-
-<main class="wrap">
-  <section class="mast rise">
-    <div class="issue-line"><span>العدد الأول</span><i></i><span id="count">‎…‎ عنوانًا</span></div>
-    <h1>مكتبة بنيان</h1>
-    <p>كتب محقّقة وشروح ميسّرة، تُقرأ في دقائق وتُرجعك إلى الأصل بلا وسيط.</p>
-    <div class="rule"></div>
-  </section>
-
-  <section class="hero" id="hero"></section>
-
-  <section class="rise" style="--i:2">
-    <div class="sec-head"><h3>من المكتبة</h3><span>أغلفة الطبعة الأصلية</span><a class="more" href="#">كل الكتب ←</a></div>
-    <div class="rail" id="rail"></div>
-  </section>
-
-  <section id="cats" style="margin-top:var(--s7)" class="rise">
-    <div class="sec-head"><h3>الأقسام</h3><span>خمسة أبواب</span></div>
-    <div class="cats" id="catlist"></div>
-  </section>
-
-  <section class="issue rise">
-    <div class="eyebrow">العدد الأول</div>
-    <h3>بنيان: مجلة شروح وتيسير</h3>
-    <div class="issue-stats">
-      <div><b id="s-books">٠</b><span>كتابًا في المكتبة</span></div>
-      <div><b id="s-read">٠</b><span>كتب مكتملة</span></div>
-      <div><b id="s-min">٠</b><span>دقيقة قراءة</span></div>
-    </div>
-  </section>
-
-  <footer>شرح وتيسير من إعداد <b>بنيان</b>، والنص الأصلي لمؤلفيه كما في الطبعات المذكورة في كل كتاب.</footer>
-</main>
-
-<script>
-const CATS={
- 'تزكية وسلوك':{c:'#2E4A3F',icon:'M12 3c3 3.5 4.5 6 4.5 8.5A4.5 4.5 0 0 1 12 16a4.5 4.5 0 0 1-4.5-4.5C7.5 9 9 6.5 12 3z'},
- 'حديث':{c:'#2F4A6B',icon:'M4 5h7v14H4zM13 5h7v14h-7z'},
- 'رقائق':{c:'#6B3F52',icon:'M12 4l2.2 5.2L20 11l-5.8 1.8L12 18l-2.2-5.2L4 11l5.8-1.8z'},
- 'فقه':{c:'#7A5A2A',icon:'M12 3v18M5 8h14M7 8l-3 7h6zM17 8l-3 7h6z'},
- 'أذكار':{c:'#2C5A56',icon:'M15 4a8 8 0 1 0 0 16 6.4 6.4 0 1 1 0-16z'}
-};
-const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const cover=b=>`../assets/img/covers/${b.coverImage||(b.slug+'.webp')}`;
-const url=b=>`../${b.page||('books/'+b.slug+'/')}`;
-
-(async()=>{
-  const data=await (await fetch('../books.json')).json();
-  const books=data.books||data;
-  document.getElementById('count').textContent=AR(books.length)+' عنوانًا';
-  document.getElementById('s-books').textContent=AR(books.length);
-
-  const f=books.find(b=>b.featured)||books[0];
-  document.getElementById('hero').innerHTML=`
-    <div class="hero-copy">
-      <span class="eyebrow">${esc(f.category)} · مُختار العدد</span>
-      <h2>${esc(f.title)}</h2>
-      <p class="by">${esc(f.author)}</p>
-      <p class="desc">${esc(f.description)}</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="${f.reader?'../'+f.reader:url(f)}">اقرأ الآن</a>
-        <a class="btn btn-ghost" href="${url(f)}">عن الكتاب</a>
-      </div>
-    </div>
-    <div class="hero-art"><a class="hero-cover" href="${url(f)}"><img src="${cover(f)}" alt="${esc(f.title)}" fetchpriority="high"></a><span class="cover-credit">غلاف الطبعة الأصلية — أرشيف الإنترنت</span></div>`;
-
-  document.getElementById('rail').innerHTML=books.filter(b=>b.slug!==f.slug).map((b,i)=>`
-    <a class="tile" href="${url(b)}">
-      <span class="cover"><img src="${cover(b)}" alt="${esc(b.title)}" loading="lazy">${b.sample?'<span class="badge">نموذج</span>':''}
-        <span class="cap"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></span></span>
-    </a>`).join('');
-
-  const counts={};books.forEach(b=>counts[b.category]=(counts[b.category]||0)+1);
-  document.getElementById('catlist').innerHTML=Object.entries(CATS).map(([name,meta])=>{
-    const n=counts[name]||0;
-    return `<a class="cat" href="#">
-      <span class="ico" style="background:linear-gradient(150deg,${meta.c},${meta.c}CC)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${meta.icon}"/></svg></span>
-      <span><b>${name}</b><small>${AR(n)} ${n===1?'كتاب':'كتب'}</small></span>
-      <span class="count">${AR(n)}</span></a>`;
-  }).join('');
-
-  try{
-    const st=JSON.parse(localStorage.getItem('bunyan-state')||'{}');
-    const done=Object.values(st.status||{}).filter(v=>v==='done').length;
-    const mins=Object.values(st.sessions||{}).reduce((a,b)=>a+(Number(b)||0),0);
-    document.getElementById('s-read').textContent=AR(done);
-    document.getElementById('s-min').textContent=AR(Math.round(mins));
-  }catch(e){}
-})();
-</script>
+<body data-page="library">
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <div class="app">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="app-main">
+      <header class="app-header" id="app-header"></header>
+      <div id="app"></div>
+      <footer class="site-footer">
+        <span class="footer-mark">بنيان</span>
+        <span>شرح وتيسير من إعداد بنيان، والنص الأصلي لكتابه وطبعته المذكورة في صفحة كل كتاب.</span>
+        <a href="./">المكتبة</a>
+        <a href="./credits.html">مصادر الصور</a>
+      </footer>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <audio id="audio-engine" preload="none"></audio>
 </body>
 </html>
