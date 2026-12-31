@@ -242,8 +242,9 @@ body[data-page="reader"] .reader-block.is-speaking{background:rgba(245,158,11,.1
 .book-hero .stat-pill{border-radius:2px}
 
 /* القارئ: إحساس الصفحة المطبوعة */
-body[data-page="reader"] .reader-block:first-of-type::first-letter,
-.reader-body .reader-block:first-child::first-letter{float:right;font-family:var(--display);font-size:3.1em;line-height:.86;padding:0 0 0 .12em;color:var(--primary)}
+/* Arabic script: no drop caps - they break letter joining */
+body[data-page="reader"] .reader-block:first-of-type{font-size:1.06em}
+body[data-page="reader"] .reader-block:first-of-type::before{content:"";display:block;width:52px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--violet));margin:0 0 14px}
 body[data-page="reader"] .reader-block h2,body[data-page="reader"] .reader-block h3{font-family:var(--display);letter-spacing:-.01em}
 
 /* أرقام الصفحات */
