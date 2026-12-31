@@ -794,3 +794,7 @@ body.sheet-open{overflow:hidden}
 /* زخرفة زاوية الكارت: خلف القلب وخفيفة جدًا */
 .book-card .orn-corner{width:20px;height:20px;opacity:.16;z-index:0;top:4px;inset-inline-start:4px}
 .book-card .card-top-row{position:relative;z-index:1}
+/* الزخرفة أخف: خلفية تُحسّ ولا تُقرأ */
+.orn-tile{opacity:.04}
+.rail-issue .rail-wash{opacity:.055}
+@media(max-width:767px){.orn-tile{opacity:.035}.rail-issue .rail-wash{opacity:.05}}
