@@ -733,3 +733,28 @@ body[data-page="reader"] .chapter-divider::after{content:"";display:block;width:
   .orn-corner{width:20px;height:20px;opacity:.24}
   .orn-divider svg{max-width:240px}
 }
+
+/* ============================================================
+   PASS 6 — التنقل: روابط الرأس، شريط سفلي واضح، فتات خبز
+   ============================================================ */
+.top-nav{display:flex;align-items:center;gap:2px;margin-inline-start:10px}
+.top-link{font-family:var(--ui);font-size:var(--fs-sm);color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:9px;border:0;background:none;cursor:pointer;white-space:nowrap;position:relative}
+.top-link:hover{color:var(--text-strong);background:var(--input-bg)}
+.top-link.active{color:var(--primary);font-weight:700}
+.top-link.active::after{content:"";position:absolute;inset-inline:10px;bottom:2px;height:2px;border-radius:2px;background:var(--primary)}
+@media(max-width:1023px){.top-nav{display:none}}
+/* شريط الهاتف: التبويب النشط لا يُخطئه أحد */
+.tab-item.active{color:var(--primary)}
+.tab-item.active .icon{stroke-width:2.4;fill:currentColor;fill-opacity:.18}
+.tab-item.active::before{content:"";position:absolute;top:0;inset-inline:auto;width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--primary);inset-inline-start:50%;transform:translateX(50%)}
+.tab-item span{font-size:var(--fs-micro)}
+/* فتات الخبز على الصفحات الداخلية */
+.crumbs{display:flex;align-items:center;gap:6px;font-family:var(--ui);font-size:var(--fs-caption);color:var(--muted);margin:0 0 10px;flex-wrap:wrap}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--primary)}
+.crumbs span:last-child{color:var(--text-strong);font-weight:500}
+/* صفحة شروح وتيسير */
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px}
+.about-card{border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:18px}
+.about-card h2{font-size:var(--fs-h3);margin:0 0 8px;color:var(--text-strong)}
+.about-card p{font-size:var(--fs-sm);line-height:1.9;color:var(--muted);margin:0 0 10px}
