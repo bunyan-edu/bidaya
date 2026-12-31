@@ -3,25 +3,25 @@
 :root{
   color-scheme:light;
   /* الأسطح */
-  --bg:#f2f4f9;
-  --card:rgba(255,255,255,.78);
+  --bg:#FAF7F0;
+  --card:rgba(255,255,255,.72);
   --card-solid:#ffffff;
   --card-soft:rgba(255,255,255,.6);
   --panel:#f8fafc;
-  --input-bg:rgba(241,245,249,.8);
+  --input-bg:rgba(42,37,33,.045);
   /* الحدود */
-  --border:rgba(226,232,240,.8);
-  --border-strong:rgba(203,213,225,.9);
+  --border:rgba(42,37,33,.10);
+  --border-strong:rgba(42,37,33,.17);
   /* النص */
-  --text:#1e293b;
-  --text-strong:#0f172a;
-  --muted:#64748b;
-  --muted-2:#94a3b8;
+  --text:#2A2521;
+  --text-strong:#17130F;
+  --muted:#6B6259;
+  --muted-2:#8A8076;
   /* اللون الأساسي */
   --accent:#2563eb;
   --accent-hover:#1d4ed8;
   --accent-soft:rgba(37,99,235,.12);
-  --accent-ink:#1d4ed8;
+  --accent-ink:#A9834B;
   --violet:#7c3aed;
   --emerald:#059669;
   --amber:#d97706;
@@ -91,3 +91,5 @@ body[data-theme="sepia"]{
   --c-blue-deep:#1d4ed8; --c-purple-deep:#6d28d9; --c-green-deep:#059669; --c-amber-deep:#d97706; --c-pink-deep:#db2777; --c-cyan-deep:#0891b2;
   --ink-900:#0f172a; --ink-800:#1e293b; --ink-600:#475569; --ink-400:#94a3b8; --ink-200:#e2e8f0; --ink-50:#f8fafc;
 }
+
+:root{--gold:#A9834B;--gold-soft:rgba(169,131,75,.12);--charcoal:#17130F;--ivory:#FAF7F0}
