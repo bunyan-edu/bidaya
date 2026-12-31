@@ -273,6 +273,7 @@ async function init(){ensureIcons();ensureOrn();
  if(page==='highlights'){renderHighlights();return ensureCrumbs()}
  if(page==='bookmarks'){renderBookmarks();return ensureCrumbs()}
  const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="error-state"><strong>تعذّر تحميل بيانات الكتاب.</strong><p>تأكد من الاتصال ثم أعد المحاولة.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>';return}
+ if(book&&entry&&!book.coverImage&&entry.coverImage){book.coverImage=entry.coverImage;book.coverCredit=book.coverCredit||entry.coverCredit}
  if(page==='book'){(book&&book.sample)?renderSampleBook(book):renderBook()}
  if(page==='reader')await renderReader();
  setupSearch();
