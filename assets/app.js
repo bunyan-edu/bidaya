@@ -73,9 +73,8 @@ function renderHome(){let app=$('#app');let last=catalog.find(b=>state.progress[
    <div class="stat-card"><div class="stat-ico purple">${ICONS.clock}</div><p class="stat-label">دقائق هذا الشهر</p><div class="stat-value"><strong><span data-count="${mins}">${arabic(mins)}</span></strong><small class="purple">دقيقة</small></div></div>
    <div class="stat-card"><div class="stat-ico amber">${ICONS.flame}</div><p class="stat-label">سلسلة القراءة</p><div class="stat-value"><strong><span data-count="${streak}">${arabic(streak)}</span></strong><small class="amber">يوم</small></div></div>
  </section>
- <section class="mb-6"><div class="section-heading"><h2>${cats.length?'تصفّح حسب الموضوع':'كتب المكتبة'}</h2><span class="topic-tag">${arabic(catalog.length)} كتاب</span></div>
+ <section id="shelf" class="mb-6"><div class="section-heading"><h2>كتب المكتبة</h2><span class="topic-tag">${arabic(catalog.length)} كتاب</span></div>
    <div class="pills"><button class="pill active" data-cat="">الكل</button>${cats.map(c=>`<button class="pill" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>
- <section id="shelf" class="section-heading"><h2>كتب المكتبة</h2><span class="topic-tag">${arabic(catalog.length)} كتاب</span></section>
  <div class="book-grid">${catalog.map(b=>bookCard(b)).join('')||'<div class="empty-state">لا توجد كتب منشورة بعد.</div>'}</div>`;
  setupSearch();}
 function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-cat="${esc(b.category||'')}">
