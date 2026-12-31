@@ -1399,3 +1399,25 @@ body[data-theme="night"] .app-header{background:#12151C!important;border-bottom-
 /* البحث في الهيدر: عرض محدود بعد إزالة التكرار */
 .app-header .search-wrap{flex:0 1 340px;max-width:340px;margin-inline-start:auto}
 .app-header .search-box{width:100%}
+
+/* ===== مكتبتي: أدوات، فاصل أقسام، هدف الشهر على الموبايل ===== */
+.lib-tools{display:flex;gap:10px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+.lib-search{display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:340px;height:44px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--card-solid);color:var(--muted)}
+.lib-search .icon{width:18px;height:18px;flex:0 0 18px}
+.lib-search input{flex:1;border:0;background:none;outline:none;font:inherit;font-size:var(--fs-body);color:var(--text);min-width:0}
+.lib-sort{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--card-solid);color:var(--muted);font-size:var(--fs-sm);font-weight:500}
+.lib-sort select{border:0;background:none;font:inherit;font-size:var(--fs-sm);color:var(--text);font-weight:600;outline:none}
+.personal-divider{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:8px 0 0;color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.personal-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.mobile-goal{display:none}
+@media(max-width:1023px){
+  .mobile-goal{display:block;margin:14px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card-solid)}
+  .mg-head{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+  .mg-head b{color:var(--primary);font-size:var(--fs-body)}
+  .mg-bar{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin:8px 0 6px}
+  .mg-bar i{display:block;height:100%;background:var(--primary);border-radius:2px}
+  .mobile-goal small{color:var(--muted);font-size:var(--fs-sm)}
+  .lib-tools{margin:10px 0 2px}
+  .lib-search{max-width:none}
+}
+.empty-block p{font-size:var(--fs-body)}
