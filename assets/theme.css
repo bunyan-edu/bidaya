@@ -670,3 +670,6 @@ body[data-theme="night"] .ico-circle{box-shadow:inset 0 1px 0 rgba(255,255,255,.
   .header-quotes{padding:0;width:38px;height:38px;justify-content:center}
   .app-header{gap:6px}
 }
+/* الغلاف الحقيقي يملأ الإطار بلا هامش أسود */
+.book-cover.real{padding:0!important}
+.spread-cover.real{padding:0!important}
