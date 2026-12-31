@@ -465,3 +465,9 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .book-lang{font-size:9.5px;padding:2px 7px}
 }
 @media (max-width:767px){.book-grid .book-card{grid-column:auto!important}}
+
+/* الكروت على الموبايل: شبكة كتابين فعليًا (القاعدة القديمة كانت flex عمود) */
+@media (max-width:767px){
+  .book-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex-direction:row!important;gap:10px!important}
+  .book-grid>.book-card{width:auto!important;max-width:none!important;flex:none!important;height:auto!important}
+}
