@@ -1321,3 +1321,81 @@ body[data-page="reader"].cols-2 .reader-block{padding-inline:34px 34px!important
   body[data-page="reader"].dock-open .app-main,
   body[data-page="reader"].dock-open .reader-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 }
+
+/* ===== مكتبتي: مساحة قراءة شخصية لا لوحة تحكم ===== */
+.personal-intro h1{font-size:clamp(32px,5vw,44px)!important;line-height:1.15;margin:2px 0 6px}
+.personal-intro p{max-width:52ch}
+.intro-stats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.intro-stats li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--card-solid);color:var(--text);font-size:var(--fs-sm);font-weight:500;box-shadow:var(--shadow-sm,0 1px 2px rgba(42,37,33,.05))}
+.intro-stats b{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+.personal-grid .card-h2{font-size:var(--fs-h3);font-weight:700;margin:2px 0 10px;color:var(--text-strong)}
+.tab-count{font-size:12px;color:inherit;opacity:.75;margin-inline-start:2px}
+.lib-seg button{min-height:44px;font-size:var(--fs-sm);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+/* الحالة الفارغة: أيقونة واضحة + سبب + فعل */
+.empty-block{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:148px;padding:20px 16px;border:1px dashed var(--border-strong);border-radius:var(--radius-lg);background:var(--input-bg);text-align:center}
+.empty-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--primary-soft);color:var(--primary)}
+.empty-ico .icon{width:24px;height:24px}
+.empty-block strong{font-size:var(--fs-body);color:var(--text-strong)}
+.empty-block p{margin:0;max-width:34ch;color:var(--muted);font-size:var(--fs-sm);line-height:1.7}
+.empty-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.empty-actions .button-primary,.empty-actions .button-secondary{min-height:44px}
+/* كتاب مقترح داخل الحالة الفارغة */
+.suggest-row{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card)}
+.suggest-cover{flex:0 0 68px;width:68px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;box-shadow:0 8px 18px -12px rgba(42,37,33,.5)}
+.suggest-cover .book-cover{width:100%;height:100%;min-height:0;border-radius:10px}
+.suggest-copy{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:start}
+.suggest-copy small{color:var(--accent-ink);font-size:var(--fs-micro);font-weight:700}
+.suggest-copy strong{font-size:var(--fs-body);color:var(--text-strong)}
+.suggest-copy span{color:var(--muted);font-size:var(--fs-sm)}
+.suggest-copy .button-primary{align-self:flex-start;margin-top:6px;min-height:40px}
+/* صف آخر موضع: غلاف حقيقي + شريط تقدم + نسبة واحدة */
+.recent-row{display:flex;align-items:center;gap:12px;min-height:64px}
+.recent-thumb{flex:0 0 44px;width:44px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--panel)}
+.recent-thumb .book-cover{width:100%;height:100%;min-height:0;border-radius:8px;box-shadow:none}
+.recent-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.recent-bar{display:block;height:3px;border-radius:2px;background:var(--border);overflow:hidden}
+.recent-bar i{display:block;height:100%;border-radius:2px;background:var(--primary)}
+.recent-go{color:var(--muted);display:grid;place-items:center;width:32px;height:32px}
+@media(max-width:720px){
+  .personal-intro h1{font-size:clamp(28px,7vw,36px)!important}
+  .lib-seg{display:flex;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;gap:6px;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent 100%)}
+  .lib-seg::-webkit-scrollbar{display:none}
+  .lib-seg button{flex:0 0 auto}
+  .empty-block{min-height:132px;padding:16px 12px}
+  .suggest-row{flex-direction:row}
+}
+
+/* مكتبتي: الحالة الفارغة والكتاب المقترح يأخذان العرض كاملًا */
+.personal-grid .mini-book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.personal-grid .mini-book-grid>.empty-block,
+.personal-grid .mini-book-grid>.suggest-row{grid-column:1/-1}
+.personal-grid .empty-block{min-height:132px}
+.suggest-row{max-width:none}
+.suggest-copy .button-primary{min-height:44px;padding:0 18px}
+@media(max-width:420px){
+  .suggest-row{gap:10px;padding:10px}
+  .suggest-cover{flex:0 0 56px;width:56px}
+  .suggest-copy strong{font-size:var(--fs-sm)}
+}
+.personal-intro .intro-stats{list-style:none!important;margin:12px 0 0;padding:0}
+.personal-intro .intro-stats li{list-style:none}
+
+/* ملخص سريع في رأس مكتبتي: سطر واحد واضح بدل حبوب باهتة */
+.personal-intro .intro-stats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:10px 0 0;padding:0;list-style:none!important}
+.personal-intro .intro-stats li{display:inline-flex;align-items:baseline;gap:5px;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:var(--fs-sm);font-weight:500}
+.personal-intro .intro-stats li+li::before{content:"·";color:var(--border-strong);margin-inline-end:6px;font-weight:700}
+.personal-intro .intro-stats b{color:var(--primary);font-weight:700;font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+
+/* ===== عقد مكتبتي: هيدر لاصق صلب + تنقّل بلا تكرار ===== */
+.app-header{background:var(--card-solid,#FFFDF8)!important;border-bottom:1px solid var(--border)!important;z-index:70}
+body[data-theme="night"] .app-header{background:#12151C!important;border-bottom-color:rgba(255,255,255,.10)!important}
+/* بحث واحد: الحقل على الديسكتوب، والأيقونة على الموبايل فقط */
+@media(min-width:1024px){.header-actions [data-search-open]{display:none}}
+@media(max-width:1023px){.app-header .search-wrap{display:none}}
+/* النصوص الصغيرة: 14px على الأقل ووزن 500 */
+.card-meta,.recent-copy small,.mini-row small,.empty-block p,.intro-stats li,.dock-meta small,.book-card .card-meta small{font-size:max(14px,var(--fs-sm))}
+.card-meta,.recent-copy small,.mini-row small{font-weight:500;color:var(--muted)}
+
+/* البحث في الهيدر: عرض محدود بعد إزالة التكرار */
+.app-header .search-wrap{flex:0 1 340px;max-width:340px;margin-inline-start:auto}
+.app-header .search-box{width:100%}

@@ -29,7 +29,7 @@
   --text:#2A2521;
   --text-strong:#17130F;
   --muted:#5B5348;
-  --muted-2:#8A8076;
+  --muted-2:#6E655B;
   /* اللون الأساسي */
   --accent:#A9834B;
   --primary:#5B4BD6;
@@ -83,7 +83,7 @@ body[data-theme="night"]{
   --text:#e2e8f0;
   --text-strong:#f8fafc;
   --muted:#94a3b8;
-  --muted-2:#64748b;
+  --muted-2:#7C8AA0;
   --accent:#C9A063;
   --accent-hover:#B08A50;
   --accent-soft:rgba(201,160,99,.18);
