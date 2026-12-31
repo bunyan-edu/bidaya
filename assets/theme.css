@@ -471,3 +471,26 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .book-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex-direction:row!important;gap:10px!important}
   .book-grid>.book-card{width:auto!important;max-width:none!important;flex:none!important;height:auto!important}
 }
+
+/* شيت الأقسام من التاب بار */
+.sections-sheet{position:fixed;inset:0;z-index:120;background:rgba(8,10,16,.55);display:flex;align-items:flex-end;backdrop-filter:blur(3px)}
+.sections-sheet[hidden]{display:none}
+.sections-sheet{--ss-bg:var(--card)}
+.sections-sheet>div,.sections-sheet>.ss-head{position:relative}
+.sections-sheet .ss-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;background:var(--card);border-radius:18px 18px 0 0;font-family:var(--ui);font-size:14px}
+.sections-sheet .ss-close{border:0;background:var(--input-bg);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;color:var(--text);cursor:pointer}
+.sections-sheet .ss-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 18px;background:var(--card);border:0;border-top:1px solid var(--border);font-family:var(--ui);font-size:14px;color:var(--text);cursor:pointer}
+.sections-sheet .ss-row:last-child{border-radius:0 0 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.sections-sheet .ss-row b{font-size:12px;color:var(--muted)}
+.sections-sheet .ss-row:active{background:var(--input-bg)}
+
+/* كروت الكتب: الغلاف أكبر والنص أضيق */
+@media (max-width:767px){
+  .book-card{padding:9px!important;gap:6px}
+  .cover-link{max-width:100%}
+  .book-cover.cv{width:100%!important}
+  .book-card-copy h3{font-size:13px;margin:1px 0 2px}
+  .book-card-copy p{font-size:10.5px;margin:0}
+  .card-meta{margin-top:4px;gap:4px}
+  .card-actions{margin-top:6px}
+}

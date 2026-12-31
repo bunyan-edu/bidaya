@@ -129,10 +129,32 @@ document.addEventListener('click',e=>{
 }
 function shellTabbar(){
   if(document.getElementById('tabbar'))return;
-  const items=[['library','المكتبة',base,ICONS.grid],['personal','مكتبتي',base+'my-library.html',ICONS.book],['stats','إحصائياتي',base+'statistics.html',ICONS.chart],['highlights','تظليلاتي',base+'highlights.html',ICONS.marker]];
-  const nav=document.createElement('nav');nav.id='tabbar';nav.className='tabbar';nav.setAttribute('aria-label','تنقّل سريع');
-  nav.innerHTML=items.map(([k,label,href,ico])=>`<a class="tab-item${page===k?' active':''}" href="${href}"${page===k?' aria-current="page"':''}>${ico}<span>${label}</span></a>`).join('');
+  const items=[['library','الرئيسية',base,ICONS.grid],['shelf','المكتبة',base+'#shelf',ICONS.book],['sections','الأقسام','#sections',ICONS.list],['personal','مكتبتي',base+'my-library.html',ICONS.heart]];
+  const nav=document.createElement('nav');nav.id='tabbar';nav.className='tabbar';nav.setAttribute('aria-label','أقسام الموقع');
+  nav.innerHTML=items.map(([k,label,href,ico])=>`<a class="tab-item${page===k?' active':''}" href="${href}" data-tab="${k}"${page===k?' aria-current="page"':''}>${ico}<span>${label}</span></a>`).join('');
   document.body.appendChild(nav);
+  nav.addEventListener('click',e=>{const a=e.target.closest('[data-tab="sections"]');if(!a)return;e.preventDefault();openSectionsSheet()});
+}
+function openSectionsSheet(){
+  let sh=document.getElementById('sections-sheet');
+  if(!sh){sh=document.createElement('div');sh.id='sections-sheet';sh.className='sections-sheet';document.body.appendChild(sh);
+    sh.addEventListener('click',e=>{
+      if(e.target===sh){sh.hidden=true;return}
+      const b=e.target.closest('[data-sec]');
+      if(b){const cat=b.dataset.sec;sh.hidden=true;
+        const pill=[...document.querySelectorAll('.pill')].find(p=>p.dataset.cat===cat);
+        if(pill){pill.click();document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'})}
+        else{location.href=base+'#shelf'}
+      }
+    });
+  }
+  const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))];
+  const rows=['<div class="ss-head"><strong>الأقسام</strong><button class="ss-close" aria-label="إغلاق">×</button></div>',
+    `<button class="ss-row${''}" data-sec=""><span>كل الكتب</span><b>${arabic(catalog.length)}</b></button>`]
+    .concat(cats.map(c=>`<button class="ss-row" data-sec="${esc(c)}"><span>${esc(c)}</span><b>${arabic(catalog.filter(b=>b.category===c).length)}</b></button>`));
+  sh.innerHTML=rows.join('');
+  sh.querySelector('.ss-close').onclick=()=>{sh.hidden=true};
+  sh.hidden=false;
 }
 function setNav(){shellSidebar();shellHeader();shellTabbar();}
 async function init(){
