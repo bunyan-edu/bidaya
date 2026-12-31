@@ -297,7 +297,10 @@ function homeRich(){
   <div class="part-grid">${partKeys.map((k,i)=>`<a class="part-card" href="${readUrl(slug)}#${encodeURIComponent(parts[k][0].id)}"><span class="ico-circle" style="background:color-mix(in srgb,${colors[i%4]} 12%,transparent);color:${colors[i%4]}">${ico(icons[i%4])}</span><span><strong>${esc(k)}</strong><small>${arabic(parts[k].length)} فصول</small></span></a>`).join('')}</div></section>`:''}
  ${book.author?`<section class="mb-6"><div class="bento-card about-card"><span class="ico-circle gold">${ico('book')}</span><div><span class="eyebrow">عن المؤلف</span><h2>${esc(book.author)}</h2><p>${esc(book.description||'')} النص الأصلي محفوظ، والشرح والتيسير من إعداد بنيان.</p></div></div></section>`:''}`;
 }
-function renderHome(){let app=$('#app');
+function decodeImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>{if(i.decode){i.decode().then(()=>r(true),()=>r(true))}else r(true)};i.onerror=()=>r(true);i.src=src})}
+async function prewarmCovers(list){try{await Promise.race([Promise.all(list.filter(b=>b.coverImage).map(b=>decodeImg(`${base}assets/img/covers/${b.coverImage}?v=${COVERV}`))),new Promise(r=>setTimeout(r,1400))])}catch{}}
+async function renderHome(){let app=$('#app');
+ await prewarmCovers(catalog.slice(0,4));
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,streak=streakDays(),notes=(state.highlights||[]).length;
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
  const lastRead=catalog.find(b=>state.progress[b.slug]);
