@@ -464,3 +464,4 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .fav svg{width:14px;height:14px}
   .book-lang{font-size:9.5px;padding:2px 7px}
 }
+@media (max-width:767px){.book-grid .book-card{grid-column:auto!important}}
