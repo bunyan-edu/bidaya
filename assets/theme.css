@@ -818,3 +818,10 @@ body.sheet-open{overflow:hidden}
 .saved-list{display:flex;flex-direction:column;gap:10px}
 .saved-item{border:1px solid var(--border);border-radius:12px;padding:12px;margin:0;background:var(--panel)}
 .saved-item small{display:block;margin-top:6px;color:var(--muted);font-size:var(--fs-micro)}
+/* عن الكتاب: لوحة مستقلة (لا تورّث تخطيط .about-card المرن) */
+.book-about{display:block;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:18px}
+.book-about h2{font-family:var(--display);font-size:var(--fs-h2);margin:0 0 8px;color:var(--text-strong)}
+.book-about>p{font-size:var(--fs-sm);line-height:1.95;color:var(--muted);margin:0 0 14px}
+.book-about .book-source{font-size:var(--fs-caption);color:var(--muted-2);border-top:1px solid var(--border);padding-top:12px;margin:0;line-height:1.9}
+.mini-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font-family:var(--ui);font-size:var(--fs-sm);text-decoration:none}
+.mini-row .icon{width:16px;height:16px;color:var(--primary)}
