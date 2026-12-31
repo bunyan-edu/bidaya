@@ -989,3 +989,20 @@ svg.icon,.icon{
 .credits-list .cred-meta{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:baseline}
 .credits-list .cred-sep{color:var(--muted-2);opacity:.45;font-weight:700}
 .credits-list li bdi{font-style:normal}
+
+/* محور ٣: الهيرو على الشاشات الكبيرة — لا فراغ يسار النص */
+.book-hero .book-source{max-width:none}
+@media (min-width:1500px){
+  .book-hero{grid-template-columns:minmax(0,1fr) 280px}
+  .book-hero-cover{min-height:380px}
+}
+/* محور ٣: رأس المكتبة على الشاشات الكبيرة — عنوان أكبر ومسافات مرتّبة بدون تقطيع الصفوف */
+@media (min-width:1200px){
+  .lib-head-top{align-items:baseline;gap:16px}
+  .lib-head h1{font-size:clamp(38px,3.2vw,54px)}
+}
+@media (min-width:1200px){
+  .shelf-head{justify-content:flex-start;gap:14px;align-items:baseline}
+  .shelf-head .eyebrow{order:0}
+  .shelf-count{margin-inline-start:6px}
+}

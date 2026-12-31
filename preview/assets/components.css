@@ -22,7 +22,7 @@ h1,h2,h3,h4{letter-spacing:0;line-height:1.35;margin:0}
 
 /* ===== الهيكل ===== */
 .app{display:flex;min-height:100vh}
-.app-main{flex:1;min-width:0;max-width:1600px;margin:0 auto;padding:20px clamp(14px,2vw,32px) 96px}
+.app-main{flex:1;min-width:0;max-width:1360px;margin:0 auto;padding:20px clamp(14px,2vw,32px) 96px}
 .acrylic{background:var(--card);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);box-shadow:var(--shadow)}
 
 /* ===== السايدبار ===== */
