@@ -2,7 +2,7 @@ import {state, save, K, SCHEMA_VERSION} from './js/storage.js?v=20270101t';
 import {$, $$, base, page, slug, esc, arabic, localDay, today, toast, bookUrl, readUrl} from './js/dom.js?v=20270101t';
 import {starPath, coverPattern} from './js/art.js?v=20270101t';
 import {ringSVG, heatmapSVG, donutSVG, barsSVG, drawChart} from './js/charts.js?v=20270101t';
-const COVERV='20270102h';
+const COVERV='20270102t';
 let catalog=[],book=null,audioMap={};
 const CATS={'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
  'أذكار':{c:'#F59E0B',i:'sun'},'قصص':{c:'#F97316',i:'library'},'حديث':{c:'#0EA5E9',i:'book'},
