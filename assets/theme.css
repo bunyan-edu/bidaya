@@ -92,14 +92,16 @@ body{
 /* ---------- الهيرو بصورة حقيقية ---------- */
 .hero-card{
   position:relative;overflow:hidden;isolation:isolate;
-  min-height:0;padding:22px;border:0;color:#fff;
-  background-image:linear-gradient(115deg,color-mix(in srgb,var(--hero-tint,#4F46E5) 88%,#0B0E14) 8%,color-mix(in srgb,var(--hero-tint,#4F46E5) 45%,transparent) 62%,transparent),
+  min-height:260px;padding:22px;border:0;color:#fff;gap:14px;
+  background-image:linear-gradient(115deg,color-mix(in srgb,var(--hero-tint,#4F46E5) 72%,transparent) 6%,transparent 70%),
     var(--hero-img,linear-gradient(135deg,#4F46E5,#7C3AED));
   background-size:cover;background-position:center;
   box-shadow:0 30px 70px -40px color-mix(in srgb,var(--hero-tint,#4F46E5) 70%,#000);
 }
 .hero-card h1,.hero-card h2,.hero-card p,.hero-card small,.hero-card span{color:#fff}
 .hero-card .hero-author,.hero-card .hero-meta{color:rgba(255,255,255,.82)}
+.hero-card::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(9,11,16,.88),rgba(9,11,16,.42) 58%,rgba(9,11,16,.16));pointer-events:none}
+.hero-card>*{position:relative;z-index:1}
 .hero-badge{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
 .hero .stat-card{justify-content:space-between}
 .hero-track{background:rgba(255,255,255,.25)}
@@ -120,9 +122,7 @@ body{
 
 /* أرقام الإحصاء ملوّنة */
 .stat-card{position:relative;overflow:hidden}
-.stat-card:nth-child(1){background:linear-gradient(160deg,var(--indigo-soft),transparent 70%)}
-.stat-card:nth-child(2){background:linear-gradient(160deg,var(--sky-soft),transparent 70%)}
-.stat-card:nth-child(3){background:linear-gradient(160deg,var(--teal-soft),transparent 70%)}
+
 .stat-value strong{background:linear-gradient(90deg,var(--primary),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ---------- شرائح التصنيفات ---------- */
@@ -172,7 +172,7 @@ body[data-page="reader"] .reader-block.is-speaking{background:rgba(245,158,11,.1
 
 /* ---------- الموبايل ---------- */
 @media (max-width:767px){
-  .hero-card{padding:16px;border-radius:24px}
+  .hero-card{padding:16px;border-radius:24px;min-height:0}
   .ico-circle{width:38px;height:38px;flex-basis:38px;border-radius:12px}
 }
 @media (prefers-reduced-motion:reduce){
