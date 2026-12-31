@@ -142,15 +142,15 @@ function shellTabbar(){
 function setNav(){shellSidebar();shellHeader();shellTabbar();}
 async function init(){
  setNav();applySettings();skeleton();
- try{catalog=(await (await fetch(base+'books.json')).json()).books||[]}catch{catalog=[]}
+ try{catalog=(await (await fetch(base+'books.json',{cache:'no-cache'})).json()).books||[]}catch{catalog=[]}
  if(new URLSearchParams(location.search).get('sample')==='0')catalog=catalog.filter(b=>!b.sample)
  setNav();
- if(page==='library'){const first=catalog.find(b=>!b.sample)||catalog[0];if(first){try{book=await(await fetch(`${base}books/${first.slug}/book.json`)).json()}catch{book=null}}return renderHome();}
+ if(page==='library'){const first=catalog.find(b=>!b.sample)||catalog[0];if(first){try{book=await(await fetch(`${base}books/${first.slug}/book.json`,{cache:'no-cache'})).json()}catch{book=null}}return renderHome();}
  if(page==='personal')return renderPersonal();
  if(page==='stats')return renderStats();
  if(page==='highlights')return renderHighlights();
  if(page==='bookmarks')return renderBookmarks();
- const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`)).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="error-state"><strong>تعذّر تحميل بيانات الكتاب.</strong><p>تأكد من الاتصال ثم أعد المحاولة.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>';return}
+ const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="error-state"><strong>تعذّر تحميل بيانات الكتاب.</strong><p>تأكد من الاتصال ثم أعد المحاولة.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>';return}
  if(page==='book'){(book&&book.sample)?renderSampleBook(book):renderBook()}
  if(page==='reader')await renderReader();
  setupSearch();
@@ -524,7 +524,7 @@ function groupRuns(){
 /* --- modern layer: header, reveal, palette, count-up, skeletons --- */
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bookCache={};
-async function getBook(slug){if(bookCache[slug])return bookCache[slug];const d=await(await fetch(`${base}books/${slug}/book.json`)).json();bookCache[slug]=d;return d}
+async function getBook(slug){if(bookCache[slug])return bookCache[slug];const d=await(await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json();bookCache[slug]=d;return d}
 let revealIO=null,countIO=null;
 function initHeader(){
   const bar=$('.topbar');if(!bar)return;
