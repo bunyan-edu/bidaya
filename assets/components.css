@@ -456,3 +456,8 @@ body{animation:pagefade 150ms ease both}
   .stat-card .stat-value{margin-top:0;margin-inline-start:auto}
   .stat-card .stat-value strong{font-size:22px}
 }
+.reader-toolbar{background:var(--bg);background-image:inherit}
+.reader-toolbar::before{content:"";position:absolute;inset:0;background:var(--bg);z-index:-1}
+.audio-dock .dock-track{order:2}
+.audio-dock .audio-dock-controls{order:3}
+.audio-dock .dock-book{order:1}
