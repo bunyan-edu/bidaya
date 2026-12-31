@@ -57,7 +57,7 @@ body[data-theme="night"] .brand-name{background:linear-gradient(to left,#60a5fa,
 .sidebar-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);backdrop-filter:blur(2px)}
 
 /* ===== الهيدر ===== */
-.app-header{position:sticky;top:12px;z-index:30;display:flex;align-items:center;gap:8px;margin-bottom:22px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--card-solid) 88%,transparent);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);box-shadow:var(--shadow)}
+.app-header{position:sticky;top:12px;z-index:30;display:flex;align-items:center;gap:8px;margin-bottom:22px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--card-solid) 95%,transparent);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);box-shadow:var(--shadow)}
 .menu-btn{display:none}
 .search-wrap{position:relative;flex:1;min-width:0}
 .search-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted-2);pointer-events:none}
