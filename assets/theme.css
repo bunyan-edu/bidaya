@@ -101,7 +101,7 @@ body{
 .hero-card h1,.hero-card h2,.hero-card p,.hero-card small,.hero-card span{color:#fff}
 .hero-card .hero-author,.hero-card .hero-meta{color:rgba(255,255,255,.82)}
 .hero-card::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(9,11,16,.88),rgba(9,11,16,.42) 58%,rgba(9,11,16,.16));pointer-events:none}
-.hero-card>*{position:relative;z-index:1}
+.hero-card>*:not(.hero-badge){position:relative;z-index:1}
 .hero-badge{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
 .hero .stat-card{grid-column:span 2!important;justify-content:space-between;min-height:0}
 .hero-track{background:rgba(255,255,255,.25)}
@@ -379,3 +379,23 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .figures .stat-card{padding:9px 11px;gap:8px}
   .figures .stat-card .ico-circle{width:30px;height:30px;flex:0 0 30px}
 }
+
+/* ---------- إصلاحات: ترويسة، شريط الغلاف، سبريد الكتاب ---------- */
+/* 1. زر «اقتباساتي» في الترويسة: أيقونة في حجمها الصحيح وبينها وبين الكلمة مسافة */
+.header-quotes{gap:10px;padding:0 14px}
+.header-quotes svg{width:16px;height:16px;flex:0 0 16px;color:var(--primary)}
+.header-quotes span{margin-inline-start:1px;letter-spacing:0}
+
+/* 2. شارة الغلاف: شريط صغير في ركن الصورة، مش سطر عريض على عرض الكارت */
+.hero-badge{position:absolute;top:16px;left:16px;z-index:2;width:max-content;max-width:calc(100% - 32px)}
+/* شريط التقدّم في الغلاف: خط رفيع بلون، وتحت عنوان صغير */
+.hero-progress{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.hero-progress .hero-progress-label{font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,.72);margin:0}
+.hero-progress .hero-progress-label span:first-child{color:#fff;font-weight:700}
+.hero-progress .hero-track{height:3px;margin-top:9px;background:rgba(255,255,255,.16)}
+.hero-progress .hero-track span{background:linear-gradient(to left,#fbbf24,#f59e0b);box-shadow:0 0 12px rgba(251,191,36,.45)}
+
+/* 3. سبريد الكتاب: العمود الأيمن موزّع على كامل الارتفاع، مفيش فراغ تحت الأزرار */
+.book-hero-copy{display:flex;flex-direction:column;justify-content:space-between;gap:0}
+.book-hero-copy>*{margin-block:0}
+@media (max-width:900px){.book-hero-copy{gap:12px;justify-content:flex-start}}
