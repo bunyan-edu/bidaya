@@ -446,12 +446,14 @@ $('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">قراءة ح
 </div>`;drawChart(days);}
 function renderBookmarks(){const items=(state.bookmarks||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>علاماتي</h1><p>علامة على أي فقرة، ترجعك لنفس الموضع في الكتاب.</p></div><div class="bento-grid"><section class="bento-card bento-wide"><div class="section-inline"><div><span class="eyebrow">${arabic(items.length)} علامة</span><h2>آخر العلامات</h2></div></div><div class="recent-list">${items.map(b=>`<a class="recent-row" href="${readUrl(b.book)}#${encodeURIComponent(b.block||'')}"><span class="ico-circle blue">${ico('bookmark')}</span><span class="recent-copy"><strong>${esc(catalog.find(x=>x.slug===b.book)?.title||b.book)}</strong><small>${esc(b.quote||b.title||'')}</small></span><button class="button-quiet" data-del-bm="${esc(b.id)}" aria-label="حذف العلامة">${ico('trash_2')}</button></a>`).join('')||'<p class="empty-state">لسه مفيش علامات. من القارئ اضغط أيقونة العلامة جنب أي فقرة.</p>'}</div></section></div>`}
 function renderHighlights(){const items=state.highlights||[];$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>تظليلاتي وملاحظاتي</h1><p>كل عنصر يعيدك إلى موضعه في الكتاب.</p></div><div class="bento-grid highlight-grid">${items.map(h=>`<article class="bento-card saved-item"><div class="saved-color ${esc(h.color||'gold')}"></div><blockquote>${esc(h.quote)}</blockquote>${h.note?`<p>${esc(h.note)}</p>`:''}<small>${esc(catalog.find(b=>b.slug===h.book)?.title||h.book)} · ${esc(h.chapterTitle||'')}</small><div class="card-actions"><a class="button-primary" href="${readUrl(h.book)}#${encodeURIComponent(h.block)}">اذهب إلى الموضع</a><button class="button-quiet" data-delete-highlight="${esc(h.id)}">حذف</button></div></article>`).join('')||'<div class="empty-state">لا توجد تظليلات أو ملاحظات محفوظة بعد. حدّد نصًا أثناء القراءة لإضافتها.</div>'}</div>`;}
+const searchCache=new Map();
 async function searchBooks(q){
  const results=[];
  for(const b of catalog){
-  let data;
-  try{data=b.slug===slug&&book?book:await(await fetch(`${base}books/${b.slug}/book.json`)).json()}catch{continue}
-  for(const ch of data.chapters){
+  if(b.sample)continue;
+  let data=searchCache.get(b.slug);
+  if(!data){try{data=b.slug===slug&&book?book:await(await fetch(`${base}books/${b.slug}/book.json`)).json();searchCache.set(b.slug,data)}catch{continue}}
+  for(const ch of (data.chapters||[])){
    for(const block of ch.blocks){
     const ix=(block.text||'').indexOf(q);
     if(ix>=0)results.push({b,ch,block:block.id,snip:block.text.slice(Math.max(0,ix-45),Math.min(block.text.length,ix+q.length+75))});
