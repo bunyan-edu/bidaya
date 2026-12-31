@@ -1,0 +1,17 @@
+{
+  "chapterId": "ch3",
+  "segments": {
+    "ch3-p01": {
+      "audio": "ch3-p01.mp3",
+      "timings": "ch3-p01.json"
+    },
+    "ch3-p02": {
+      "audio": "ch3-p02.mp3",
+      "timings": "ch3-p02.json"
+    },
+    "ch3-p03": {
+      "audio": "ch3-p03.mp3",
+      "timings": "ch3-p03.json"
+    }
+  }
+}

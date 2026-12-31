@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "books": [
+    {
+      "slug": "bidaya",
+      "title": "بداية الهداية",
+      "author": "أبو حامد الغزالي",
+      "category": "تزكية وسلوك",
+      "description": "مسار عملي يبدأ بالعلم والنية، ثم ينتقل إلى الطاعات، واجتناب المعاصي، وآداب الصحبة.",
+      "cover": "arch-gold",
+      "featured": true,
+      "chapterCount": 32,
+      "wordCount": 14628,
+      "estimatedListenMinutes": 113,
+      "data": "books/bidaya/book.json",
+      "page": "books/bidaya/",
+      "reader": "books/bidaya/read.html"
+    }
+  ]
+}
