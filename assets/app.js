@@ -305,7 +305,7 @@ async function renderHome(){let app=$('#app');
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,streak=streakDays(),notes=(state.highlights||[]).length;
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
  const lastRead=catalog.find(b=>state.progress[b.slug]);
- const pct=Math.round((state.progress[lastRead&&lastRead.slug]||{}).progress||45);
+ const pct=Math.round((done/Math.max(1,catalog.length))*100);
  const audioBooks=catalog.filter(b=>b.audio&&b.audio.availableSegments>0).slice(0,3);
  app.innerHTML=`<section class="lib-head">${ornTile('star8','lib-head-wash')}
    <div class="lib-head-top"><h1>كتب المكتبة</h1><span class="issue-chip">العدد ${arabic(1)} · ${arabic(catalog.length)} عنوانًا</span></div>
@@ -323,7 +323,7 @@ async function renderHome(){let app=$('#app');
        <div class="rail-issue-top"><span class="eyebrow">العدد</span><h2>العدد الأول من مجلة بنيان</h2></div>
        <p class="rail-issue-copy">العدد الأول يفتح مكتبة بنيان: كتب محققة، وشروح ميسّرة، ولطائف تُقرأ في دقائق.</p>
        <div class="rail-bar"><span style="width:${pct}%"></span></div>
-       <div class="rail-bar-label"><span>نسبة الإنجاز</span><b>${arabic(pct)}%</b></div>
+       <div class="rail-bar-label"><span>من المكتبة مقروء</span><b>${arabic(pct)}%</b></div>
        <div class="rail-mini"><span>${arabic(done)} كتب مكتملة</span><span>${arabic(Math.max(1,Math.round(mins/60)))} ساعة قراءة</span></div>
      </section>
      <section class="rail-card rail-figures">
@@ -357,7 +357,7 @@ ${bookPanels(b)}`}
 function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
    ${ornCorner('card-orn')}<div class="card-top-row"><button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>${b.sample?'<span class="card-badge sample">نموذج</span>':'<span class="card-badge live">متاح للقراءة</span>'}</div>
    <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
-   ${pct>0?`<span class="card-progress" style="--p:${pct}" title="${pct}% مقروء" aria-label="تقدم القراءة ${pct}%"></span>`:''}
+   ${pct>0?`<span class="card-progress" data-p="${arabic(pct)}" title="تقدم القراءة ${arabic(pct)}%" aria-label="تقدم القراءة ${arabic(pct)}%"></span>`:''}
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
      <div class="card-meta"><span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
      <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?'<a class="button-quiet soon" href="${bookUrl(b.slug)}">تنبيه بالتوفر</a>':`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
