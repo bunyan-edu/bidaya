@@ -771,3 +771,21 @@ body[data-theme="night"] .ico-circle.gold{background:rgba(217,119,6,.15);color:#
 .reader-controls button[data-last-pos]>svg{display:block;width:18px;height:18px}
 @media (min-width:1024px){.reader-controls button[data-last-pos]{width:36px;padding:0}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* القارئ شاشة كاملة على الموبايل */
+@media (max-width:1023px){
+  body[data-page="reader"] .tabbar{display:none}
+  body[data-page="reader"] .app-header{display:none}
+  body[data-page="reader"].chrome-visible .app-header{display:flex}
+  body[data-page="reader"].chrome-visible .tabbar{display:grid}
+  body[data-page="reader"] .app-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  body[data-page="reader"] .audio-dock{bottom:0;padding-bottom:env(safe-area-inset-bottom);height:calc(56px + env(safe-area-inset-bottom))}
+  body[data-page="reader"].chrome-visible .audio-dock{bottom:calc(56px + env(safe-area-inset-bottom))}
+}
+/* View transitions */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out 180ms ease both}
+::view-transition-new(root){animation:vt-in 200ms ease both}
+@keyframes vt-in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+@keyframes vt-out{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-8px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}

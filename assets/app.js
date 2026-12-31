@@ -97,7 +97,7 @@ function shellSidebar(){
   const last=catalog.find(b=>state.progress[b.slug]);
   const done=Object.values(state.status).filter(v=>v==='done').length;
   const mins=minutesThisMonth(),goal=Math.max(1,state.goal||30);
-  const items=[['library','المكتبة',base,ICONS.grid,catalog.length],['personal','مكتبتي',base+'my-library.html',ICONS.book,Object.keys(state.status).length],['stats','إحصائياتي',base+'statistics.html',ICONS.chart,done],['highlights','تظليلاتي',base+'highlights.html',ICONS.marker,(state.highlights||[]).length]];
+  const items=[['library','المكتبة',base,ICONS.grid,catalog.length],['personal','مكتبتي',base+'my-library.html',ICONS.book,Object.keys(state.status).length],['stats','إحصائياتي',base+'statistics.html',ICONS.chart,done],['highlights','تظليلاتي',base+'highlights.html',ICONS.marker,(state.highlights||[]).length],['bookmarks','علاماتي',base+'bookmarks.html',ico('bookmark'),(state.bookmarks||[]).length]];
   el.innerHTML=`<div class="sidebar-inner">
     <button class="sidebar-cta" data-continue-read>${ICONS.play}<span>${last?'تابع القراءة':'ابدأ القراءة'}</span></button>
     <nav class="nav"><p class="nav-label">المكتبة</p>
@@ -148,6 +148,7 @@ async function init(){
  if(page==='personal')return renderPersonal();
  if(page==='stats')return renderStats();
  if(page==='highlights')return renderHighlights();
+ if(page==='bookmarks')return renderBookmarks();
  try{book=await (await fetch(`${base}books/${slug}/book.json`)).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="empty-state">تعذّر تحميل بيانات الكتاب.</div>';return}
  if(page==='book')renderBook();
  if(page==='reader')await renderReader();
@@ -201,6 +202,12 @@ async function renderReader(){await loadAudio();let app=$('#app');app.innerHTML=
  window.addEventListener('pagehide',()=>{savePosition();endSession()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){savePosition();endSession()}});
  ['scroll','pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,noteActivity,{passive:true}));
+ if(innerWidth<=1023){
+  document.body.classList.add('reader-immersive');
+  let hideT=null;
+  const showChrome=()=>{document.body.classList.add('chrome-visible');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('chrome-visible'),4200)};
+  document.addEventListener('click',e=>{const blk=e.target.closest('.reader-block');if(blk&&!e.target.closest('button')){document.body.classList.contains('chrome-visible')?document.body.classList.remove('chrome-visible'):showChrome()}},true);
+ }
  noteActivity();
  let start=Date.now();let lastSaved=Date.now();setInterval(()=>{if(document.visibilityState==='visible'){state.sessions[today()]=(state.sessions[today()]||0)+Math.max(0,Math.round((Date.now()-lastSaved)/1000));lastSaved=Date.now();const cur=book.chapters.find(ch=>document.getElementById(ch.id)?.getBoundingClientRect().bottom>150);let prog=Math.round((window.scrollY/(document.documentElement.scrollHeight-innerHeight))*100)||0;state.progress[slug]={chapter:cur?.id||book.chapters[0].id,progress:Math.max(0,Math.min(100,prog)),updated:Date.now()};save()}},30000);
  window.addEventListener('scroll',()=>{let v=Math.max(0,Math.min(1,scrollY/(document.documentElement.scrollHeight-innerHeight)));$('.reading-progress span').style.transform=`scaleX(${v})`},{passive:true});
@@ -238,6 +245,7 @@ $('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">قراءة ح
  <div class="bento-card"><span class="eyebrow">شهريًا</span><h2>دقائق القراءة</h2>${barsSVG()}</div>
  <div class="bento-card"><span class="eyebrow">التصنيفات</span><h2>توزيع المكتبة</h2><div class="donut-wrap">${donutSVG(catItems)}<ul class="legend">${catItems.map(x=>`<li><i style="background:${x.c}"></i>${esc(x.k)} <b>${arabic(x.v)}</b></li>`).join('')}</ul></div></div>
 </div>`;drawChart(days);}
+function renderBookmarks(){const items=(state.bookmarks||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>علاماتي</h1><p>علامة على أي فقرة، ترجعك لنفس الموضع في الكتاب.</p></div><div class="bento-grid"><section class="bento-card bento-wide"><div class="section-inline"><div><span class="eyebrow">${arabic(items.length)} علامة</span><h2>آخر العلامات</h2></div></div><div class="recent-list">${items.map(b=>`<a class="recent-row" href="${readUrl(b.book)}#${encodeURIComponent(b.block||'')}"><span class="ico-circle blue">${ico('bookmark')}</span><span class="recent-copy"><strong>${esc(catalog.find(x=>x.slug===b.book)?.title||b.book)}</strong><small>${esc(b.quote||b.title||'')}</small></span><button class="button-quiet" data-del-bm="${esc(b.id)}" aria-label="حذف العلامة">${ico('trash_2')}</button></a>`).join('')||'<p class="empty-state">لسه مفيش علامات. من القارئ اضغط أيقونة العلامة جنب أي فقرة.</p>'}</div></section></div>`}
 function renderHighlights(){const items=state.highlights||[];$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>تظليلاتي وملاحظاتي</h1><p>كل عنصر يعيدك إلى موضعه في الكتاب.</p></div><div class="bento-grid highlight-grid">${items.map(h=>`<article class="bento-card saved-item"><div class="saved-color ${esc(h.color||'gold')}"></div><blockquote>${esc(h.quote)}</blockquote>${h.note?`<p>${esc(h.note)}</p>`:''}<small>${esc(catalog.find(b=>b.slug===h.book)?.title||h.book)} · ${esc(h.chapterTitle||'')}</small><div class="card-actions"><a class="button-primary" href="${readUrl(h.book)}#${encodeURIComponent(h.block)}">اذهب إلى الموضع</a><button class="button-quiet" data-delete-highlight="${esc(h.id)}">حذف</button></div></article>`).join('')||'<div class="empty-state">لا توجد تظليلات أو ملاحظات محفوظة بعد. حدّد نصًا أثناء القراءة لإضافتها.</div>'}</div>`;}
 function setupSearch(){
  const input=$('#global-search'),out=$('#search-results');
@@ -292,8 +300,10 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.hasAttribute('data-save-collection')){let n=$('#collection-name').value.trim();if(n){state.collections.push({name:n,books:[]});save();renderPersonal();toast('أُنشئت المجموعة')}else toast('اكتب اسم المجموعة')}
  if(t.dataset.addToCollection!==undefined){let i=Number(t.dataset.addToCollection);modal('أضف كتابًا',`<select id="collection-book" class="form-input">${catalog.map(b=>`<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('')}</select>`,`<button class="button-primary" data-confirm-add="${i}">إضافة</button><button class="button-quiet" data-cancel-modal>إلغاء</button>`)}
  if(t.dataset.confirmAdd!==undefined){let g=state.collections[Number(t.dataset.confirmAdd)],s=$('#collection-book').value;if(g&&!g.books.includes(s))g.books.push(s);save();renderPersonal();toast('أُضيف الكتاب إلى المجموعة')}
+ if(t.closest('.reader-toolbar')&&innerWidth<=1023){const l=t.getAttribute('aria-label');if(l)toast(l)}
  if(t.hasAttribute('data-blockmark')){const id=t.getAttribute('data-blockmark'),chid=t.getAttribute('data-chapterid');const i=state.bookmarks.findIndex(x=>x.book===slug&&x.block===id);if(i>=0){state.bookmarks.splice(i,1);t.setAttribute('aria-pressed','false');toast('أُزيلت العلامة')}else{state.bookmarks.push({id:'bm'+Date.now(),book:slug,chapter:chid,block:id,title:chid,quote:(document.getElementById(id)?.textContent||'').slice(0,60),at:Date.now()});t.setAttribute('aria-pressed','true');toast('حُفظت العلامة')}save();return}
  if(t.hasAttribute('data-last-pos')){const pos=state.positions[slug];if(!pos||!pos.block){toast('لا يوجد موضع محفوظ بعد');return}const el=document.getElementById(pos.block);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});toast('آخر موضع')}return}
+ if(t.hasAttribute('data-del-bm')){const id=t.getAttribute('data-del-bm');state.bookmarks=state.bookmarks.filter(b=>b.id!==id);save();toast('أُزيلت العلامة');renderBookmarks();return}
  if(t.hasAttribute('data-libtab')){const k=t.getAttribute('data-libtab');document.querySelectorAll('[data-libtab]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=k!=='all'&&p.getAttribute('data-panel')!==k});return}
  if(t.hasAttribute('data-range')){window.__statsRange=Number(t.getAttribute('data-range'));renderStats();return}
   if(t.hasAttribute('data-set-goal'))modal('هدف القراءة الشهري','<label>عدد الدقائق<input id="goal-value" class="form-input" type="number" min="1" max="100000" value="'+state.goal+'"></label>','<button class="button-primary" data-save-goal>حفظ الهدف</button><button class="button-quiet" data-cancel-modal>إلغاء</button>');
