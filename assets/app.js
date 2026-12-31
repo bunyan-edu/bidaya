@@ -198,25 +198,20 @@ function shellTabbar(){
   nav.addEventListener('click',e=>{const a=e.target.closest('[data-tab="sections"]');if(!a)return;e.preventDefault();openSectionsSheet()});
 }
 function openSectionsSheet(){
-  let sh=document.getElementById('sections-sheet');
-  if(!sh){sh=document.createElement('div');sh.id='sections-sheet';sh.className='sections-sheet';document.body.appendChild(sh);
-    sh.addEventListener('click',e=>{
-      if(e.target===sh){sh.hidden=true;return}
-      const b=e.target.closest('[data-sec]');
-      if(b){const cat=b.dataset.sec;sh.hidden=true;
-        const pill=[...document.querySelectorAll('.pill')].find(p=>p.dataset.cat===cat);
-        if(pill){pill.click();document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'})}
-        else{location.href=base+'#shelf'}
-      }
-    });
-  }
   const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))];
-  const rows=['<div class="ss-head"><strong>الأقسام</strong><button class="ss-close" aria-label="إغلاق">×</button></div>',
-    `<button class="ss-row${''}" data-sec=""><span>كل الكتب</span><b>${arabic(catalog.length)}</b></button>`]
-    .concat(cats.map(c=>`<button class="ss-row" data-sec="${esc(c)}"><span>${esc(c)}</span><b>${arabic(catalog.filter(b=>b.category===c).length)}</b></button>`));
-  sh.innerHTML=rows.join('');
-  sh.querySelector('.ss-close').onclick=()=>{sh.hidden=true};
-  sh.hidden=false;
+  const body=`<div class="sheet-head"><strong>الأقسام</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
+   <div class="sheet-opts sheet-cats">
+     <button class="sheet-opt" data-sec="">كل الكتب <i>(${arabic(catalog.length)})</i></button>
+     ${cats.map(c=>`<button class="sheet-opt" data-sec="${esc(c)}">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}
+   </div>`;
+  sheetOpen('sections',body,sc=>{
+    sc.querySelectorAll('[data-sec]').forEach(b=>b.addEventListener('click',()=>{
+      const cat=b.dataset.sec;sheetClose();
+      const tab=[...document.querySelectorAll('.lib-tab,.pill')].find(p=>p.dataset.cat===cat);
+      if(tab){tab.click();document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'})}
+      else location.href=base+'#shelf';
+    }));
+  });
 }
 function sheetOpen(id,html,onMount){
   let sc=document.getElementById('sheet-scrim');

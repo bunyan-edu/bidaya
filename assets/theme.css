@@ -787,3 +787,7 @@ body.sheet-open{overflow:hidden}
 }
 /* الأيقونات: مقاس وخط واحد من السبرايت */
 .icon{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.sheet-cats{gap:8px}
+.sheet-cats .sheet-opt{height:40px;display:inline-flex;align-items:center;gap:6px}
+.sheet-cats .sheet-opt i{font-style:normal;opacity:.7;font-size:var(--fs-micro)}
+.sheet-cats .sheet-opt.active{background:var(--primary);color:#fff}
