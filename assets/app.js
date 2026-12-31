@@ -183,7 +183,7 @@ function shellHeader(){
     window.addEventListener('scroll',onScroll,{passive:true});onScroll();
     document.addEventListener('change',e=>{const g=e.target.closest('[data-goal]');if(!g)return;const k=g.getAttribute('data-goal');const v=Math.max(1,Number(g.value)||1);state.goals[k]=v;save();toast('تم تحديث الهدف');if(page==='stats')renderStats();});
 document.addEventListener('click',e=>{
-      if(e.target.closest('[data-search-open]')){const h=$('#app-header');if(!h)return;h.classList.add('search-open');setTimeout(()=>$('#global-search')?.focus(),40);return}
+      if(e.target.closest('[data-search-open]')){openSearchSheet();return}
       const h=$('#app-header');
       if(h&&h.classList.contains('search-open')&&!e.target.closest('.search-wrap'))h.classList.remove('search-open');
     });
@@ -445,26 +445,55 @@ $('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">قراءة ح
 </div>`;drawChart(days);}
 function renderBookmarks(){const items=(state.bookmarks||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>علاماتي</h1><p>علامة على أي فقرة، ترجعك لنفس الموضع في الكتاب.</p></div><div class="bento-grid"><section class="bento-card bento-wide"><div class="section-inline"><div><span class="eyebrow">${arabic(items.length)} علامة</span><h2>آخر العلامات</h2></div></div><div class="recent-list">${items.map(b=>`<a class="recent-row" href="${readUrl(b.book)}#${encodeURIComponent(b.block||'')}"><span class="ico-circle blue">${ico('bookmark')}</span><span class="recent-copy"><strong>${esc(catalog.find(x=>x.slug===b.book)?.title||b.book)}</strong><small>${esc(b.quote||b.title||'')}</small></span><button class="button-quiet" data-del-bm="${esc(b.id)}" aria-label="حذف العلامة">${ico('trash_2')}</button></a>`).join('')||'<p class="empty-state">لسه مفيش علامات. من القارئ اضغط أيقونة العلامة جنب أي فقرة.</p>'}</div></section></div>`}
 function renderHighlights(){const items=state.highlights||[];$('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">محفوظاتك</span><h1>تظليلاتي وملاحظاتي</h1><p>كل عنصر يعيدك إلى موضعه في الكتاب.</p></div><div class="bento-grid highlight-grid">${items.map(h=>`<article class="bento-card saved-item"><div class="saved-color ${esc(h.color||'gold')}"></div><blockquote>${esc(h.quote)}</blockquote>${h.note?`<p>${esc(h.note)}</p>`:''}<small>${esc(catalog.find(b=>b.slug===h.book)?.title||h.book)} · ${esc(h.chapterTitle||'')}</small><div class="card-actions"><a class="button-primary" href="${readUrl(h.book)}#${encodeURIComponent(h.block)}">اذهب إلى الموضع</a><button class="button-quiet" data-delete-highlight="${esc(h.id)}">حذف</button></div></article>`).join('')||'<div class="empty-state">لا توجد تظليلات أو ملاحظات محفوظة بعد. حدّد نصًا أثناء القراءة لإضافتها.</div>'}</div>`;}
+async function searchBooks(q){
+ const results=[];
+ for(const b of catalog){
+  let data;
+  try{data=b.slug===slug&&book?book:await(await fetch(`${base}books/${b.slug}/book.json`)).json()}catch{continue}
+  for(const ch of data.chapters){
+   for(const block of ch.blocks){
+    const ix=(block.text||'').indexOf(q);
+    if(ix>=0)results.push({b,ch,block:block.id,snip:block.text.slice(Math.max(0,ix-45),Math.min(block.text.length,ix+q.length+75))});
+    if(results.length>=30)break;
+   }
+   if(results.length>=30)break;
+  }
+  if(results.length>=30)break;
+ }
+ return results;
+}
+function resultRows(list,q){
+ return list.length?list.map(x=>`<a class="sheet-result" href="${readUrl(x.b.slug)}?find=${encodeURIComponent(q)}#${encodeURIComponent(x.block||'')}"><strong>${esc(x.b.title)} · ${esc(x.ch.title)}</strong><small>${esc(x.snip)}</small></a>`).join(''):'<p class="sheet-hint">لم يُعثر على نتيجة مطابقة.</p>';
+}
+function openSearchSheet(){
+ const body=`<div class="sheet-head"><strong>ابحث في المكتبة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
+  <div class="sheet-search"><span class="sheet-search-ico">${ico('search')}</span><input id="sheet-q" type="search" autocomplete="off" placeholder="ابحث في الكتب والفصول…" aria-label="ابحث في الكتب والفصول"></div>
+  <div class="sheet-results" id="sheet-results"><p class="sheet-hint">اكتب كلمتين على الأقل للبحث في كل الكتب.</p></div>`;
+ sheetOpen('search',body,sc=>{
+  const input=sc.querySelector('#sheet-q'),out=sc.querySelector('#sheet-results');
+  let t=null;
+  input.addEventListener('input',()=>{
+   clearTimeout(t);const q=input.value.trim();
+   if(q.length<2){out.innerHTML='<p class="sheet-hint">اكتب كلمتين على الأقل للبحث في كل الكتب.</p>';return}
+   out.innerHTML='<p class="sheet-hint">جارٍ البحث…</p>';
+   t=setTimeout(async()=>{const r=await searchBooks(q);out.innerHTML=resultRows(r,q)},220);
+  });
+  setTimeout(()=>input.focus(),90);
+ });
+}
+function openTocSheet(){
+ const cur=decodeURIComponent(location.hash.slice(1));
+ const body=`<div class="sheet-head"><strong>فصول الكتاب</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
+  <div class="sheet-opts sheet-toc">${book.chapters.map((c,i)=>`<a class="sheet-opt toc-opt ${cur===c.id?'active':''}" href="#${esc(c.id)}" data-toc-link><span class="toc-n">${arabic(i+1)}</span><span>${esc(c.title)}</span></a>`).join('')}</div>
+  <div class="sheet-actions"><a class="button-quiet" href="${bookUrl(slug)}">رجوع لصفحة الكتاب</a></div>`;
+ sheetOpen('toc',body,sc=>{sc.querySelectorAll('[data-toc-link]').forEach(a=>a.addEventListener('click',()=>setTimeout(sheetClose,120)))});
+}
 function setupSearch(){
  const input=$('#global-search'),out=$('#search-results');
  if(!input||!out)return;
  input.addEventListener('input',async()=>{
   const q=input.value.trim(); if(q.length<2){out.hidden=true;return}
-  const results=[];
-  for(const b of catalog){
-   let data;
-   try{data=b.slug===slug&&book?book:await(await fetch(`${base}books/${b.slug}/book.json`)).json()}catch{continue}
-   for(const ch of data.chapters){
-    for(const block of ch.blocks){
-     const ix=block.text.indexOf(q);
-     if(ix>=0)results.push({b,ch,snip:block.text.slice(Math.max(0,ix-45),Math.min(block.text.length,ix+q.length+75))});
-     if(results.length>=30)break;
-    }
-    if(results.length>=30)break;
-   }
-   if(results.length>=30)break;
-  }
-  out.innerHTML=results.length?results.map(r=>`<a class="search-result" href="${readUrl(r.b.slug)}?find=${encodeURIComponent(q)}#${encodeURIComponent(r.block)}"><strong>${esc(r.b.title)} · ${esc(r.ch.title)}</strong><small>${esc(r.snip)}</small></a>`).join(''):'<div class="search-hint">لم يُعثر على نتيجة مطابقة.</div>';
+  out.innerHTML=resultRows(await searchBooks(q),q);
   out.hidden=false;
  });
  document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))out.hidden=true});
@@ -483,7 +512,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.dataset.font){const basePx=innerWidth<=1023?18:19;const cur=Number(state.settings.sizePx)||basePx;state.settings.sizePx=Math.max(14,Math.min(30,cur+(t.dataset.font==='+'?1:-1)));save();applySettings()}
  if(t.dataset.columns){state.settings.columns=Number(t.dataset.columns);save();applySettings()}
  if(t.dataset.width){state.settings.width=t.dataset.width;save();applySettings()}
- if(t.hasAttribute('data-reader-toc'))$('#reader-toc')?.classList.toggle('open');
+ if(t.hasAttribute('data-reader-toc')){if(innerWidth<=1023)openTocSheet();else $('#reader-toc')?.classList.toggle('open')}
  if(t.dataset.play){playBlock(t.dataset.play);return}
  if(t.hasAttribute('data-audio-toggle')){let a=$('#audio-engine');a.paused?a.play():a.pause()};if(t.hasAttribute('data-audio-speed')){const a=$('#audio-engine'),rates=[1,1.25,1.5,2,0.75],cur=rates.findIndex(r=>Math.abs(r-a.playbackRate)<.01);const next=rates[(cur+1)%rates.length];a.playbackRate=next;t.textContent=next+'×';toast('سرعة التشغيل '+next+'×')}if(t.hasAttribute('data-audio-close')){$('#audio-engine').pause();$('#audio-dock').hidden=true;document.body.classList.remove('dock-open')};if(t.hasAttribute('data-audio-prev')){player.mode='book';advance(-1)}
  if(t.hasAttribute('data-audio-next')){player.mode='book';advance(1)}
@@ -822,23 +851,18 @@ document.addEventListener('click',e=>{
 init();
 
 
-/* --- لوحة أدوات القارئ (موبايل) --- */
+/* --- لوحة أدوات القارئ (موبايل) على نظام النوافذ نفسه --- */
 function openRtSheet(){
-  const tb=document.querySelector('.reader-toolbar');if(!tb)return;
-  let sheet=document.querySelector('.rt-sheet');
-  if(!sheet){sheet=document.createElement('div');sheet.className='rt-sheet';sheet.hidden=true;document.body.appendChild(sheet)}
-  const clone=tb.cloneNode(true);
-  clone.classList.remove('reader-toolbar');
-  clone.classList.add('rt-sheet-inner');
-  clone.querySelectorAll('[data-rt-more]').forEach(n=>n.remove());
-  sheet.innerHTML='<p class="rt-sheet-title">أدوات القراءة</p>';
-  sheet.appendChild(clone);
-  sheet.hidden=false;
+ const tb=document.querySelector('.reader-toolbar');if(!tb)return;
+ const groups=[...tb.querySelectorAll('.toolbar-group')].map(g=>g.outerHTML).join('');
+ const controls=[...tb.querySelectorAll('.reader-controls button')].filter(b=>!b.hasAttribute('data-rt-more')).map(b=>b.outerHTML).join('');
+ const body=`<div class="sheet-head"><strong>أدوات القراءة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
+  <div class="rt-sheet-groups">${groups}</div>
+  <div class="rt-sheet-controls">${controls}</div>`;
+ sheetOpen('rt',body,sc=>{
+  sc.addEventListener('click',e=>{if(e.target.closest('.rt-sheet-groups button,.rt-sheet-controls button'))setTimeout(sheetClose,170)});
+ });
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rt-more]')){openRtSheet();return}
-  const sh=e.target.closest('.rt-sheet');
-  if(sh&&e.target===sh){sh.hidden=true;return}
-  const btn=e.target.closest('.rt-sheet-inner button');
-  if(btn){setTimeout(()=>{const s=document.querySelector('.rt-sheet');if(s)s.hidden=true},140)}
 });

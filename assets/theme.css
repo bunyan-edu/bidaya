@@ -825,3 +825,21 @@ body.sheet-open{overflow:hidden}
 .book-about .book-source{font-size:var(--fs-caption);color:var(--muted-2);border-top:1px solid var(--border);padding-top:12px;margin:0;line-height:1.9}
 .mini-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font-family:var(--ui);font-size:var(--fs-sm);text-decoration:none}
 .mini-row .icon{width:16px;height:16px;color:var(--primary)}
+/* البحث والفصول وأدوات القارئ داخل نظام النوافذ */
+.sheet-search{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--input-bg);margin:4px 0 12px}
+.sheet-search-ico{display:inline-flex;color:var(--muted)}
+.sheet-search input{flex:1;border:0;background:none;outline:none;font-family:var(--ui);font-size:var(--fs-sm);color:var(--text)}
+.sheet-results{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.sheet-result{display:block;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text)}
+.sheet-result strong{display:block;font-family:var(--ui);font-size:var(--fs-sm);color:var(--text-strong);margin-bottom:3px}
+.sheet-result small{display:block;font-size:var(--fs-caption);line-height:1.8;color:var(--muted)}
+.sheet-hint{margin:8px 2px;font-size:var(--fs-caption);color:var(--muted-2)}
+.sheet-toc{flex-direction:column;align-items:stretch;gap:6px;flex-wrap:nowrap}
+.toc-opt{display:flex;align-items:center;gap:10px;text-align:start;justify-content:flex-start}
+.toc-opt .toc-n{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:var(--input-bg);color:var(--muted);font-size:var(--fs-micro);flex:0 0 auto}
+.toc-opt.active .toc-n{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.rt-sheet-groups,.rt-sheet-controls{display:flex;flex-wrap:wrap;gap:8px}
+.rt-sheet-groups .toolbar-group{display:flex;flex-wrap:wrap;gap:8px;height:auto;border:0;background:none;padding:0}
+.rt-sheet-groups .toolbar-group button,.rt-sheet-controls button{width:auto;min-width:0;height:42px;padding:0 13px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-family:var(--ui);font-size:var(--fs-caption);color:var(--text)}
+.rt-sheet-groups .tb-label{display:inline}
+.rt-sheet-controls{margin-top:6px;padding-top:12px;border-top:1px solid var(--border)}
