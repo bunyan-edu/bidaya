@@ -941,3 +941,22 @@ body[data-theme="night"] .quote-box p{color:#F1E9DA}
     .book-card .card-meta{font-size:var(--fs-micro)}
   }
 }
+
+/* ===== شريط الصوت على الموبايل: صفوف مرتّبة بدل تراكب العناصر ===== */
+@media (max-width:720px){
+  .audio-dock{
+    height:auto;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"book" "controls" "track";
+    gap:6px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .audio-dock .dock-book{grid-area:book;min-width:0}
+  .audio-dock .audio-dock-controls{grid-area:controls;justify-content:space-between;width:100%}
+  .audio-dock .dock-track{grid-area:track;width:100%;gap:8px}
+  .audio-dock .dock-meta strong{font-size:var(--fs-caption)}
+  .audio-dock .dock-time{display:inline-flex;font-size:10px;letter-spacing:.02em}
+  .audio-dock .audio-progress{height:4px}
+  body[data-page="reader"] .audio-dock{height:auto;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  body.dock-open .app-main{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
+}
