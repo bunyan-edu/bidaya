@@ -33,7 +33,9 @@
    "data": null,
    "page": "books/riyad-salihin/",
    "reader": null,
-   "coverColor": "#A9834B"
+   "coverColor": "#A9834B",
+   "coverImage": "riyad-salihin.webp",
+   "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
   },
   {
    "slug": "arbain-nawawiyya",
@@ -86,7 +88,9 @@
    "data": null,
    "page": "books/ihya-ulum/",
    "reader": null,
-   "coverColor": "#B06B4A"
+   "coverColor": "#B06B4A",
+   "coverImage": "ihya-ulum.webp",
+   "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
   },
   {
    "slug": "sayd-khatir",
@@ -120,7 +124,9 @@
    "data": null,
    "page": "books/mukhtasar-minhaj/",
    "reader": null,
-   "coverColor": "#C08A3E"
+   "coverColor": "#C08A3E",
+   "coverImage": "mukhtasar-minhaj.webp",
+   "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
   },
   {
    "slug": "wabil-sayyib",
@@ -190,7 +196,9 @@
    "data": null,
    "page": "books/adab-dunya-din/",
    "reader": null,
-   "coverColor": "#5F6B4A"
+   "coverColor": "#5F6B4A",
+   "coverImage": "adab-dunya-din.webp",
+   "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
   },
   {
    "slug": "risala-qushayriyya",
@@ -224,7 +232,9 @@
    "data": null,
    "page": "books/hikam-ataiyya/",
    "reader": null,
-   "coverColor": "#6E5A6B"
+   "coverColor": "#6E5A6B",
+   "coverImage": "hikam-ataiyya.webp",
+   "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
   }
  ]
 }
