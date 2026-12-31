@@ -354,3 +354,8 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .book-stats .stat-pill:nth-child(2){background:color-mix(in srgb,var(--violet) 8%,var(--card));border-color:color-mix(in srgb,var(--violet) 22%,var(--border))}
 .book-stats .stat-pill:nth-child(3){background:color-mix(in srgb,#F59E0B 10%,var(--card));border-color:color-mix(in srgb,#F59E0B 26%,var(--border))}
 .book-stats .stat-pill strong{background:linear-gradient(90deg,var(--primary),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* الحالات الفارغة: مدمجة بدل الصناديق الضخمة */
+.empty-state{padding:22px 18px!important;border-radius:18px!important;font-size:12.5px!important;min-height:0!important;align-self:start}
+.empty-state::before{width:34px!important;height:34px!important;margin:0 auto 8px!important;font-size:18px!important;border-radius:11px!important}
+.bento-grid{align-items:start}
