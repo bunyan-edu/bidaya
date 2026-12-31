@@ -1,0 +1,35 @@
+/* مكتبة بنيان — التوكنز فقط: الألوان، الخطوط، المقاسات، الظلال، الحركة.
+   لتبديل الاتجاه البصري عدّل هذا الملف فقط. */
+/* مكتبة بنيان | ورق وحبر وذهب — مقياس 16px، Amiri للنصوص وIBM Plex Sans Arabic للواجهة */
+:root{
+  color-scheme:light;
+  --ink:#17130F;--ink-soft:#4A423A;
+  --paper:#FBF8F1;--paper-2:#F2ECE0;
+  --gold:#A9834B;--gold-soft:#E8DCC4;
+  --line:#E2D9C8;
+  --charcoal:#17130F;--charcoal-2:#221C16;
+  --gold-bright:#E8DCC4;--gold-deep:#A9834B;
+  --green:#395d4a;--red:#9d4b42;
+  --shadow:0 1px 2px rgba(0,0,0,.04);
+  --shadow-hover:0 2px 6px rgba(23,19,15,.07);
+  --ui:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  --book:"Amiri","Noto Naskh Arabic","Scheherazade New",serif;
+  --reader-size:19px;--reader-leading:1.95;
+  --radius:16px;--radius-lg:20px;
+  --t:150ms ease;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;font-size:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ui);font-weight:400;font-size:16px;line-height:1.7;direction:rtl;min-height:100vh;-webkit-font-smoothing:antialiased}
+body[data-theme="night"]{--ink:#F2ECE0;--ink-soft:#B9AE9C;--paper:#14110E;--paper-2:#1D1813;--line:#332C24;--charcoal:#0D0B09;--charcoal-2:#221C16;--gold:#C6A068;--gold-soft:#4A3B26;--gold-bright:#E8DCC4;--gold-deep:#C6A068;--shadow:0 1px 2px rgba(0,0,0,.4);--shadow-hover:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}
+body[data-theme="sepia"]{--ink:#2E2419;--ink-soft:#6B5B45;--paper:#F4EAD6;--paper-2:#EADFC7;--line:#DCCDAF;--charcoal:#2E2419;--charcoal-2:#40331F;--gold:#9C7738;--gold-soft:#E4D2AE;--gold-bright:#EFE2C6;--gold-deep:#8A6A32;color-scheme:light}
+button,input,textarea,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3{letter-spacing:0;line-height:1.35}
+.reading-progress{position:fixed;z-index:100;top:0;right:0;left:0;height:2px;background:transparent;pointer-events:none}
+.reading-progress span{display:block;width:100%;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:right center}
+
