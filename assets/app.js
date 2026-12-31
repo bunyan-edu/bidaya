@@ -113,6 +113,7 @@ function shellHeader(){
     <div class="header-actions">
       <button class="icon-button" data-search-open aria-label="بحث">${ico('search')}</button>
       <a class="button-quiet header-quotes" href="${base}highlights.html" aria-label="اقتباساتي">${ico('highlighter')}<span>اقتباساتي</span></a>
+      <a class="icon-button header-bell" href="${base}my-library.html" aria-label="تنبيهات"><span class="bell-dot" aria-hidden="true"></span>${ico('bell')}</a>
       <button class="icon-button" data-theme-toggle aria-label="تبديل الوضع الليلي">${ico('moon')}</button>
       <a class="avatar" href="${base}my-library.html" aria-label="مكتبتي">ب</a>
     </div>`;
@@ -132,7 +133,7 @@ function shellTabbar(){
   if(document.getElementById('tabbar'))return;
   const items=[['library','الرئيسية',base,ICONS.grid],['shelf','المكتبة',base+'#shelf',ICONS.book],['sections','الأقسام','#sections',ICONS.list],['personal','مكتبتي',base+'my-library.html',ICONS.heart]];
   const nav=document.createElement('nav');nav.id='tabbar';nav.className='tabbar';nav.setAttribute('aria-label','أقسام الموقع');
-  nav.innerHTML=items.map(([k,label,href,ico])=>`<a class="tab-item${page===k?' active':''}" href="${href}" data-tab="${k}"${page===k?' aria-current="page"':''}>${ico}<span>${label}</span></a>`).join('');
+  nav.innerHTML=items.map(([k,label,href,ico])=>`<a class="tab-item${page===k?' active':''}" href="${href}" data-tab="${k}"${page===k?' aria-current="page"':''}>${ico}<span>${label}</span>${k==='personal'?'<i class="tab-dot" aria-hidden="true"></i>':''}</a>`).join('');
   document.body.appendChild(nav);
   nav.addEventListener('click',e=>{const a=e.target.closest('[data-tab="sections"]');if(!a)return;e.preventDefault();openSectionsSheet()});
 }
@@ -252,7 +253,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
    <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
    ${pct>0?`<span class="card-progress" style="--p:${pct}" title="${pct}% مقروء" aria-label="تقدم القراءة ${pct}%"></span>`:''}
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
-     <div class="card-meta"><span>${arabic(b.chapterCount||0)} فصلًا</span><span>${arabic(b.wordCount||0)} كلمة</span></div>
+     <div class="card-meta"><span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
      <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?'<span class="button-quiet soon">قريبًا</span>':`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
    </div>
 </article>`}
