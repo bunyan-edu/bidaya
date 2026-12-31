@@ -450,6 +450,8 @@ const searchCache=new Map();
 async function searchBooks(q){
  const results=[];
  for(const b of catalog){
+  const hitTitle=(b.title||'').includes(q)||(b.author||'').includes(q)||(b.description||'').includes(q);
+  if(hitTitle)results.push({b,ch:{title:'صفحة الكتاب'},block:'',href:`${base}books/${b.slug}/`,snip:`${b.title} — ${b.author||''}${b.description?' · '+b.description.slice(0,90):''}`});
   if(b.sample)continue;
   let data=searchCache.get(b.slug);
   if(!data){try{data=b.slug===slug&&book?book:await(await fetch(`${base}books/${b.slug}/book.json`)).json();searchCache.set(b.slug,data)}catch{continue}}
@@ -466,7 +468,7 @@ async function searchBooks(q){
  return results;
 }
 function resultRows(list,q){
- return list.length?list.map(x=>`<a class="sheet-result" href="${readUrl(x.b.slug)}?find=${encodeURIComponent(q)}#${encodeURIComponent(x.block||'')}"><strong>${esc(x.b.title)} · ${esc(x.ch.title)}</strong><small>${esc(x.snip)}</small></a>`).join(''):'<p class="sheet-hint">لم يُعثر على نتيجة مطابقة.</p>';
+ return list.length?list.map(x=>`<a class="sheet-result" href="${x.href||`${readUrl(x.b.slug)}?find=${encodeURIComponent(q)}#${encodeURIComponent(x.block||'')}`}"><strong>${esc(x.b.title)} · ${esc(x.ch.title)}</strong><small>${esc(x.snip)}</small></a>`).join(''):'<p class="sheet-hint">لم يُعثر على نتيجة مطابقة.</p>';
 }
 function openSearchSheet(){
  const body=`<div class="sheet-head"><strong>ابحث في المكتبة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
