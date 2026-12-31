@@ -874,6 +874,14 @@ body.sheet-open{overflow:hidden}
   .section-inline{gap:8px;flex-wrap:wrap}
 }
 @media (max-width:400px){
-  .mini-book-grid{grid-template-columns:1fr}
   .book-stats .stat-pill strong{font-size:var(--fs-sm)}
+}
+@media (max-width:1023px){
+  /* أزرار صفحة الكتاب: صفان منظمين بدل أربعة صفوف متفاوتة */
+  .book-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+  .book-tools>a,.book-tools>button{width:100%;justify-content:center;min-height:44px;font-size:var(--fs-sm);border-radius:12px}
+  .book-tools>.button-quiet{background:var(--input-bg);border:1px solid var(--border);font-size:var(--fs-caption)}
+  .book-tools>.icon-button{width:44px;height:44px;min-height:44px;justify-self:start;border:1px solid var(--border);border-radius:12px}
+  .book-tools>a[href*="resume"]{grid-column:1/-1}
+  .credits-list li,.credits-lead,.credits-intro{text-align:start}
 }
