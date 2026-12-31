@@ -203,7 +203,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
    <div><div class="book-card-top">
      <button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>
      <span class="book-lang">${b.language==='ar'||!b.language?'عربي':'EN'}</span>${b.sample?'<span class="badge-sample">نموذج</span>':''}
-     <a class="book-cover" style="--cover:${catOf(b).c};--cover-img:url('${coverImg(b)}')" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}"><span class="cover-ico">${ICONS.book}</span><strong class="book-cover-title">${esc(b.title)}</strong><span class="book-cover-author">بنيان</span></a>
+     <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
      ${pct>0?`<span class="card-progress" style="--p:${pct}" title="${pct}% مقروء" aria-label="تقدم القراءة ${pct}%"></span>`:''}
    </div>
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>

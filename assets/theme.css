@@ -430,3 +430,20 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .cv-rule{position:relative;display:block;width:20%;height:2px;background:rgba(255,255,255,.55);margin:7cqw 0 6cqw}
 .cv-author{position:relative;font-family:var(--ui);font-weight:500;font-size:clamp(9px,7.6cqw,13px);line-height:1.25;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-mark{position:absolute;top:7%;inset-inline-end:8%;font-family:var(--display);font-weight:700;font-size:clamp(8px,6.2cqw,12px);color:rgba(255,255,255,.6);letter-spacing:.06em}
+
+/* غلاف الكارت الجديد: الرابط يحمل الغلاف المصمّم */
+.cover-link{display:block;width:100%;max-width:118px;margin-inline:auto;text-decoration:none}
+.cover-link .book-cover.cv{width:100%;aspect-ratio:3/4}
+
+/* ---------- الموبايل أولًا: الكتب تبدأ من الشاشة الأولى ---------- */
+#app{display:flex;flex-direction:column}
+@media (max-width:767px){
+  #app>*{order:5}
+  #app>.masthead{order:0;padding:10px 0 8px;gap:6px}
+  #app>.masthead .masthead-mark{font-size:22px}
+  #app>#shelf{order:1;margin-bottom:10px}
+  #app>.book-grid{order:2;margin-bottom:18px}
+  #app>.hero{order:3}
+  #app>.cover-lines{order:4}
+  #app>.masthead+*{margin-top:0}
+}
