@@ -515,3 +515,21 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   /* الغلاف ياخد عرض الكارت */
   .book-cover.cv{max-width:100%!important}
 }
+
+/* ---------- طقم الأيقونات: دائرة بلونين وعمق، وزن واحد ---------- */
+.ico-circle{--ic:var(--primary);position:relative;border-radius:14px;overflow:hidden;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--ic) 24%,transparent),color-mix(in srgb,var(--ic) 9%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -14px color-mix(in srgb,var(--ic) 75%,transparent)}
+.ico-circle::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 110% at 28% 12%,rgba(255,255,255,.55),transparent 58%);pointer-events:none}
+.ico-circle .icon{position:relative;z-index:1;width:19px;height:19px;stroke-width:2}
+.ico-circle.blue{--ic:var(--c-blue)}
+.ico-circle.purple{--ic:var(--c-purple)}
+.ico-circle.cyan{--ic:var(--c-cyan)}
+.ico-circle.green{--ic:var(--c-green)}
+.ico-circle.amber{--ic:var(--c-amber)}
+.ico-circle.pink{--ic:var(--c-pink)}
+.ico-circle.gold{--ic:var(--c-gold)}
+body[data-theme="night"] .ico-circle{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 20px -16px color-mix(in srgb,var(--ic) 80%,transparent)}
+
+/* عنوان الغلاف: سطران بحد أقصى، ما يتقطعش عند ٣٦٠ */
+.cv-title{-webkit-line-clamp:2!important;font-size:clamp(12px,13cqw,24px)!important}
