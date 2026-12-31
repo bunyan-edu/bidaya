@@ -400,3 +400,9 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .book-tools{border-top:1px solid var(--border);padding-top:16px}
 .book-hero-copy>*{margin-block:0}
 @media (max-width:900px){.book-hero-copy{gap:12px;justify-content:flex-start}}
+
+/* الموبايل: شريط الأرقام — آخر كارت ياخد العرض كله بدل ما يقع لوحده على الشمال */
+@media (max-width:480px){
+  .figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .figures .stat-card:last-child{grid-column:span 2!important}
+}
