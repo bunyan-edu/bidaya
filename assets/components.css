@@ -842,7 +842,7 @@ body[data-page="reader"] .paragraph-play{border:0;background:transparent;color:v
 body[data-page="reader"] .reader-block:hover .paragraph-play{opacity:1;color:var(--c-gold)}
 body[data-page="reader"] .bookmark-mini{opacity:0}
 body[data-page="reader"] .reader-block:hover .bookmark-mini{opacity:.55}
-body[data-page="reader"] .reader-toolbar{background:transparent;border-bottom:1px solid var(--border);box-shadow:none;padding:6px 0}
+body[data-page="reader"] .reader-toolbar{background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 6px 14px -12px rgba(15,23,42,.5);padding:6px 0;backdrop-filter:blur(8px)}
 body[data-page="reader"] .toolbar-group{background:transparent;border-color:transparent}
 body[data-page="reader"] .toolbar-group button[aria-pressed="true"]{background:rgba(42,37,33,.08);color:#8F6C3A}
 body[data-page="reader"] .chapter-divider{background:none;color:var(--text-strong);border:0;border-top:1px solid var(--border);border-radius:0;padding:28px 0 8px;margin-bottom:18px;min-height:0}
@@ -1453,3 +1453,8 @@ body[data-theme="night"] .app-header{background:#12151C!important;border-bottom-
 .chapter-nav-link span{font-size:12px;color:var(--muted)}
 .chapter-nav-link.next{text-align:left;justify-content:flex-start;flex-direction:row-reverse}
 .chapter-nav-link:hover,.chapter-nav-link:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+/* --- الشريط اللاصق معتم فلا يظهر النص من تحته، والفصل لا يختبئ تحته عند فتح رابط # --- */
+body[data-page="reader"] .reader-bar{background:var(--bg);backdrop-filter:blur(8px)}
+.reader-chapter{scroll-margin-top:150px}
+@media (max-width:720px){.reader-chapter{scroll-margin-top:120px}}
