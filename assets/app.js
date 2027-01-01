@@ -963,6 +963,13 @@ document.addEventListener('click',e=>{
 if('serviceWorker' in navigator){
   addEventListener('load',()=>{
     const scope=new URL('./',document.baseURI).pathname;
-    navigator.serviceWorker.register(new URL('sw.js',document.baseURI).href,{scope}).catch(()=>{});
+    navigator.serviceWorker.register(new URL('sw.js',document.baseURI).href,{scope,updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
+  });
+  navigator.serviceWorker.addEventListener('message',e=>{
+    const d=e.data||{};
+    if(d.type==='sw-updated'){
+      const k='bunyan-reloaded-'+d.v;
+      try{ if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,'1'); setTimeout(()=>location.reload(),600); } }catch(err){}
+    }
   });
 }
