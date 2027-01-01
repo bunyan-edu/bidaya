@@ -1233,7 +1233,7 @@ body[data-page="reader"] .reader-content .reader-block{
     display:flex;gap:6px;height:auto;padding:0;border:0;background:none}
   body[data-page="reader"] .reader-toolbar .toolbar-group button,
   body[data-page="reader"] .reader-toolbar .reader-controls button{
-    width:42px;height:42px;min-width:42px;padding:0;
+    width:42px;height:44px;min-width:42px;padding:0;
     display:inline-flex;align-items:center;justify-content:center;
     border:1px solid var(--border);border-radius:12px;
     background:var(--card-solid);color:var(--text);
@@ -1252,3 +1252,15 @@ body[data-page="reader"][data-theme="night"] .reader-toolbar .toolbar-group butt
 body[data-page="reader"] .reader-bar,
 body[data-page="reader"] .reader-toolbar{background:var(--bg)}
 body[data-page="reader"] .reader-toolbar{box-shadow:0 10px 18px -16px rgba(15,23,42,.55)}
+
+/* أزرار الشريط اليمين (تركيز/آخر موضع/الفصول/⋯) بنفس شكل +/− وبلون النص لا البنفسجي */
+body[data-page="reader"] .reader-toolbar .reader-controls .button-quiet,
+body[data-page="reader"] .reader-toolbar .rt-more{
+  color:var(--text);background:var(--card-solid);
+  border:1px solid var(--border);border-radius:12px;
+}
+body[data-page="reader"] .reader-toolbar .reader-controls .button-quiet svg{stroke:currentColor}
+body[data-page="reader"] .reader-toolbar .reader-controls .button-quiet[aria-pressed="true"]{
+  background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
+body[data-page="reader"][data-theme="night"] .reader-toolbar .reader-controls .button-quiet[aria-pressed="true"]{
+  background:var(--accent-ink);border-color:var(--accent-ink);color:#171310}
