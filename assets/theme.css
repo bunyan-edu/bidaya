@@ -1313,3 +1313,15 @@ body[data-page="reader"] .reader-block{scroll-margin-top:132px}
 .audio-dock .dock-play{background:var(--accent-ink);color:#fff}
 body[data-theme="night"] .audio-dock .dock-play{background:var(--accent-ink);color:#171310}
 .audio-dock .dock-play:hover{background:var(--accent-ink);filter:brightness(1.08)}
+
+/* P1-6: تظليل واحد فقط — والحالي بيخف عند الإيقاف */
+body[data-page="reader"] .reader-block.is-paused{outline:0}
+body[data-page="reader"] .reader-block.is-paused .audio-word.active,
+body[data-page="reader"] .reader-block.is-paused mark.audio-word{opacity:.45}
+body[data-page="reader"] .reader-block.is-speaking{box-shadow:inset 3px 0 0 0 var(--accent-ink)}
+body[data-page="reader"] .reader-block.is-paused{box-shadow:inset 3px 0 0 0 var(--border-strong)}
+/* P2-11: زر إلغاء مؤقت النوم */
+.dock-cancel-sleep{width:26px;height:26px;border:1px solid var(--border-strong);border-radius:50%;background:var(--card);color:var(--text);font-size:14px;line-height:1;cursor:pointer;margin-inline-start:-4px}
+.dock-cancel-sleep:hover{background:var(--accent-soft);border-color:var(--accent)}
+.dock-speed.on{background:var(--accent-ink);color:#fff;border-color:var(--accent-ink)}
+body[data-theme="night"] .dock-speed.on{color:#171310}
