@@ -1083,9 +1083,12 @@ body[data-page="reader"] .reader-toolbar{
 body[data-page="reader"].chrome-away .app-header,
 body[data-page="reader"].chrome-away .reader-bar,
 body[data-page="reader"].chrome-away .reader-toolbar{
-  transform:translateY(calc(-100% - 24px));
+  /* لازم يطلع بره الشاشة بالكامل: الشريط sticky على top:60px، فـ -100%-24px
+     كان بيسيبه ظاهر 36px فوق النص (شريط ميت بيغطي أول سطر) */
+  transform:translateY(calc(-100% - 160px));
   opacity:0;
   pointer-events:none;
+  visibility:hidden;
 }
 @media (prefers-reduced-motion:reduce){
   body[data-page="reader"] .app-header,
@@ -1217,3 +1220,35 @@ body[data-page="reader"] .reader-content .reader-block{
 }
 .rts-ver{margin:10px 0 0;text-align:center;font-family:var(--ui);font-size:11px;color:var(--muted-2)}
 .rts-ver b{font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* ============================================================
+   P0 (صور المستخدم) — شريط أدوات القارئ على الموبايل:
+   ١) أزرار موحّدة الشكل والحجم
+   ٢) الزرار النشط بلون الهوية الذهبي لا البنفسجي
+   ٣) الشريط معتم تمامًا وبحدّ سفلي واضح عشان النص مايبانش تحته مقطوع
+   ============================================================ */
+@media (max-width:1023px){
+  body[data-page="reader"] .reader-toolbar{gap:6px;padding:8px 10px}
+  body[data-page="reader"] .reader-toolbar .toolbar-group{
+    display:flex;gap:6px;height:auto;padding:0;border:0;background:none}
+  body[data-page="reader"] .reader-toolbar .toolbar-group button,
+  body[data-page="reader"] .reader-toolbar .reader-controls button{
+    width:42px;height:42px;min-width:42px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--border);border-radius:12px;
+    background:var(--card-solid);color:var(--text);
+  }
+  body[data-page="reader"] .reader-toolbar .reader-controls{gap:6px;height:auto}
+  body[data-page="reader"] .reader-toolbar .tb-label{display:none}
+}
+/* الزرار النشط: ذهبي الهوية */
+body[data-page="reader"] .reader-toolbar .toolbar-group button[aria-pressed="true"]{
+  background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
+body[data-page="reader"] .reader-toolbar .toolbar-group button[aria-pressed="true"] svg{stroke:currentColor}
+body[data-theme="night"] body[data-page="reader"] .reader-toolbar .toolbar-group button[aria-pressed="true"],
+body[data-page="reader"][data-theme="night"] .reader-toolbar .toolbar-group button[aria-pressed="true"]{
+  background:var(--accent-ink);border-color:var(--accent-ink);color:#171310}
+/* حدّ سفلي واضح للشريط */
+body[data-page="reader"] .reader-bar,
+body[data-page="reader"] .reader-toolbar{background:var(--bg)}
+body[data-page="reader"] .reader-toolbar{box-shadow:0 10px 18px -16px rgba(15,23,42,.55)}

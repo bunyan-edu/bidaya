@@ -418,8 +418,8 @@ async function renderReader(){await loadAudio();document.querySelectorAll('body 
  if(innerWidth<=1023){
   document.body.classList.add('reader-immersive');
   let hideT=null;
-  const showChrome=()=>{document.body.classList.add('chrome-visible');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('chrome-visible'),4200)};
-  document.addEventListener('click',e=>{const blk=e.target.closest('.reader-block');if(blk&&!e.target.closest('button')){const __on=document.body.classList.contains('chrome-visible');if(__on)document.body.classList.remove('chrome-visible');else showChrome();window.__readerChromeAway&&window.__readerChromeAway(false)}},true);
+  const showChrome=()=>{document.body.classList.add('chrome-visible');clearTimeout(hideT);hideT=setTimeout(()=>{document.body.classList.remove('chrome-visible');const sc=document.getElementById('sheet-scrim');if(window.scrollY>200&&!(sc&&!sc.hidden)&&!document.activeElement.closest?.('.reader-toolbar,.reader-bar,.app-header'))window.__readerChromeAway&&window.__readerChromeAway(true)},4200)};
+  document.addEventListener('click',e=>{const blk=e.target.closest('.reader-block');if(blk&&!e.target.closest('button')){showChrome();window.__readerChromeAway&&window.__readerChromeAway(false)}},true);
  }
  // ===== P2-ب: إخفاء الكروم عند التمرير لأسفل وإرجاعه عند التمرير لأعلى =====
  {
@@ -433,6 +433,22 @@ async function renderReader(){await loadAudio();document.querySelectorAll('body 
   window.addEventListener('scroll',onScroll,{passive:true});
   document.addEventListener('focusin',e=>{if(inChrome(e.target))setAway(false)});
   document.addEventListener('click',e=>{if(inChrome(e.target))setAway(false)});
+  // إخفاء تلقائي بعد ما القراءة تسكن: مفيش سطر يفضل نصفه مغطّى بالشريط
+  let __idle=0;
+  const armIdle=()=>{clearTimeout(__idle);__idle=setTimeout(()=>{
+    if(window.scrollY<200) return;
+    if(document.body.classList.contains('focus-mode')) return;
+    const sc=document.getElementById('sheet-scrim'); if(sc&&!sc.hidden) return;
+    if(inChrome(document.activeElement)) return;
+    setAway(true);
+  },2400)};
+  window.addEventListener('scroll',armIdle,{passive:true});
+  document.addEventListener('pointerdown',e=>{
+    if(!__away)return;
+    if(e.target.closest&&e.target.closest('.reader-toolbar,.reader-bar,.app-header,#chapter-dock,.audio-dock,#sheet-scrim,#reader-toc'))return;
+    setAway(false);
+  },{passive:true});
+  armIdle();
  }
  noteActivity();
  let start=Date.now();let lastSaved=Date.now();setInterval(()=>{if(document.visibilityState==='visible'){state.sessions[today()]=(state.sessions[today()]||0)+Math.max(0,Math.round((Date.now()-lastSaved)/1000));lastSaved=Date.now();const cur=book.chapters.find(ch=>document.getElementById(ch.id)?.getBoundingClientRect().bottom>150);let prog=Math.round((window.scrollY/(document.documentElement.scrollHeight-innerHeight))*100)||0;state.progress[slug]={chapter:cur?.id||book.chapters[0].id,progress:Math.max(0,Math.min(100,prog)),updated:Date.now()};save()}},30000);
@@ -639,7 +655,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.hasAttribute('data-save-collection')){let n=$('#collection-name').value.trim();if(n){state.collections.push({name:n,books:[]});save();renderPersonal();toast('أُنشئت المجموعة')}else toast('اكتب اسم المجموعة')}
  if(t.dataset.addToCollection!==undefined){let i=Number(t.dataset.addToCollection);modal('أضف كتابًا',`<select id="collection-book" class="form-input">${catalog.map(b=>`<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('')}</select>`,`<button class="button-primary" data-confirm-add="${i}">إضافة</button><button class="button-quiet" data-cancel-modal>إلغاء</button>`)}
  if(t.dataset.confirmAdd!==undefined){let g=state.collections[Number(t.dataset.confirmAdd)],s=$('#collection-book').value;if(g&&!g.books.includes(s))g.books.push(s);save();renderPersonal();toast('أُضيف الكتاب إلى المجموعة')}
- if(t.closest('.reader-toolbar')&&innerWidth<=1023){const l=t.getAttribute('aria-label');if(l)toast(l)}
+ if(t.closest('.reader-toolbar')&&innerWidth<=1023&&!t.dataset.font&&!t.dataset.leading&&!t.dataset.theme&&!t.dataset.fontfamily){const l=t.getAttribute('aria-label');if(l)toast(l)}
  if(t.hasAttribute('data-blockmark')){const id=t.getAttribute('data-blockmark'),chid=t.getAttribute('data-chapterid');const i=state.bookmarks.findIndex(x=>x.book===slug&&x.block===id);if(i>=0){state.bookmarks.splice(i,1);t.setAttribute('aria-pressed','false');toast('أُزيلت العلامة')}else{state.bookmarks.push({id:'bm'+Date.now(),book:slug,chapter:chid,block:id,title:chid,quote:(document.getElementById(id)?.textContent||'').slice(0,60),at:Date.now()});t.setAttribute('aria-pressed','true');toast('حُفظت العلامة')}save();try{setNav()}catch(e){}return}
  if(t.hasAttribute('data-last-pos')){const pos=state.positions[slug];if(!pos||!pos.block){toast('لا يوجد موضع محفوظ بعد');return}const el=document.getElementById(pos.block);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});toast('آخر موضع')}return}
  if(t.hasAttribute('data-del-bm')){const id=t.getAttribute('data-del-bm');state.bookmarks=state.bookmarks.filter(b=>b.id!==id);save();toast('أُزيلت العلامة');renderBookmarks();return}
