@@ -1731,3 +1731,19 @@ body[data-page="reader"][data-paper="magazine"] .reader-block.dc::first-letter{
   float:right;font-family:var(--display);font-size:3.1em;line-height:.84;margin-inline-end:.07em;margin-top:.08em;color:var(--reader-accent);font-weight:700}
 body[data-page="reader"][data-paper="magazine"] .dc-letter{float:right;font-family:var(--display);font-size:3.2em;line-height:.82;margin-inline-end:.06em;margin-top:.08em;color:var(--reader-accent);font-weight:700}
 body[data-page="reader"][data-paper="magazine"] .dc-letter{line-height:.74;margin-top:.02em}
+/* ===== تباعد الحروف والكلمات وهامش العمود ===== */
+body[data-page="reader"] .reader-block{letter-spacing:var(--reader-letter,0);word-spacing:var(--reader-word,0)}
+body[data-page="reader"] .reader-content{padding-inline:var(--reader-pad,24px)}
+@media(min-width:1200px){body[data-page="reader"] .reader-content{padding-inline:calc(var(--reader-pad,24px) + 12px)}}
+/* حرف البدء: الكلمة الأولى كاملة بحجم سطرين، بلون التمييز */
+body[data-page="reader"][data-paper="magazine"] .dc-word{float:right;font-family:var(--display);font-size:2.1em;line-height:1.02;margin-inline-end:.1em;margin-top:.06em;color:var(--reader-accent);font-weight:700}
+body[data-page="reader"][data-paper="magazine"] .dc-letter{all:unset}
+/* المسطرة فوق أول فقرة: كانت بتدرّج بنفسجي قديم — بقت بلون الثيم */
+body[data-page="reader"] .reader-block:first-of-type::before{background:linear-gradient(90deg,var(--reader-accent),color-mix(in srgb,var(--reader-accent) 35%,transparent))!important;height:3px;width:56px}
+/* مقتطفات أهدى: شفافية أقل وقناع أقوى في الوسط */
+#paper-layer .pl{opacity:.05}
+body[data-theme="night"][data-page="reader"] #paper-layer .pl{opacity:.022}
+#paper-layer{-webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.95) 0%,rgba(0,0,0,.2) 22%,rgba(0,0,0,0) 46%,rgba(0,0,0,.2) 74%,rgba(0,0,0,.95) 100%);mask-image:linear-gradient(to left,rgba(0,0,0,.95) 0%,rgba(0,0,0,.2) 22%,rgba(0,0,0,0) 46%,rgba(0,0,0,.2) 74%,rgba(0,0,0,.95) 100%)}
+/* ظل الصفحة: ملمس ورق له سماكة، ثابت بلا حركة */
+body[data-page="reader"][data-pageshadow="on"]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 64px rgba(0,0,0,.07),inset 0 0 3px rgba(0,0,0,.05)}
+body[data-page="reader"][data-theme="night"][data-pageshadow="on"]::after{box-shadow:inset 0 0 64px rgba(0,0,0,.35),inset 0 0 3px rgba(0,0,0,.4)}

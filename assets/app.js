@@ -672,7 +672,8 @@ function toggleFocus(force){
   const x=document.getElementById('focus-exit');if(x)x.hidden=!on;
   if(on){toast('وضع التركيز — اضغط Escape للخروج')}
 }
-function applySettings(__opts){const __themeOnly=!!(__opts&&__opts.themeOnly);document.body.dataset.theme=state.settings.theme||'day';document.body.dataset.paper=(state.settings.paper||'grain');if(__themeOnly){document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[state.settings.theme||'day']||'نهاري'});syncThemeButtons();return}const basePx=innerWidth<=1023?19:21;const px=Number(state.settings.sizePx)||basePx;if(state.settings.sizePx){document.documentElement.style.setProperty('--reader-size',`${px}px`)}else{document.documentElement.style.removeProperty('--reader-size')}document.querySelectorAll('[data-fontfamily]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fontfamily===(state.settings.font||'amiri'))));
+function applySettings(__opts){const __themeOnly=!!(__opts&&__opts.themeOnly);document.body.dataset.theme=state.settings.theme||'day';document.body.dataset.paper=(state.settings.paper||'grain');document.body.dataset.pageshadow=(state.settings.pageShadow?'on':'off');if(__themeOnly){document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[state.settings.theme||'day']||'نهاري'});syncThemeButtons();return}const basePx=innerWidth<=1023?19:21;const px=Number(state.settings.sizePx)||basePx;if(state.settings.sizePx){document.documentElement.style.setProperty('--reader-size',`${px}px`)}else{document.documentElement.style.removeProperty('--reader-size')}document.querySelectorAll('[data-fontfamily]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fontfamily===(state.settings.font||'amiri'))));
+try{document.documentElement.style.setProperty('--reader-letter',((Number(state.settings.letterSpacing)||0)).toFixed(3)+'em');document.documentElement.style.setProperty('--reader-word',((Number(state.settings.wordSpacing)||0)).toFixed(3)+'em');document.documentElement.style.setProperty('--reader-pad',({narrow:'14px',medium:'24px',wide:'44px'}[state.settings.margin]||'24px'))}catch(e){}
 const __ff={'amiri':'"Amiri", serif','scheherazade':'"Scheherazade New", "Amiri", serif','notoNaskh':'"Noto Naskh Arabic", "Amiri", serif','lateef':'"Lateef", "Amiri", serif','tajawal':'"Tajawal", sans-serif','cairo':'"Cairo", sans-serif'}[state.settings.font||'amiri']||'"Amiri", serif';document.documentElement.style.setProperty('--book',__ff);
 document.documentElement.style.setProperty('--reader-leading',state.settings.leading||1.95);document.body.classList.remove('cols-2');const c=$('.reader-content');if(c){c.style.columns='1';c.style.maxWidth='620px';}document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===(state.settings.width||'narrow'))));document.querySelectorAll('[data-columns]').forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.columns)===String(state.settings.columns||1))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[state.settings.theme||'day']||'نهاري'});const __rs=$('#rts-size');if(__rs)__rs.textContent=arabic(px);const __rl=$('#rts-lead');if(__rl)__rl.textContent=arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)));const __pv=document.querySelector('.rts-preview-text');if(__pv){const __ref=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');if(__ref){const __cs=getComputedStyle(__ref);__pv.style.fontSize=__cs.fontSize;__pv.style.lineHeight=__cs.lineHeight;}}const ro=$('#rt-readout');if(ro){const __rf=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');const __shown=state.settings.sizePx?px:(__rf?Math.round(parseFloat(getComputedStyle(__rf).fontSize)):px);ro.textContent=`${arabic(__shown)} بكسل · تباعد ${arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)))}`}document.querySelectorAll('.reader-toolbar [aria-pressed]').forEach(b=>{});}
 function pageRelated(links){return `<nav class="page-related" aria-label="روابط مرتبطة">${links.map(([label,href])=>`<a class="related-chip" href="${href}">${label}</a>`).join('')}</nav>`}
@@ -849,6 +850,10 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.dataset.columns){state.settings.columns=Number(t.dataset.columns);save();applySettings();toast(Number(t.dataset.columns)===2?'عمودان':'عمود واحد')}
  if(t.dataset.width){state.settings.width=t.dataset.width;save();applySettings();toast(t.dataset.width==='wide'?'عرض واسع':'عرض ضيق')}
  if(t.dataset.leading){const cur=Number(state.settings.leading)||1.95;const step=t.dataset.leading==='+'?0.1:-0.1;state.settings.leading=Math.max(1.7,Math.min(2.3,Math.round((cur+step)*100)/100));save();applySettings();toast('تباعد الأسطر '+arabic(Number(state.settings.leading.toFixed(2))))}
+ if(t.hasAttribute('data-shadow')){state.settings.pageShadow=!state.settings.pageShadow;save();applySettings();t.setAttribute('aria-pressed',String(!!state.settings.pageShadow));toast(state.settings.pageShadow?'ظل الصفحة: مفعّل':'ظل الصفحة: مقفول');return}
+ if(t.dataset.ls){const cur=Number(state.settings.letterSpacing)||0;const nv=Math.max(-0.02,Math.min(0.08,Math.round((cur+(t.dataset.ls==='+'?0.01:-0.01))*100)/100));state.settings.letterSpacing=nv;save();applySettings();toast('تباعد الحروف '+arabic(Number(nv.toFixed(2))))}
+ if(t.dataset.ws){const cur=Number(state.settings.wordSpacing)||0;const nv=Math.max(0,Math.min(0.4,Math.round((cur+(t.dataset.ws==='+'?0.05:-0.05))*100)/100));state.settings.wordSpacing=nv;save();applySettings();toast('تباعد الكلمات '+arabic(Number(nv.toFixed(2))))}
+ if(t.dataset.margin){state.settings.margin=t.dataset.margin;save();applySettings();document.querySelectorAll('[data-margin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.margin===t.dataset.margin)));toast('هامش العمود: '+({narrow:'ضيق',medium:'متوسط',wide:'واسع'}[t.dataset.margin]||''));return}
  if(t.hasAttribute('data-reader-toc')){if(innerWidth<=1023){t.setAttribute('aria-pressed','true');openTocSheet();return}const toc=$('#reader-toc');const on=!document.body.classList.contains('toc-open');document.body.classList.toggle('toc-open',on);if(toc)toc.classList.toggle('open',on);document.querySelectorAll('[data-reader-toc]').forEach(b=>b.setAttribute('aria-pressed',String(on)));return}
  if(t.hasAttribute('data-chdock')){const cd=$('#chapter-dock');const i=Number(cd&&cd.dataset.idx)||0;const target=book.chapters[i+(t.getAttribute('data-chdock')==='next'?1:-1)];if(target){const y=document.getElementById(target.id);if(y){window.scrollTo({top:y.getBoundingClientRect().top+window.scrollY-8,behavior:'auto'});history.replaceState(null,'','#'+target.id)}}return}
  if(t.dataset.play){if(t.dataset.noAudio){toast('الصوت غير متاح لهذا المقطع بعد — سيُضاف قريبًا');return}playBlock(t.dataset.play);return}
@@ -1300,6 +1305,7 @@ function openRtSheet(){
        <button type="button" data-paper="grain" aria-pressed="${(state.settings.paper||'grain')==='grain'}"><span>١ حبيبات ورق</span></button>
        <button type="button" data-paper="excerpt" aria-pressed="${(state.settings.paper||'grain')==='excerpt'}"><span>٢ مقتطفات الكتاب</span></button>
        <button type="button" data-paper="magazine" aria-pressed="${(state.settings.paper||'grain')==='magazine'}"><span>٣ مجلة</span></button>
+       <button type="button" data-shadow aria-pressed="${!!state.settings.pageShadow}"><span>ظل الصفحة</span></button>
      </div>
    </div>
    <div class="rts-group">
@@ -1327,6 +1333,30 @@ function openRtSheet(){
        <button type="button" data-leading="-" aria-label="تقليل التباعد">${ICONS.leadMinus}</button>
        <b id="rts-lead">${arabic(Number(lead.toFixed(2)))}</b>
        <button type="button" data-leading="+" aria-label="زيادة التباعد">${ICONS.leadPlus}</button>
+     </div>
+   </div>
+   <div class="rts-group">
+     <span class="rts-label">تباعد الحروف</span>
+     <div class="rts-row rts-stepper">
+       <button type="button" data-ls="-" aria-label="تقليل تباعد الحروف">−</button>
+       <b>${arabic(Number((Number(state.settings.letterSpacing)||0).toFixed(2)))}</b>
+       <button type="button" data-ls="+" aria-label="زيادة تباعد الحروف">+</button>
+     </div>
+   </div>
+   <div class="rts-group">
+     <span class="rts-label">تباعد الكلمات</span>
+     <div class="rts-row rts-stepper">
+       <button type="button" data-ws="-" aria-label="تقليل تباعد الكلمات">−</button>
+       <b>${arabic(Number((Number(state.settings.wordSpacing)||0).toFixed(2)))}</b>
+       <button type="button" data-ws="+" aria-label="زيادة تباعد الكلمات">+</button>
+     </div>
+   </div>
+   <div class="rts-group">
+     <span class="rts-label">هامش العمود</span>
+     <div class="rts-row rts-chips rts-papers">
+       <button type="button" data-margin="narrow" aria-pressed="${(state.settings.margin||'medium')==='narrow'}"><span>ضيق</span></button>
+       <button type="button" data-margin="medium" aria-pressed="${(state.settings.margin||'medium')==='medium'}"><span>متوسط</span></button>
+       <button type="button" data-margin="wide" aria-pressed="${(state.settings.margin||'medium')==='wide'}"><span>واسع</span></button>
      </div>
    </div>
   </div>
@@ -1425,7 +1455,8 @@ function buildPaper(){
       const ch=book.chapters[i]; if(!ch)return;
       const dc=sec.querySelector('.reader-block.type-t,.reader-block.type-lead'); if(dc){dc.classList.add('dc');try{
         const w=document.createTreeWalker(dc,NodeFilter.SHOW_TEXT);const node=w.nextNode();
-        if(node&&node.textContent.trim()){const i=node.textContent.search(/\S/);const r=document.createRange();r.setStart(node,i);r.setEnd(node,i+1);const sp=document.createElement('span');sp.className='dc-letter';r.surroundContents(sp)}
+        if(node&&node.textContent.trim()){const i=node.textContent.search(/\S/);const word=(node.textContent.slice(i).match(/^\S+/)||[''])[0];
+          if(word&&word.replace(/[\u064B-\u0652\u0670]/g,'').length<=11){const r=document.createRange();r.setStart(node,i);r.setEnd(node,i+word.length);const sp=document.createElement('span');sp.className='dc-word';r.surroundContents(sp)}}
       }catch(e){}}
       const q=paperPullQuote(ch); if(!q)return;
       const fig=document.createElement('figure');
@@ -1452,3 +1483,13 @@ function syncPaperChapter(idx){
   }
   el.innerHTML=items.map((t,i)=>`<p class="pl pl-${i+1}">${esc(t)}</p>`).join('');
 }
+
+/* مفتاح ظل الصفحة: مستمع مستقل في مرحلة الالتقاط حتى لا يبتلعه أي معالج آخر */
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('[data-shadow]');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  state.settings.pageShadow=!state.settings.pageShadow;save();applySettings();
+  b.setAttribute('aria-pressed',String(!!state.settings.pageShadow));
+  toast(state.settings.pageShadow?'ظل الصفحة: مفعّل':'ظل الصفحة: مقفول');
+},true);
