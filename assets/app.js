@@ -817,6 +817,18 @@ let selection=null;
 function hlModeOn(){return !!(state.settings&&state.settings.hlMode)}
 function toggleRtMenu(){const m=document.getElementById('rt-menu');const b=document.querySelector('[data-rt-more]');if(!m||!b)return;const open=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');if(open){const first=m.querySelector('button');first&&first.focus()}}
 function closeRtMenu(){const m=document.getElementById('rt-menu');const b=document.querySelector('[data-rt-more]');if(!m||m.hidden)return;m.hidden=true;b&&b.setAttribute('aria-expanded','false')}
+const THEMES=[['day','نهاري'],['night','ليلي'],['sepia','سيبيا'],['warm','ورقي دافئ'],['grey','رمادي هادي'],['olive','أخضر زيتي'],['rose','وردي ورقي']];
+function themeSheetSwatch(t){
+  const cs={'day':['#F7F7FB','#0B0E14'],'night':['#0A0C11','#E9ECF3'],'sepia':['#FAF7F0','#2B2318'],'warm':['#F6EEE0','#2A241C'],'grey':['#ECEEF1','#23272E'],'olive':['#EEF1E6','#26301F'],'rose':['#F8EDEC','#2E2324']}[t]||['#fff','#000'];
+  return cs;
+}
+function openThemeSheet(){
+  const cur=state.settings.theme||'day';
+  const body=`<div class="sheet-head"><strong>مظهر القراءة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
+  <div class="theme-grid">${THEMES.map(([k,label])=>{const [bg,fg]=themeSheetSwatch(k);return `<button type="button" class="theme-swatch${k===cur?' is-current':''}" data-pick-theme="${k}" aria-pressed="${k===cur?'true':'false'}" style="--sw-bg:${bg};--sw-fg:${fg}"><span class="sw-preview"><i></i><i></i><i></i></span><span class="sw-name">${label}</span>${k===cur?`<span class="sw-check">${ico('check')||'✓'}</span>`:''}</button>`}).join('')}</div>
+  <p class="sheet-hint">المظهر يغيّر ألوان القراءة فقط — المقاسات والتباعد زي ما هي.</p>`;
+  sheetOpen('theme',body,sc=>{sc.querySelectorAll('[data-pick-theme]').forEach(b=>b.addEventListener('click',()=>{state.settings.theme=b.dataset.pickTheme;save();applySettings({themeOnly:true});syncThemeButtons();sheetClose();toast('المظهر: '+({day:'نهاري',night:'ليلي',sepia:'سيبيا',warm:'ورقي دافئ',grey:'رمادي هادي',olive:'أخضر زيتي',rose:'وردي ورقي'}[b.dataset.pickTheme]||''))}))});
+}
 function syncHlBar(){const bar=document.getElementById('hl-bar');if(!bar)return;bar.hidden=!hlModeOn();document.body.classList.toggle('hl-mode',hlModeOn())}
 document.addEventListener('click',e=>{const m=document.getElementById('rt-menu');if(!m||m.hidden)return;if(e.target.closest('#rt-menu')||e.target.closest('[data-rt-more]'))return;closeRtMenu()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRtMenu()},true);
@@ -830,7 +842,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.dataset.bookmark){let c=t.dataset.bookmark,ix=state.bookmarks.findIndex(x=>x.book===slug&&x.chapter===c);if(ix>=0)state.bookmarks.splice(ix,1);else state.bookmarks.push({book:slug,chapter:c,title:book.chapters.find(x=>x.id===c)?.title});save();t.setAttribute('aria-pressed',String(ix<0));t.textContent=ix<0?'إزالة العلامة':'حفظ علامة للفصل';try{setNav()}catch(e){}toast(ix<0?'حُفظت العلامة المرجعية':'أُزيلت العلامة المرجعية')}
  if(t.dataset.done){state.chapterDone=state.chapterDone||{};state.chapterDone[slug]=state.chapterDone[slug]||[];if(!state.chapterDone[slug].includes(t.dataset.done))state.chapterDone[slug].push(t.dataset.done);save();t.textContent='أُنجز الفصل';t.setAttribute('aria-pressed','true');try{setNav()}catch(e){}toast('سُجّل إنجاز الفصل');}
  if(t.dataset.completeBook){state.status[slug]='done';if(!state.completed.includes(slug))state.completed.push(slug);save();toast('سُجّل الكتاب ضمن ما أنهيته');}
- if(t.hasAttribute('data-theme-cycle')){const seq=['day','night','sepia'];const cur=seq.indexOf(state.settings.theme||'day');state.settings.theme=seq[(cur+1)%3];save();applySettings({themeOnly:true});syncThemeButtons();const nm={day:'نهاري',night:'ليلي',sepia:'سيبيا'}[state.settings.theme];toast('المظهر: '+nm);return}
+ if(t.hasAttribute('data-theme-cycle')){openThemeSheet();return;const seq=['day','night','sepia'];const cur=seq.indexOf(state.settings.theme||'day');state.settings.theme=seq[(cur+1)%3];save();applySettings({themeOnly:true});syncThemeButtons();const nm={day:'نهاري',night:'ليلي',sepia:'سيبيا'}[state.settings.theme];toast('المظهر: '+nm);return}
  if(t.dataset.theme){state.settings.theme=t.dataset.theme;save();applySettings({themeOnly:true});syncThemeButtons();toast('المظهر: '+({day:'نهاري',night:'ليلي',sepia:'سيبيا'}[t.dataset.theme]||t.dataset.theme))}
  if(t.dataset.fontfamily){state.settings.font=t.dataset.fontfamily;save();applySettings();toast('الخط: '+({amiri:'أميري',tajawal:'تجوال',cairo:'القاهرة'}[t.dataset.fontfamily]||'أميري'));return}
  if(t.dataset.font){const basePx=innerWidth<=1023?19:21;const __ref=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');const __real=__ref?Math.round(parseFloat(getComputedStyle(__ref).fontSize)):0;const cur=Number(state.settings.sizePx)||__real||basePx;state.settings.sizePx=Math.max(14,Math.min(30,cur+(t.dataset.font==='+'?1:-1)));save();applySettings();toast('حجم الخط '+arabic(state.settings.sizePx)+' بكسل')}

@@ -128,3 +128,23 @@ body[data-theme="sepia"]{
     :root{--border:rgba(42,37,33,.28);--border-strong:rgba(42,37,33,.42);--muted:#4A4239;--muted-2:#5C5348}
   }
 }
+
+/* ===== لوحات القراءة الجديدة (قيم فقط، بدون أي استخدام مباشر) ===== */
+:root{
+  /* ورقي دافئ */
+  --warm-bg:#F6EEE0; --warm-card:#FFFBF3; --warm-text:#2A241C; --warm-strong:#1A1610;
+  --warm-muted:#6E6252; --warm-muted2:#857763; --warm-border:rgba(120,100,70,.22); --warm-border-strong:rgba(120,100,70,.34);
+  --warm-accent:#A9834B; --warm-accent-ink:#7E5F2E; --warm-deep:#8A6A38;
+  /* رمادي هادي */
+  --grey-bg:#ECEEF1; --grey-card:#F8F9FB; --grey-text:#23272E; --grey-strong:#14181E;
+  --grey-muted:#5C646F; --grey-muted2:#6F7883; --grey-border:rgba(24,32,48,.14); --grey-border-strong:rgba(24,32,48,.24);
+  --grey-accent:#8C7A55; --grey-accent-ink:#6E5F3E; --grey-deep:#7A6A47;
+  /* أخضر زيتي */
+  --olive-bg:#EEF1E6; --olive-card:#F8FAF1; --olive-text:#26301F; --olive-strong:#161F12;
+  --olive-muted:#5D6A50; --olive-muted2:#6E7A60; --olive-border:rgba(50,70,40,.18); --olive-border-strong:rgba(50,70,40,.3);
+  --olive-accent:#8A7B3F; --olive-accent-ink:#6B5F2C; --olive-deep:#6F6531;
+  /* وردي ورقي */
+  --rose-bg:#F8EDEC; --rose-card:#FFF8F7; --rose-text:#2E2324; --rose-strong:#1D1415;
+  --rose-muted:#7A6364; --rose-muted2:#8C7475; --rose-border:rgba(120,70,70,.18); --rose-border-strong:rgba(120,70,70,.3);
+  --rose-accent:#A9834B; --rose-accent-ink:#7E5F2E; --rose-deep:#8A6A38;
+}

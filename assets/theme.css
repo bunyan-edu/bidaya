@@ -1576,3 +1576,52 @@ body[data-page="reader"] .chapter-divider p{font-size:calc(var(--reader-size) * 
 body[data-page="reader"] .reader-heading h1{font-size:calc(var(--reader-size) * 1.3)!important}
 body[data-page="reader"] .chapter-done,
 body[data-page="reader"] .chapter-nav-link{font-size:calc(var(--reader-size) * 0.8)!important}
+
+/* ===== لوحات القراءة الأربعة (نفس أسماء التوكنز، فالواجهة كلها تتغيّر مرة واحدة) ===== */
+body[data-theme="warm"]{
+  --violet:var(--warm-deep);
+  --bg:var(--warm-bg); --bg-2:var(--warm-card); --card:var(--warm-card); --card-solid:var(--warm-card); --card-soft:var(--warm-card); --panel:var(--warm-card);
+  --input-bg:rgba(120,100,70,.07); --border:var(--warm-border); --border-strong:var(--warm-border-strong);
+  --text:var(--warm-text); --text-strong:var(--warm-strong); --muted:var(--warm-muted); --muted-2:var(--warm-muted2);
+  --primary:var(--warm-accent); --primary-hover:var(--warm-accent-ink); --primary-soft:rgba(169,131,75,.14);
+  --accent:var(--warm-accent); --accent-hover:var(--warm-accent-ink); --accent-soft:rgba(169,131,75,.14); --accent-ink:var(--warm-accent-ink);
+}
+body[data-theme="grey"]{
+  --violet:var(--grey-deep);
+  --bg:var(--grey-bg); --bg-2:var(--grey-card); --card:var(--grey-card); --card-solid:var(--grey-card); --card-soft:var(--grey-card); --panel:var(--grey-card);
+  --input-bg:rgba(24,32,48,.05); --border:var(--grey-border); --border-strong:var(--grey-border-strong);
+  --text:var(--grey-text); --text-strong:var(--grey-strong); --muted:var(--grey-muted); --muted-2:var(--grey-muted2);
+  --primary:var(--grey-accent); --primary-hover:var(--grey-accent-ink); --primary-soft:rgba(140,122,85,.14);
+  --accent:var(--grey-accent); --accent-hover:var(--grey-accent-ink); --accent-soft:rgba(140,122,85,.14); --accent-ink:var(--grey-accent-ink);
+}
+body[data-theme="olive"]{
+  --violet:var(--olive-deep);
+  --bg:var(--olive-bg); --bg-2:var(--olive-card); --card:var(--olive-card); --card-solid:var(--olive-card); --card-soft:var(--olive-card); --panel:var(--olive-card);
+  --input-bg:rgba(50,70,40,.06); --border:var(--olive-border); --border-strong:var(--olive-border-strong);
+  --text:var(--olive-text); --text-strong:var(--olive-strong); --muted:var(--olive-muted); --muted-2:var(--olive-muted2);
+  --primary:var(--olive-accent); --primary-hover:var(--olive-accent-ink); --primary-soft:rgba(138,123,63,.14);
+  --accent:var(--olive-accent); --accent-hover:var(--olive-accent-ink); --accent-soft:rgba(138,123,63,.14); --accent-ink:var(--olive-accent-ink);
+}
+body[data-theme="rose"]{
+  --violet:var(--rose-deep);
+  --bg:var(--rose-bg); --bg-2:var(--rose-card); --card:var(--rose-card); --card-solid:var(--rose-card); --card-soft:var(--rose-card); --panel:var(--rose-card);
+  --input-bg:rgba(120,70,70,.06); --border:var(--rose-border); --border-strong:var(--rose-border-strong);
+  --text:var(--rose-text); --text-strong:var(--rose-strong); --muted:var(--rose-muted); --muted-2:var(--rose-muted2);
+  --primary:var(--rose-accent); --primary-hover:var(--rose-accent-ink); --primary-soft:rgba(169,131,75,.14);
+  --accent:var(--rose-accent); --accent-hover:var(--rose-accent-ink); --accent-soft:rgba(169,131,75,.14); --accent-ink:var(--rose-accent-ink);
+}
+/* خلفية الصفحة في اللوحات الجديدة: لون واحد هادي بدل التدرّجات */
+body[data-theme="warm"],body[data-theme="grey"],body[data-theme="olive"],body[data-theme="rose"]{background:var(--bg)}
+
+/* ===== منتقي المظهر ===== */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:6px 2px 10px}
+.theme-swatch{position:relative;display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px;border:1px solid var(--border-strong);border-radius:14px;background:var(--card-solid);cursor:pointer;min-height:96px}
+.theme-swatch .sw-preview{display:flex;flex-direction:column;justify-content:center;gap:4px;height:44px;padding:6px 8px;border-radius:10px;background:var(--sw-bg);border:1px solid rgba(0,0,0,.06)}
+.theme-swatch .sw-preview i{display:block;height:3px;border-radius:2px;background:var(--sw-fg);opacity:.9}
+.theme-swatch .sw-preview i:nth-child(2){width:78%;opacity:.7}
+.theme-swatch .sw-preview i:nth-child(3){width:56%;opacity:.5}
+.theme-swatch .sw-name{font-family:var(--ui);font-size:var(--fs-sm);color:var(--text)}
+.theme-swatch.is-current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.theme-swatch .sw-check{position:absolute;inset-inline-end:8px;top:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
+.theme-swatch .sw-check .icon,.theme-swatch .sw-check svg{width:13px;height:13px}
+@media(min-width:720px){.theme-grid{grid-template-columns:repeat(3,1fr)}}
