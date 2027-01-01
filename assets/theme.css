@@ -552,10 +552,11 @@ body[data-theme="night"] .ico-circle{box-shadow:inset 0 1px 0 rgba(255,255,255,.
    PASS 3 — القارئ على الهاتف: قياس مريح للإبهام
    ============================================================ */
 @media (max-width:767px){
-  /* النص: ١٧px بسطر ١٫٩ وهامش أوسع — كان ١٨px بتباعد ٢٫٢٤ يستهلك الشاشة */
-  body[data-page="reader"] .reader-block,
-  body[data-page="reader"] .reader-block:first-of-type{
-    font-size:var(--fs-h3)!important;line-height:1.9!important;margin:0 0 1.02em!important}
+  /* النص على الهاتف: الافتراضي ~١٧px، لكن من متغيّر --reader-size
+     عشان زرّا الخط والتباعد يشتغلوا (كانا مثبّتين بـ!important فماكانوش بيعملوا حاجة) */
+  :root{--reader-size:clamp(17px,4.6vw,22px)}
+  body[data-page="reader"] .reader-block{
+    font-size:var(--reader-size);line-height:var(--reader-leading);margin:0 0 1.02em}
   body[data-page="reader"] .reader-content{padding:6px 15px 104px}
   /* عنوان الصفحة: اسم الكتاب بدل كلمة «القارئ» */
   body[data-page="reader"] .reader-heading{padding:10px 15px 6px}
@@ -1201,3 +1202,8 @@ body[data-page="reader"] .app-main{padding-bottom:calc(96px + env(safe-area-inse
   .rts-body{max-width:520px;margin:0 auto}
   .rts-actions{max-width:520px;margin:4px auto 0}
 }
+
+/* أوضاع الخط: كل زر بيعرض نفسه بخطه */
+.rts-ff-amiri{font-family:"Amiri",serif;font-size:16px}
+.rts-ff-tajawal{font-family:"Tajawal",sans-serif;font-size:15px}
+.rts-ff-cairo{font-family:"Cairo",sans-serif;font-size:15px}
