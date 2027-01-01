@@ -1091,3 +1091,26 @@ body[data-page="reader"].chrome-away .reader-toolbar{
   body[data-page="reader"] .reader-bar,
   body[data-page="reader"] .reader-toolbar{transition:none}
 }
+
+/* ============================================================
+   P2-أ — شريط تقدم أعلى الصفحة باسم الفصل والنسبة
+   يظهر لما يختفي شريط القارئ (بعد التمرير)، وبيبقى هو المرجع
+   أثناء القراءة: ٣px تقدم + اسم الفصل + النسبة.
+   ============================================================ */
+.rp-strip{
+  position:fixed;inset-inline:0;top:0;z-index:74;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  height:34px;padding:0 14px;line-height:34px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 6px 18px -14px rgba(15,23,42,.45);
+  font-family:var(--ui);font-size:12px;font-weight:600;color:var(--text);
+  transform:translateY(-101%);opacity:0;pointer-events:none;
+  transition:transform .24s var(--ease-out,cubic-bezier(.22,1,.36,1)),opacity .18s ease;
+}
+.rp-strip-ch{max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.rp-strip-pct{color:var(--text-strong);font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr}
+.rp-strip-fill{position:absolute;inset-inline-start:0;bottom:-1px;height:3px;width:0;background:var(--primary);border-radius:0 3px 3px 0;transition:width .12s linear}
+body[data-page="reader"].chrome-away .rp-strip{transform:none;opacity:1}
+body.focus-mode .rp-strip{display:none!important}
+@media (prefers-reduced-motion:reduce){.rp-strip{transition:none}}
