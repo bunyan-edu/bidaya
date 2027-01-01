@@ -1667,3 +1667,10 @@ body .rts-chips.rts-fonts button[aria-pressed="true"]{background:var(--accent-in
 body .rts-chips.rts-fonts button[aria-pressed="true"] span{color:#fff!important}
 body[data-theme="night"] .rts-chips.rts-fonts button[aria-pressed="true"]{color:#171310!important}
 body[data-theme="night"] .rts-chips.rts-fonts button[aria-pressed="true"] span{color:#171310!important}
+.rts-chips.rts-fonts{gap:6px}
+.rts-chips.rts-fonts button{padding:8px 10px;min-height:40px}
+.rts-chips.rts-fonts button span{font-size:14px}
+.rts-ff-scheherazade{font-size:15px}
+.rts-ff-notoNaskh{font-size:14px}
+.rts-ff-lateef{font-size:15px}
+.rts-ff-amiri,.rts-ff-tajawal,.rts-ff-cairo{font-size:14px}
