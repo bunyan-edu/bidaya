@@ -1485,3 +1485,6 @@ body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1
 
 /* --- علامة النسبة: تُرسم بالترتيب المنطقي (٩٦٪) لا مقلوبة (٪٩٦) --- */
 #rb-pct{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+/* --- P1-14: عمود واحد دائمًا وبعرض قراءة مريح (حُذف خيارا العمودين والعرض الواسع لأنهما مكسوران) --- */
+body[data-page="reader"] .reader-content{columns:1!important;max-width:620px!important}
