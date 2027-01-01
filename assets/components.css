@@ -1492,3 +1492,15 @@ body[data-page="reader"] .reader-content{columns:1!important;max-width:620px!imp
 /* --- P1-15: المشغل الصوتي مايغطيش آخر النص --- */
 body.dock-open .reader-content{padding-bottom:150px}
 body.dock-open .site-footer{margin-bottom:120px}
+
+/* --- P1-20: وضع التركيز يخفي كل شيء عدا النص وزر الخروج --- */
+body.focus-mode .resume-bar,body.focus-mode .reader-audio-note,body.focus-mode .selection-popover{display:none!important}
+body.focus-mode .toast{bottom:24px;top:auto}
+/* --- P1-16: رفع تباين العناصر الخافتة في الليلي والسيبيا --- */
+body[data-theme="night"] .chapter-divider p,body[data-theme="sepia"] .chapter-divider p,
+body[data-theme="night"] .rb-chapter,body[data-theme="sepia"] .rb-chapter,
+body[data-theme="night"] .reader-audio-note,body[data-theme="sepia"] .reader-audio-note,
+body[data-theme="night"] .bookmark-mini,body[data-theme="sepia"] .bookmark-mini{color:color-mix(in srgb,var(--text) 82%,transparent)!important}
+body[data-theme="night"] .chapter-divider .eyebrow,body[data-theme="sepia"] .chapter-divider .eyebrow{color:color-mix(in srgb,var(--accent) 92%,white)!important}
+body[data-theme="night"] .reader-block.type-ghaz{border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important}
+body[data-theme="night"] #rb-pct,body[data-theme="sepia"] #rb-pct{color:color-mix(in srgb,var(--text) 85%,transparent)!important}
