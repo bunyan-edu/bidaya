@@ -1463,3 +1463,11 @@ body[data-page="reader"] .reader-bar{background:var(--bg);backdrop-filter:blur(8
 .recent-row-wrap{display:flex;align-items:center;gap:8px}
 .recent-row-wrap .recent-row{flex:1 1 auto;min-width:0}
 .recent-row-wrap .bm-del{flex:0 0 auto;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:12px}
+
+/* --- P1-11: القارئ يأخذ الشاشة: السايدبار مطوي، وملاحظة الصوت قابلة للإغلاق --- */
+body[data-page="reader"] .sidebar{display:none}
+body[data-page="reader"] .reader-shell{grid-template-columns:minmax(0,1fr)}
+body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1fr) 272px}
+.reader-audio-note{display:flex;align-items:center;gap:10px}
+.reader-audio-note .note-x{margin-inline-start:auto;min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.reader-audio-note .note-x:hover{color:var(--text)}
