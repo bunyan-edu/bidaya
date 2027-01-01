@@ -1553,3 +1553,26 @@ body[data-page="reader"] .reader-bar{position:sticky!important;top:0!important;z
 body[data-page="reader"] .reader-toolbar{position:sticky!important;top:var(--rb-h,61px)!important;z-index:71;background:var(--bg)}
 html:has(body[data-page="reader"]){scroll-padding-top:130px}
 body[data-page="reader"] .reader-chapter,body[data-page="reader"] .reader-block{scroll-margin-top:130px}
+
+/* ===== التكبير يكبّر كل نص القراءة بنفس النسبة (لا مقاسات ثابتة) =====
+   كل قاعدة هنا نسبة من --reader-size، فالهرمية تفضل زي ما هي بين ١٤ و٣٠px. */
+body[data-page="reader"] .reader-block.type-hadith{font-size:calc(var(--reader-size) * 1.05)!important}
+body[data-page="reader"] .ayah-box .type-q{font-size:calc(var(--reader-size) * 1.05)!important}
+body[data-page="reader"] .reader-block.type-narr{font-size:calc(var(--reader-size) * 0.86)!important;line-height:1.95}
+body[data-page="reader"] .reader-block.type-sum,
+body[data-page="reader"] .reader-block.type-act,
+body[data-page="reader"] .reader-block.type-warn{font-size:calc(var(--reader-size) * 0.95)!important}
+body[data-page="reader"] .reader-block.type-ask{font-size:calc(var(--reader-size) * 0.95)!important}
+body[data-page="reader"] .reader-block.type-hdr,
+body[data-page="reader"] .reader-block.type-n,
+body[data-page="reader"] .reader-block.type-prevl{font-size:calc(var(--reader-size) * 0.72)!important}
+body[data-page="reader"] .ayah-box .type-tk,
+body[data-page="reader"] .ghaz-box .type-hdr{font-size:calc(var(--reader-size) * 0.72)!important}
+body[data-page="reader"] .reader-block.type-toc,
+body[data-page="reader"] .reader-block.type-legend,
+body[data-page="reader"] .reader-block.type-figure{font-size:calc(var(--reader-size) * 0.8)!important}
+body[data-page="reader"] .chapter-divider h2{font-size:calc(var(--reader-size) * 1.22)!important;line-height:1.4}
+body[data-page="reader"] .chapter-divider p{font-size:calc(var(--reader-size) * 0.86)!important;line-height:1.8}
+body[data-page="reader"] .reader-heading h1{font-size:calc(var(--reader-size) * 1.3)!important}
+body[data-page="reader"] .chapter-done,
+body[data-page="reader"] .chapter-nav-link{font-size:calc(var(--reader-size) * 0.8)!important}
