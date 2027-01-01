@@ -161,3 +161,20 @@ components.css: `.personal-intro h1` (قاعدتين).
 **ديبلوي:** `7fcd5aa` (v=20270101x) ثم `24233d6` (v=20270101y).
 
 **درس للتحقق الآلي:** الضغط على نقطة عشوائية جوه فقرة ممكن يقع على مرجع صفحة أو أيقونة علامة → الصفحة تقفز لأول الكتاب ويفشل الاختبار. اختار نقطة بـ`elementFromPoint` مع استثناء `a,button`.
+
+## 2027-01-01 — «الليلي بيعلق»: قياس أداء تبديل المظهر
+
+**الأداة:** puppeteer + CDP `Emulation.setCPUThrottlingRate(4)` + `PerformanceObserver('longtask')` + `Profiler`، على 378/390، والمسار الحقيقي: لوحة إعدادات القراءة ← ضغطة مظهر.
+
+**قبل:** long task ٢١٨ms، من الضغطة لأول رسم ٢٣٢ms (4x). profile: `applySettings` 168ms + native style/layout/paint.
+
+**الأسباب:**
+1. `applySettings()` كامل على كل ضغطة، وجواه `getComputedStyle` مرتين = forced style+layout مرتين.
+2. `setNav()` على كل تغيير مظهر = إعادة بناء innerHTML للهيدر والسايدبار.
+3. `backdrop-filter:blur(2px)` على `.sheet-scrim` فوق المستند كله، و`blur(14px)` على `.chapter-dock` الثابت.
+
+**بعد:** JS في المعالج ١٨١٫٦ → **٢٫٨ms**، ضغطة→رسم ٢٣٢٫٢ → **١٨٦٫٩ms** (4x)، و38ms على 1x (فوري). الفاضل: style recalc لـ 4,920 عنصر.
+
+**مرفوض مؤقتًا:** `content-visibility:auto` على `.reader-block` — بيوفر ٤٠–٤٥٪ لكنه بيغيّر ارتفاع المستند +٢٣٪ → يخرّب نسبة التقدّم واستئناف القراءة.
+
+**قاعدة git في البيئة دي:** بعد `git add` الـ index بيفضل stale (ملفات بتتكوميت بمحتوى قديم). الحل المؤكد: `GIT_INDEX_FILE=/tmp/idx git read-tree HEAD && git add -A . && git write-tree` ثم `git commit-tree <tree> -p HEAD` ثم `git update-ref`. واتأكد من الـ blobs قبل الدفع.
