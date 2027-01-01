@@ -1143,9 +1143,12 @@ document.addEventListener('click',e=>{
 /* --- PWA: تسجيل عامل الخدمة للعمل بلا اتصال --- */
 if('serviceWorker' in navigator){
   addEventListener('load',()=>{
-    const scope=new URL('./',document.baseURI).pathname;
-    navigator.serviceWorker.register(new URL('sw.js',document.baseURI).href,{scope,updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
+    // نطاق واحد للموقع كله (كان بيتسجّل بنطاق مجلد الكتاب → /books/bidaya/sw.js = 404 ومابيتثبّتش)
+    const scope=base;
+    navigator.serviceWorker.register(base+'sw.js',{scope,updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
   });
+  // اطلب فحص تحديث للـSW عند كل فتحة وعند الرجوع للتطبيق
+  try{const reg=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});reg();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg()})}catch(e){}
   navigator.serviceWorker.addEventListener('message',e=>{
     const d=e.data||{};
     if(d.type==='sw-updated'){

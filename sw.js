@@ -1,5 +1,5 @@
 /* مكتبة بنيان — عامل الخدمة (service worker) */
-const V = '20270102l';
+const V = '20270102m';
 const CACHE = 'bunyan-' + V;
 const SHELL = [
   './', './index.html', './offline.html', './books.json',
@@ -38,31 +38,49 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // صفحات: من الشبكة أولًا، ولو مفيش نت من الكاش
-  if (req.mode === 'navigate') {
+  const dest = req.destination || '';
+  const isDoc = req.mode === 'navigate' || dest === 'document';
+  const isCode = dest === 'script' || dest === 'style' || dest === 'worker' || /\.(js|css|json|webmanifest)$/.test(url.pathname);
+  const isImmutable = dest === 'font' || dest === 'image' || /\.(woff2?|png|jpe?g|webp|svg|ico)$/.test(url.pathname);
+
+  // الكود والصفحات: من الشبكة أولًا دايمًا، والكاش احتياطي أوفلاين فقط
+  if (isDoc || isCode) {
     event.respondWith((async () => {
       try {
-        const res = await fetch(req);
-        const cache = await caches.open(CACHE);
-        cache.put(req, res.clone());
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.status === 200) {
+          const cache = await caches.open(CACHE);
+          cache.put(req, res.clone()).catch(() => {});
+        }
         return res;
       } catch {
-        const cached = await caches.match(req, { ignoreSearch: true });
-        return cached || (await caches.match('./offline.html')) || Response.error();
+        const cached = await caches.match(req) || await caches.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        if (isDoc) return (await caches.match('./offline.html')) || Response.error();
+        return new Response('', { status: 504, statusText: 'offline' });
       }
     })());
     return;
   }
 
-  // ملفات ثابتة: من الكاش فورًا مع تحديث في الخلفية
+  // خطوط وصور: من الكاش فورًا (ملفات ثابتة) مع تحديث في الخلفية
+  if (isImmutable) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req, { ignoreSearch: true });
+      const network = fetch(req).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          caches.open(CACHE).then(c => c.put(req, res.clone())).catch(() => {});
+        }
+        return res;
+      }).catch(() => null);
+      return cached || (await network) || new Response('', { status: 504, statusText: 'offline' });
+    })());
+    return;
+  }
+
+  // الباقي: شبكة أولًا مع كاش احتياطي
   event.respondWith((async () => {
-    const cached = await caches.match(req, { ignoreSearch: true });
-    const network = fetch(req).then(res => {
-      if (res && res.status === 200 && res.type === 'basic') {
-        caches.open(CACHE).then(c => c.put(req, res.clone())).catch(() => {});
-      }
-      return res;
-    }).catch(() => null);
-    return cached || (await network) || new Response('', { status: 504, statusText: 'offline' });
+    try { return await fetch(req); }
+    catch { return (await caches.match(req, { ignoreSearch: true })) || new Response('', { status: 504, statusText: 'offline' }); }
   })());
 });
