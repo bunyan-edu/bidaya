@@ -1110,7 +1110,19 @@ function openRtSheet(){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-focus-exit]')){toggleFocus(false);return}
-  if(e.target.closest('[data-rt-reset]')){delete state.settings.sizePx;state.settings.leading=1.95;state.settings.columns=1;state.settings.width='narrow';state.settings.theme='day';save();applySettings();toast('رجعت الإعدادات للافتراضي: الخط والتباعد والعمود والعرض والمظهر');return}
+  if(e.target.closest('[data-rt-reset]')){
+   const y=window.scrollY;
+   const topEl=[...document.querySelectorAll('.reader-block')].find(el=>el.getBoundingClientRect().bottom>140);
+   const anchor=topEl?topEl.dataset.block:null;const off=topEl?topEl.getBoundingClientRect().top:0;
+   const before={size:state.settings.sizePx,leading:state.settings.leading,font:state.settings.font||'amiri',theme:state.settings.theme||'day'};
+   delete state.settings.sizePx;state.settings.leading=1.95;state.settings.font='amiri';state.settings.columns=1;state.settings.width='narrow';state.settings.theme='day';
+   save();applySettings();try{syncSidebarTheme()}catch(e){}
+   requestAnimationFrame(()=>{const el=anchor?document.getElementById(anchor):null;
+     if(el){const d=el.getBoundingClientRect().top-off;window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:'auto'})}
+     else{window.scrollTo({top:y,behavior:'auto'})}});
+   const ch=[];if(before.size!==undefined)ch.push('حجم الخط');if(Math.abs((Number(before.leading)||1.95)-1.95)>0.001)ch.push('التباعد');if(before.font!=='amiri')ch.push('الخط');if(before.theme!=='day')ch.push('المظهر');
+   toast(ch.length?('رجعت للافتراضي: '+ch.join('، ')):'الإعدادات هي الافتراضي أصلاً');
+   return}
   if(e.target.closest('[data-audio-close]')){
     const a=$('#audio-engine');if(a)a.pause();
     const d=$('#audio-dock');if(d)d.hidden=true;
