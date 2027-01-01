@@ -196,3 +196,5 @@ components.css: `.personal-intro h1` (قاعدتين).
 - تحذير: `hdr` بيتبني بـ`innerHTML` في `groupRuns()` فبيمسح أي زر جوه البلوك — عشان كده مستثنى من ▶.
 
 **المانيفست:** `/downloads/bidaya-audio-manifest.json` + `.tsv` (٧٧٧ بلوك + ٣٢ عنوان، النص حرفيًا من book.json).
+
+**تحذير إضافي (اتعلمته بالغلط 2027-01-01):** لازم `export GIT_INDEX_FILE=... && git read-tree && git add -A && git write-tree && git commit-tree` في **نفس نداء الـbash**. لو عملت `write-tree` في نداء تاني من غير المتغيّر، git بيقرأ الـindex الافتراضي القديم وبتبني كوميت بشجرة قديمة — ده اللي نشر نسخة v=20270101y لمدة ٤٨ ثانية بالغلط. بعد كل كوميت: اتحقق من `git show <commit>:index.html | grep v=` **و** `git cat-file -s <commit>:<path>` للملفات الكبيرة قبل الدفع.
