@@ -1422,3 +1422,10 @@ body[data-theme="night"] .fatiha-cta:focus-visible{outline-color:#D9BD86}
 .lib-empty{margin:14px 0 0;padding:16px;border:1px dashed var(--border-strong);border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .lib-empty p{margin:0;color:var(--muted);font-size:var(--fs-sm)}
 .shelf-block[hidden]{display:none}
+
+/* P1-8: أزرار الفقرات ما تزحمش القراءة ولا لوحة المفاتيح */
+.bookmark-mini{opacity:0;transition:opacity .18s ease}
+.reader-block:hover .bookmark-mini,.reader-block:focus-within .bookmark-mini{opacity:1}
+.bookmark-mini[aria-pressed="true"]{opacity:1}
+@media (hover:none){.bookmark-mini{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bookmark-mini{transition:none}}
