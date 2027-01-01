@@ -1674,3 +1674,60 @@ body[data-theme="night"] .rts-chips.rts-fonts button[aria-pressed="true"] span{c
 .rts-ff-notoNaskh{font-size:14px}
 .rts-ff-lateef{font-size:15px}
 .rts-ff-amiri,.rts-ff-tajawal,.rts-ff-cairo{font-size:14px}
+
+/* ===== ملمس الورق: حبيبات خفيفة بلا صورة خارجية ولا حدود بلاط مرئية ===== */
+body[data-page="reader"][data-paper="grain"]{
+  background-image:url("data:image/svg+xml;charset=utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch' seed='7'/><feColorMatrix type='matrix' values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.18 0.04 0.04 0.04 0 -0.03'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
+  background-repeat:repeat;background-size:160px 160px;background-attachment:scroll;
+}
+body[data-page="reader"][data-theme="night"][data-paper="grain"]{
+  background-image:url("data:image/svg+xml;charset=utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch' seed='7'/><feColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.86 0 0 0 0 0.9 0.035 0.035 0.035 0 -0.025'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
+  background-size:160px 160px;
+}
+body[data-page="reader"][data-theme="sepia"]{background-size:160px 160px}
+@media (prefers-reduced-transparency:reduce){body[data-page="reader"]{background-image:none}}
+
+/* ===== ٢ مقتطفات الكتاب: صفحات مجاورة تشفّ خلف النص ===== */
+#paper-layer{position:fixed;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden;display:none}
+body[data-page="reader"][data-paper="excerpt"] #paper-layer{display:block}
+#paper-layer .pl{position:absolute;margin:0;font-family:var(--book,"Amiri",serif);font-size:17px;line-height:2.05;color:var(--text);opacity:.055;max-width:44ch;text-align:justify;filter:blur(.2px)}
+#paper-layer .pl-1{top:12%;right:-7%}
+#paper-layer .pl-2{top:46%;left:-9%;text-align:left}
+#paper-layer .pl-3{bottom:6%;right:3%}
+body[data-theme="night"][data-page="reader"][data-paper="excerpt"] #paper-layer .pl{opacity:.032}
+@media(min-width:1200px){#paper-layer .pl{font-size:21px;max-width:52ch}#paper-layer .pl-1{right:-4%}#paper-layer .pl-2{left:-5%}}
+body[data-page="reader"] .reader-main{position:relative;z-index:1}
+
+/* ===== ٣ مجلة: تحرير لا صفحة ويب ===== */
+body[data-page="reader"][data-paper="magazine"] .chapter-divider{margin-bottom:26px}
+body[data-page="reader"][data-paper="magazine"] .chapter-divider h2{font-size:clamp(26px,4.2vw,42px);line-height:1.24;letter-spacing:-.01em;margin:6px 0 10px}
+body[data-page="reader"][data-paper="magazine"] .chapter-divider .eyebrow{font-size:12px;letter-spacing:.24em;text-transform:none}
+body[data-page="reader"][data-paper="magazine"] .reader-chapter .reader-block.type-t:first-of-type::first-letter{
+  float:right;font-family:var(--display);font-size:3.3em;line-height:.82;margin-inline-end:.06em;margin-top:.06em;color:var(--reader-accent);font-weight:700}
+body[data-page="reader"][data-paper="magazine"] .pull-quote{margin:20px 0 24px;padding:14px 18px;border-inline-start:3px solid var(--reader-accent);background:color-mix(in srgb,var(--reader-accent) 6%,transparent);border-radius:4px}
+body[data-page="reader"][data-paper="magazine"] .pull-quote blockquote{margin:0;font-family:var(--display);font-size:1.16em;line-height:1.95;color:var(--reader-accent)}
+body[data-page="reader"][data-paper="magazine"] .pull-quote figcaption{margin-top:6px;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+@media(min-width:1200px){
+  body[data-page="reader"][data-paper="magazine"] .reader-content{column-count:2;column-gap:64px;column-rule:1px solid color-mix(in srgb,var(--text) 12%,transparent);padding-inline:18px}
+  body[data-page="reader"][data-paper="magazine"] .chapter-divider,
+  body[data-page="reader"][data-paper="magazine"] .pull-quote,
+  body[data-page="reader"][data-paper="magazine"] .chapter-nav{column-span:all}
+  body[data-page="reader"][data-paper="magazine"] .reader-block{break-inside:avoid;-webkit-column-break-inside:avoid}
+}
+.rts-chips.rts-papers button{white-space:nowrap}
+@media(min-width:1200px){
+  body[data-page="reader"][data-paper="magazine"] .reader-content{max-width:min(1180px,92vw)!important;column-count:2!important;column-gap:64px!important;padding-inline:24px!important}
+}
+/* ضبط: المقتطفات تشفّ من الأطراف لا فوق النص، واقتباس المجلة أهدى */
+#paper-layer{-webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.9) 0%,rgba(0,0,0,.35) 26%,rgba(0,0,0,.06) 52%,rgba(0,0,0,.35) 78%,rgba(0,0,0,.9) 100%);mask-image:linear-gradient(to left,rgba(0,0,0,.9) 0%,rgba(0,0,0,.35) 26%,rgba(0,0,0,.06) 52%,rgba(0,0,0,.35) 78%,rgba(0,0,0,.9) 100%)}
+#paper-layer .pl{opacity:.075}
+#paper-layer .pl-1{top:9%;right:-16%}
+#paper-layer .pl-2{top:42%;left:-18%}
+#paper-layer .pl-3{bottom:4%;right:-10%}
+body[data-page="reader"][data-paper="magazine"] .pull-quote{margin:18px 0 20px;padding:12px 16px}
+body[data-page="reader"][data-paper="magazine"] .pull-quote blockquote{font-size:1.02em;line-height:1.85}
+@media(min-width:1200px){#paper-layer .pl-1{right:-8%}#paper-layer .pl-2{left:-9%}}
+body[data-page="reader"][data-paper="magazine"] .reader-block.dc::first-letter{
+  float:right;font-family:var(--display);font-size:3.1em;line-height:.84;margin-inline-end:.07em;margin-top:.08em;color:var(--reader-accent);font-weight:700}
+body[data-page="reader"][data-paper="magazine"] .dc-letter{float:right;font-family:var(--display);font-size:3.2em;line-height:.82;margin-inline-end:.06em;margin-top:.08em;color:var(--reader-accent);font-weight:700}
+body[data-page="reader"][data-paper="magazine"] .dc-letter{line-height:.74;margin-top:.02em}
