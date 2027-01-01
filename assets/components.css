@@ -1445,3 +1445,11 @@ body[data-theme="night"] .app-header{background:#12151C!important;border-bottom-
 
 /* --- P0-5: إبراز الفقرة عند «كمّل» في بانر الاستئناف --- */
 .reader-block.resume-flash{background:rgba(169,131,75,.14);box-shadow:0 0 0 6px rgba(169,131,75,.14);border-radius:10px;transition:background .5s,box-shadow .5s}
+
+/* --- P0-6: تنقل حقيقي بين الفصول --- */
+.chapter-nav{display:flex;gap:12px;justify-content:space-between;align-items:stretch;margin:22px 0 40px;flex-wrap:wrap}
+.chapter-nav-link{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-height:64px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card-solid);color:var(--text);text-decoration:none;line-height:1.5}
+.chapter-nav-link b{font-family:var(--head);font-weight:600;font-size:15px;color:var(--text)}
+.chapter-nav-link span{font-size:12px;color:var(--muted)}
+.chapter-nav-link.next{text-align:left;justify-content:flex-start;flex-direction:row-reverse}
+.chapter-nav-link:hover,.chapter-nav-link:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
