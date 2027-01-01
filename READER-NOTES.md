@@ -178,3 +178,21 @@ components.css: `.personal-intro h1` (قاعدتين).
 **مرفوض مؤقتًا:** `content-visibility:auto` على `.reader-block` — بيوفر ٤٠–٤٥٪ لكنه بيغيّر ارتفاع المستند +٢٣٪ → يخرّب نسبة التقدّم واستئناف القراءة.
 
 **قاعدة git في البيئة دي:** بعد `git add` الـ index بيفضل stale (ملفات بتتكوميت بمحتوى قديم). الحل المؤكد: `GIT_INDEX_FILE=/tmp/idx git read-tree HEAD && git add -A . && git write-tree` ثم `git commit-tree <tree> -p HEAD` ثم `git update-ref`. واتأكد من الـ blobs قبل الدفع.
+
+## 2027-01-01 — الاستماع لكل بلوك في الصفحة
+
+**الطلب:** زرار الاستماع يشتغل على كل بلوك نصي (نص الغزالي + شرح المحرّر + العناوين) مش على فقرات الغزالي بس.
+
+**الأرقام (بداية الهداية):** ٧٧٧ بلوك، ٧٤٬٢٤٨ حرف، ١٤٬٠٠٠ كلمة → **١٦١٫٦ دقيقة** بسرعة ٨٦٫٦ كلمة/دقيقة (مقاسة من الـ٢٢ ملف الموجودين: ٣٢٤٫٩ ثانية لـ٤٦٩ كلمة). المقروء المقترح ٥٣٤ بلوك = ١٣٤٫٦ دقيقة مع ٣٢ عنوان فصل. الموجود ٢٢ بلوك (٥٫٤ دقيقة).
+
+**الصوت الموجود اتولّد بـ:** `--voice Charon --instructions 'Arabic فصحى narration of a classical spiritual text. Warm, alive and varied: change pace with meaning, pause before a key idea, stress the important words, let sentences breathe. Never monotone, never rushed, no drama.'` (chat_events 2026-12-31 11:24). الحاوية: m4a/AAC 24kHz mono 50kbps.
+
+**قاعدة التسمية:** `books/bidaya/audio/<chapter_id>/<block_id>.m4a` — وعناوين الفصول `<chapter_id>-title.m4a`.
+
+**في القارئ (v=20270102b):**
+- ▶ على كل بلوك قابل للقراءة (٦١١ = ٧٧٧ − ١٦٦ لافتة `hdr`/قائمة `wl`). اللي مالوش صوت: `.is-pending` + توست «الصوت لسه مش متاح لهذا المقطع — هيُضاف قريبًا» من غير ما يقطع الشغال.
+- `books/bidaya/audio/index.json` = فهرس الملفات المتاحة `{blocks:{id:{chapter,file}}}`؛ أي بلوك فيه بيتشغّل حتى بدون `timings.json` (التحديد كلمة-بكلمة يحتاج timings، الصوت لا).
+- البانر ديناميكي: «الصوت متاح لـ ٢٢ من ٧٧٧ مقطع — والباقي بيتجهّز.» / عند الاكتمال «الصوت متاح لكل مقاطع الكتاب».
+- تحذير: `hdr` بيتبني بـ`innerHTML` في `groupRuns()` فبيمسح أي زر جوه البلوك — عشان كده مستثنى من ▶.
+
+**المانيفست:** `/downloads/bidaya-audio-manifest.json` + `.tsv` (٧٧٧ بلوك + ٣٢ عنوان، النص حرفيًا من book.json).
