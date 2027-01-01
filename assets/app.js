@@ -257,6 +257,15 @@ function openFilterSheet(){
       const grid=$('#shelf');if(!grid)return;
       let cards=[...grid.querySelectorAll('.book-card')];
       cards.forEach(c=>{const isSample=c.querySelector('.card-badge.sample');const okKind=!kind||(kind==='sample'?!!isSample:!isSample);const okCat=!cat||c.dataset.cat===cat;c.style.display=(okKind&&okCat)?'':'none'});
+      const soonRows=[...document.querySelectorAll('.soon-row')];
+      soonRows.forEach(r=>{const okKind=!kind||kind==='sample';const okCat=!cat||r.dataset.cat===cat;r.style.display=(okKind&&okCat)?'':'none'});
+      const vis=n=>n.filter(x=>x.style.display!=='none').length;
+      const readySec=document.querySelector('[data-shelf="ready"]'),soonSec=document.querySelector('[data-shelf="soon"]');
+      if(readySec)readySec.hidden=vis(cards)===0; if(soonSec)soonSec.hidden=vis(soonRows)===0;
+      const cr=$('#lib-count-ready'),cs=$('#lib-count-soon');
+      const lab=(a,t)=>(kind||cat)?`${arabic(a)} من ${arabic(t)}`:bookCount(t);
+      if(cr)cr.textContent=lab(vis(cards),cards.length); if(cs)cs.textContent=lab(vis(soonRows),soonRows.length);
+      const emp=$('#lib-empty'); if(emp)emp.hidden=(vis(cards)+vis(soonRows))>0;
       if(sort==='words'||sort==='chapters'){
         const num=c=>{const t=c.querySelector('.card-meta')?.textContent||'';const m=t.match(/([\d,٠-٩]+)/);return m?Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'')):0};
         cards.sort((a,b)=>num(a)-num(b)).forEach(c=>grid.appendChild(c));
@@ -392,21 +401,21 @@ async function renderHome(){let app=$('#app');
      <button class="button-secondary" type="button" data-scroll-shelf>تصفّح المكتبة</button>
    </div>
    <div class="lib-searchbar">
-     <div class="lib-search"><span class="lib-search-ico">${ico('search')}</span><input id="lib-q" type="search" placeholder="صفِّ الكتب بالعنوان أو المؤلف…" aria-label="صفِّ الكتب"></div>
+     <div class="lib-search"><span class="lib-search-ico">${ico('search')}</span><input id="lib-q" type="search" placeholder="ابحث في عنوان كتاب أو مؤلفه…" aria-label="ابحث في عناوين الكتب وأسماء المؤلفين"></div>
      <button class="lib-filter" type="button" data-lib-filter aria-label="تصفية النتائج">${ico('filter')}</button>
    </div>
    <div class="lib-tabs" role="group" aria-label="أقسام المكتبة">${ornDivider('lib-head-div')}<button class="lib-tab active" data-cat="" aria-pressed="true">الكل <i>(${arabic(catalog.length)})</i></button>${cats.map(c=>`<button class="lib-tab" data-cat="${esc(c)}" aria-pressed="false">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}</div>
  </section>
- <section class="shelf-block" id="shelf">
-   <div class="shelf-head"><div><span class="eyebrow">الآن</span><h2>متاح للقراءة</h2></div><span class="shelf-count">${bookCount(ready.length)}</span></div>
+ <section class="shelf-block" id="shelf" data-shelf="ready">
+   <div class="shelf-head"><div><span class="eyebrow">الآن</span><h2>متاح للقراءة</h2></div><span class="shelf-count" id="lib-count-ready">${bookCount(ready.length)}</span></div>
    <div class="book-grid">${ready.map(bookCard).join('')}</div>
-   <p class="empty-state lib-empty" hidden>لا توجد كتب مطابقة لهذا البحث.</p>
  </section>
  <section class="shelf-block" id="soon">
-   <div class="shelf-head"><div><span class="eyebrow">قريبًا</span><h2>كتب قيد الإعداد</h2></div><span class="shelf-count">${bookCount(soon.length)}</span></div>
+   <div class="shelf-head"><div><span class="eyebrow">قريبًا</span><h2>كتب قيد الإعداد</h2></div><span class="shelf-count" id="lib-count-soon">${bookCount(soon.length)}</span></div>
    <p class="shelf-note">هذه الكتب معروضة بأغلفة الطبعات الأصلية، ونصوصها تُحرَّر وتُشرح الآن. تُفتح للقراءة أولًا بأول.</p>
-   <div class="soon-list">${soon.map(b=>`<a class="soon-row" href="${bookUrl(b.slug)}"><span class="soon-cover">${cover(b)}</span><span class="soon-copy"><strong>${esc(b.title)}</strong><small>${esc(b.author)} · ${esc(b.category)} · ${arabic(b.chapterCount||0)} فصلًا</small></span><span class="soon-chip">قيد الإعداد</span></a>`).join('')}</div>
+   <div class="soon-list">${soon.map(b=>`<a class="soon-row" href="${bookUrl(b.slug)}" data-slug="${esc(b.slug)}" data-cat="${esc(b.category||'')}"><span class="soon-cover">${cover(b)}</span><span class="soon-copy"><strong>${esc(b.title)}</strong><small>${esc(b.author)} · ${esc(b.category)} · ${arabic(b.chapterCount||0)} فصلًا</small></span><span class="soon-chip">قيد الإعداد</span></a>`).join('')}</div>
  </section>
+ <div class="lib-empty" id="lib-empty" hidden><p>لا توجد كتب مطابقة لهذا البحث أو الفلتر.</p><button class="button-secondary" type="button" data-lib-clear>امسح البحث والفلتر</button></div>
  <section class="home-rail">
    <section class="rail-card rail-issue">${ornTile('star12','rail-wash')}
      <div class="rail-issue-top"><span class="eyebrow">العدد</span><h2>العدد الأول من مجلة بنيان</h2></div>
@@ -428,10 +437,32 @@ async function renderHome(){let app=$('#app');
    </section>
  </section>`;
  const q=$('#lib-q');
- if(q){q.addEventListener('input',()=>{const v=q.value.trim();let n=0;document.querySelectorAll('.book-card').forEach(c=>{const hit=!v||(c.dataset.title||'').includes(v);c.style.display=hit?'':'none';if(hit)n++});const empty=$('.lib-empty');if(empty)empty.hidden=n>0;document.querySelectorAll('.soon-row').forEach(r=>{r.style.display=!v||(r.textContent||'').includes(v)?'':'none'})})}
+ if(q){q.addEventListener('input',()=>{libQ=q.value;applyLibFilter()})}
+ document.querySelectorAll('.lib-tab').forEach(t=>t.addEventListener('click',()=>{libCat=t.dataset.cat||'';document.querySelectorAll('.lib-tab').forEach(x=>{const on=x===t;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter()}));
+ const clr=document.querySelector('[data-lib-clear]');if(clr)clr.addEventListener('click',()=>{libQ='';libCat='';const qq=$('#lib-q');if(qq)qq.value='';document.querySelectorAll('.lib-tab').forEach(x=>{const on=!(x.dataset.cat);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter();qq&&qq.focus()});
+ applyLibFilter();
  setupSearch();}
+let libQ='',libCat='';
+function libNorm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim()}
+function applyLibFilter(){
+  if(page!=='library'||!catalog.length)return;
+  const q=libNorm(libQ);
+  const ok=b=>{if(libCat&&(b.category||'')!==libCat)return false;if(!q)return true;return libNorm((b.title||'')+' '+(b.author||'')+' '+(b.category||'')).includes(q)};
+  const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
+  const rHit=ready.filter(ok),sHit=soon.filter(ok);
+  document.querySelectorAll('.book-card[data-slug]').forEach(c=>{const b=ready.find(x=>x.slug===c.dataset.slug);c.style.display=(b&&ok(b))?'':'none'});
+  document.querySelectorAll('.soon-row[data-slug]').forEach(c=>{const b=soon.find(x=>x.slug===c.dataset.slug);c.style.display=(b&&ok(b))?'':'none'});
+  const label=(hit,tot)=>((q||libCat)?`${arabic(hit.length)} من ${arabic(tot)}`:bookCount(tot));
+  const cr=$('#lib-count-ready'),cs=$('#lib-count-soon');
+  if(cr)cr.textContent=label(rHit,ready.length);
+  if(cs)cs.textContent=label(sHit,soon.length);
+  const sr=document.querySelector('[data-shelf="ready"]'),ss=document.querySelector('[data-shelf="soon"]');
+  if(sr)sr.hidden=rHit.length===0;if(ss)ss.hidden=sHit.length===0;
+  const empty=$('#lib-empty');if(empty)empty.hidden=(rHit.length+sHit.length)>0;
+  const note=document.querySelector('.shelf-note');if(note)note.hidden=sHit.length===0;
+}
 function bookCount(n){return n===1?'كتاب واحد':n===2?'كتابان':n<=10?arabic(n)+' كتب':arabic(n)+' كتابًا'}
-function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
+function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-slug="${esc(b.slug)}" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
    ${ornCorner('card-orn')}<div class="card-top-row"><button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>${b.sample?'<span class="card-badge sample">نموذج</span>':'<span class="card-badge live">متاح للقراءة</span>'}</div>
    <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
@@ -1132,7 +1163,7 @@ document.addEventListener('click',e=>{
   const cont=e.target.closest('[data-continue-read]');
   if(cont){const last=catalog.find(b=>state.progress[b.slug])||catalog[0];if(last)location.href=readUrl(last.slug);return}
   const pill=e.target.closest('[data-cat]');
-  if(pill){document.querySelectorAll('.pill,.lib-tab').forEach(p=>{p.classList.remove('active');if(p.hasAttribute('aria-pressed'))p.setAttribute('aria-pressed','false')});if(pill.classList.contains('lib-tab')||pill.classList.contains('pill')){pill.classList.add('active');if(pill.hasAttribute('aria-pressed'))pill.setAttribute('aria-pressed','true')};const c=pill.dataset.cat;document.querySelectorAll('.book-card').forEach(card=>{card.style.display=(!c||card.dataset.cat===c)?'':'none'});return}
+  if(pill){document.querySelectorAll('.pill,.lib-tab').forEach(p=>{p.classList.remove('active');if(p.hasAttribute('aria-pressed'))p.setAttribute('aria-pressed','false')});if(pill.classList.contains('lib-tab')||pill.classList.contains('pill')){pill.classList.add('active');if(pill.hasAttribute('aria-pressed'))pill.setAttribute('aria-pressed','true')};const c=pill.dataset.cat;if(pill.classList.contains('lib-tab')){libCat=c||'';applyLibFilter()}else{document.querySelectorAll('.book-card').forEach(card=>{card.style.display=(!c||card.dataset.cat===c)?'':'none'})}return}
 });
 
 init();
