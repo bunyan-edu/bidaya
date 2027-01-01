@@ -9,14 +9,6 @@
    "chapter": "ch1",
    "file": "ch1-p01.m4a"
   },
-  "ch1-p02": {
-   "chapter": "ch1",
-   "file": "ch1-p02.m4a"
-  },
-  "ch1-p03": {
-   "chapter": "ch1",
-   "file": "ch1-p03.m4a"
-  },
   "ch1-p04": {
    "chapter": "ch1",
    "file": "ch1-p04.m4a"
@@ -37,10 +29,6 @@
    "chapter": "ch2",
    "file": "ch2-p02.m4a"
   },
-  "ch2-p03": {
-   "chapter": "ch2",
-   "file": "ch2-p03.m4a"
-  },
   "ch2-p04": {
    "chapter": "ch2",
    "file": "ch2-p04.m4a"
@@ -52,10 +40,6 @@
   "ch2-p06": {
    "chapter": "ch2",
    "file": "ch2-p06.m4a"
-  },
-  "ch2-p07": {
-   "chapter": "ch2",
-   "file": "ch2-p07.m4a"
   },
   "ch2-p08": {
    "chapter": "ch2",

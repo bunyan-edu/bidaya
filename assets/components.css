@@ -1513,3 +1513,52 @@ body[data-page="reader"] :focus-visible{outline:2px solid var(--accent);outline-
 .reader-block:hover .paragraph-play,.reader-block:hover .bookmark-mini,
 .reader-block .paragraph-play:focus-visible,.reader-block .bookmark-mini:focus-visible{opacity:1}
 @media (hover:none){.reader-block .paragraph-play,.reader-block .bookmark-mini{opacity:.85}}
+
+/* ===== أنواع البلوكات الجديدة: الخلاصة / اعمل اليوم / احذر / سؤال =====
+   القارئ بيفرض على .reader-block خلفية شفافة وحشو صغير بـ!important،
+   فالقواعد هنا بنفس التخصيص وبـ!important حيث يلزم. */
+body[data-page="reader"] .reader-block.type-sum,
+body[data-page="reader"] .reader-block.type-act,
+body[data-page="reader"] .reader-block.type-warn{
+  position:relative;
+  font-family:'Amiri',serif;
+  font-size:var(--fs-body);
+  line-height:2;
+  margin:0 0 12px!important;
+  padding:36px 16px 14px!important;
+  border:1px solid color-mix(in srgb,#A9834B 34%,var(--border));
+  border-radius:var(--radius-lg);
+  background:color-mix(in srgb,#A9834B 6%,var(--card-solid))!important;
+  color:var(--text-strong);
+}
+body[data-page="reader"] .reader-block.type-sum::before,
+body[data-page="reader"] .reader-block.type-act::before,
+body[data-page="reader"] .reader-block.type-warn::before{
+  position:absolute;top:10px;inset-inline-start:34px;
+  font-family:var(--ui);font-size:var(--fs-micro);font-weight:700;letter-spacing:0;
+  color:#8A6A38;
+}
+body[data-page="reader"] .reader-block.type-sum::before{content:"الخلاصة"}
+body[data-page="reader"] .reader-block.type-act::before{content:"اعمل اليوم"}
+body[data-page="reader"] .reader-block.type-warn::before{content:"احذر"}
+body[data-page="reader"] .reader-block.type-act{border-color:color-mix(in srgb,#0f7a5a 30%,var(--border));background:color-mix(in srgb,#0f7a5a 5%,var(--card-solid))!important}
+body[data-page="reader"] .reader-block.type-act::before{color:#0f7a5a}
+body[data-page="reader"] .reader-block.type-warn{border-color:color-mix(in srgb,#9A6B2A 34%,var(--border));background:color-mix(in srgb,#9A6B2A 7%,var(--card-solid))!important}
+body[data-page="reader"] .reader-block.type-warn::before{color:#8A5A20}
+body[data-theme="night"] .reader-block.type-sum::before,
+body[data-theme="night"] .reader-block.type-warn::before{color:#D9BD86}
+body[data-theme="night"] .reader-block.type-act::before{color:#57C79B}
+body[data-theme="night"] .reader-block.type-act{border-color:rgba(87,199,155,.34)}
+body[data-page="reader"] .reader-block.type-ask{
+  font-family:'Amiri',serif;font-size:var(--fs-body);line-height:2;
+  color:var(--text-strong);
+  margin:22px 0 12px!important;
+  padding:4px 16px 4px 0!important;
+  border:0;border-inline-start:3px solid #A9834B;border-radius:0;background:none!important;
+}
+body[data-page="reader"] .reader-block.type-ask::before{
+  content:"سؤال";display:block;
+  font-family:var(--ui);font-size:var(--fs-micro);font-weight:700;
+  color:#8A6A38;margin-bottom:4px;
+}
+body[data-theme="night"] .reader-block.type-ask::before{color:#D9BD86}
