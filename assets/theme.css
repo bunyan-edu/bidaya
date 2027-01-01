@@ -1067,3 +1067,27 @@ body[data-theme="night"] .ayah-box .type-ref{color:#34D399}
 
 /* فاصل الفصل في السيبيا: الكيكر ذهبي فاتح على خلفية فاتحة (2.45) → ذهبي غامق (5.72) */
 body[data-page="reader"][data-theme="sepia"] .chapter-divider .eyebrow{color:#6E4F24!important}
+
+/* ============================================================
+   P2-ب — إخفاء الكروم وقت القراءة: تمرير لأسفل يخفي الشريط العلوي
+   وشريط الأدوات، والتمرير لأعلى أو الرجوع لأول الصفحة يرجّعهم.
+   transform فقط، فمفيش أي إزاحة في التخطيط.
+   ============================================================ */
+body[data-page="reader"] .app-header,
+body[data-page="reader"] .reader-bar,
+body[data-page="reader"] .reader-toolbar{
+  transition:transform .24s var(--ease-out,cubic-bezier(.22,1,.36,1)),opacity .18s ease;
+  will-change:transform;
+}
+body[data-page="reader"].chrome-away .app-header,
+body[data-page="reader"].chrome-away .reader-bar,
+body[data-page="reader"].chrome-away .reader-toolbar{
+  transform:translateY(calc(-100% - 24px));
+  opacity:0;
+  pointer-events:none;
+}
+@media (prefers-reduced-motion:reduce){
+  body[data-page="reader"] .app-header,
+  body[data-page="reader"] .reader-bar,
+  body[data-page="reader"] .reader-toolbar{transition:none}
+}

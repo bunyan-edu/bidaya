@@ -418,7 +418,20 @@ async function renderReader(){await loadAudio();let app=$('#app');app.innerHTML=
   document.body.classList.add('reader-immersive');
   let hideT=null;
   const showChrome=()=>{document.body.classList.add('chrome-visible');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('chrome-visible'),4200)};
-  document.addEventListener('click',e=>{const blk=e.target.closest('.reader-block');if(blk&&!e.target.closest('button')){document.body.classList.contains('chrome-visible')?document.body.classList.remove('chrome-visible'):showChrome()}},true);
+  document.addEventListener('click',e=>{const blk=e.target.closest('.reader-block');if(blk&&!e.target.closest('button')){const __on=document.body.classList.contains('chrome-visible');if(__on)document.body.classList.remove('chrome-visible');else showChrome();window.__readerChromeAway&&window.__readerChromeAway(false)}},true);
+ }
+ // ===== P2-ب: إخفاء الكروم عند التمرير لأسفل وإرجاعه عند التمرير لأعلى =====
+ {
+  let __lastY=window.scrollY,__away=false,__raf=0,__armed=false;setTimeout(()=>{__armed=true},1600);
+  const setAway=(v)=>{v=!!v;if(v===__away)return;__away=v;document.body.classList.toggle('chrome-away',v)};
+  window.__readerChromeAway=setAway;
+  const inChrome=(el)=>!!(el&&el.closest&&el.closest('.app-header,.reader-bar,.reader-toolbar'));
+  const onScroll=()=>{if(!__armed)return;if(__raf)return;__raf=requestAnimationFrame(()=>{__raf=0;const y=window.scrollY,dy=y-__lastY;__lastY=y;
+   if(document.body.classList.contains('focus-mode')||y<120||dy<-8)return setAway(false);
+   if(dy>8){if(inChrome(document.activeElement))return setAway(false);setAway(true)}})};
+  window.addEventListener('scroll',onScroll,{passive:true});
+  document.addEventListener('focusin',e=>{if(inChrome(e.target))setAway(false)});
+  document.addEventListener('click',e=>{if(inChrome(e.target))setAway(false)});
  }
  noteActivity();
  let start=Date.now();let lastSaved=Date.now();setInterval(()=>{if(document.visibilityState==='visible'){state.sessions[today()]=(state.sessions[today()]||0)+Math.max(0,Math.round((Date.now()-lastSaved)/1000));lastSaved=Date.now();const cur=book.chapters.find(ch=>document.getElementById(ch.id)?.getBoundingClientRect().bottom>150);let prog=Math.round((window.scrollY/(document.documentElement.scrollHeight-innerHeight))*100)||0;state.progress[slug]={chapter:cur?.id||book.chapters[0].id,progress:Math.max(0,Math.min(100,prog)),updated:Date.now()};save()}},30000);
