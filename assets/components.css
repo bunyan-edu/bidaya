@@ -1066,7 +1066,7 @@ body{line-height:1.7}
   .reader-toolbar .toolbar-group:has([data-width]){display:none!important}
   .reader-toolbar{gap:6px;overflow:visible}
   .reader-controls .button-quiet{min-width:44px}
-  body[data-page="reader"] .reader-controls [data-rt-more]{display:none!important}
+  body[data-page="reader"] .reader-controls [data-rt-more]{display:inline-flex!important;align-items:center;justify-content:center;font-size:18px;line-height:1}
   body[data-page="reader"] .reader-toc{height:100dvh;max-height:100dvh;inset:0 0 0 0;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top))}
   body[data-page="reader"] .reader-toc a{min-height:48px}
 }
