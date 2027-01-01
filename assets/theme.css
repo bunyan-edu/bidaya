@@ -1514,3 +1514,11 @@ body[data-theme="night"] .reader-toolbar .hl-toggle[aria-pressed="true"]{color:#
   body[data-page="reader"] .reader-toolbar .theme-cycle{display:inline-grid!important}
 }
 @media(min-width:1024px){body[data-page="reader"] .reader-toolbar .rt-more{display:inline-grid!important}}
+
+/* إصلاح فراغ ٦٠px فوق الشريط (كان top:60px على position:relative) */
+body[data-page="reader"] .reader-toolbar{top:0!important}
+@media(min-width:721px){body[data-page="reader"] .reader-toolbar{top:0!important}}
+/* قراءة الإعدادات الصغيرة ما تظهرش جنب الأزرار */
+#rt-readout{display:none!important}
+/* قائمة ⋯ ما تغطّيش شريط التظليل */
+body.hl-mode .rt-menu{top:auto;bottom:calc(100% + 6px)}
