@@ -1544,3 +1544,12 @@ body[data-theme="night"] .rt-cell[aria-pressed="true"] .rt-ico svg{color:#D9BD86
 .reader-toolbar .theme-cycle,.reader-toolbar .hl-toggle{display:none!important}
 .rt-seg{max-width:min(100%,68ch);margin-inline:auto}
 body[data-page="reader"] .reader-toolbar{justify-content:center}
+
+/* الهيدر وشريط الأدوات ثابتين ومرئيين طول القراءة (قرار المستخدم) */
+body[data-page="reader"].chrome-away .app-header,
+body[data-page="reader"].chrome-away .reader-bar,
+body[data-page="reader"].chrome-away .reader-toolbar{transform:none!important;opacity:1!important;pointer-events:auto!important}
+body[data-page="reader"] .reader-bar{position:sticky!important;top:0!important;z-index:72}
+body[data-page="reader"] .reader-toolbar{position:sticky!important;top:var(--rb-h,61px)!important;z-index:71;background:var(--bg)}
+html:has(body[data-page="reader"]){scroll-padding-top:130px}
+body[data-page="reader"] .reader-chapter,body[data-page="reader"] .reader-block{scroll-margin-top:130px}

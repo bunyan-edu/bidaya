@@ -328,10 +328,11 @@ async function init(){ensureIcons();ensureOrn();
  if(page==='stats'){renderStats();return ensureCrumbs()}
  if(page==='highlights'){renderHighlights();return ensureCrumbs()}
  if(page==='bookmarks'){renderBookmarks();return ensureCrumbs()}
- const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="error-state"><strong>تعذّر تحميل بيانات الكتاب.</strong><p>تأكد من الاتصال ثم أعد المحاولة.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>';return}
+ const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app){const ent=catalog.find(x=>x.slug===slug)||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(ent.title||slug)}</span></nav><div class="upcoming-card" role="status"><strong>قيد الإعداد</strong><p>نص ${esc(ent.title||'هذا الكتاب')} المشروح لسه بيتجهّز. القارئ جاهز، وأول ما يوصل النص هيتفتح هنا على طول.</p></div><div class="book-tools"><a class="button-primary" href="${base}">رجوع للمكتبة</a><a class="button-secondary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">تفاصيل كتاب متاح</a></div>`}return}
  if(book&&entry&&!book.coverImage&&entry.coverImage){book.coverImage=entry.coverImage;book.coverCredit=book.coverCredit||entry.coverCredit}
  if(book&&book.chapters){book.audio=book.audio||{};if(book.audio&&book.audio.availableSegments>0){try{const __ix=await (await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();book.audio.availableSegments=Object.keys(__ix.blocks||{}).filter(k=>!/-b\d+$/.test(k)).length}catch(_){}}
    book.audio.totalSegments=book.chapters.reduce((a,c)=>a+(c.blocks?c.blocks.length:0),0)}
+ if(page==='reader'&&book&&book.upcoming){const app=$('#app');if(app)app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(book.title)}</span></nav><div class="upcoming-card" role="status"><strong>قيد الإعداد</strong><p>نص ${esc(book.title)} المشروح لسه بيتجهّز. القارئ جاهز، وأول ما يوصل النص هيتفتح هنا على طول.</p></div><div class="book-tools"><a class="button-primary" href="${base}">رجوع للمكتبة</a><a class="button-secondary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">تفاصيل كتاب متاح</a></div>`;return}
  if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook();try{stampVersion()}catch(e){}}
  if(page==='reader')await renderReader();
  setupSearch();
@@ -526,11 +527,13 @@ function bookPanels(b){
 async function loadAudio(){
  // ١) الفهرس الصوتي أولًا: أي مقطع ليه ملف يتشغّل حتى لو مالوش timings
  const chs=new Set();
+ if(!(book.audio&&book.audio.availableSegments>0))return; // كتاب بلا صوت: مفيش فهرس نطلبه
  try{const ix=await(await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();const src=ix&&(ix.blocks||ix);
   if(src&&typeof src==='object'){Object.entries(src).forEach(([id,x])=>{if(!x)return;const f=typeof x==='string'?x:(x.file||x.audio);if(!f)return;const ch=(x&&x.chapter)||id.split('-')[0];chs.add(ch);
    if(!audioMap[id])audioMap[id]={chapter:ch,audio:f,seconds:(x&&x.seconds)||null,noTimings:true}})}}catch{}
  // ٢) timings بس للفصول اللي فيها صوت فعلاً (كان بيطلب ٣٠ ملف مش موجود = ٤٠٤ على كل تحميل)
- const list=chs.size?[...chs]:book.chapters.map(c=>c.id);
+ if(!chs.size)return; // مفيش أي صوت لهذا الكتاب: ما نطلبش timings خالص (كان بيولّد ٤٠+ طلب ٤٠٤)
+ const list=[...chs];
  await Promise.all(list.map(async ch=>{try{const j=await(await fetch(`${base}books/${slug}/audio/${ch}/timings.json?v=20261231g`)).json();Object.entries(j.segments||{}).forEach(([id,x])=>{if(audioMap[id])audioMap[id]={...audioMap[id],...x,chapter:ch}}) }catch{}}));
 }
 function splitSentences(txt){
@@ -600,7 +603,7 @@ aud.addEventListener('loadedmetadata',()=>{if(player.pendingTime){try{aud.curren
  // ===== P2-ب: إخفاء الكروم عند التمرير لأسفل وإرجاعه عند التمرير لأعلى =====
  {
   let __lastY=window.scrollY,__away=false,__raf=0,__armed=false;setTimeout(()=>{__armed=true},1600);
-  const setAway=(v)=>{v=!!v;if(v===__away)return;__away=v;document.body.classList.toggle('chrome-away',v)};
+  const setAway=(v)=>{/* القرار: الهيدر وشريط الأدوات يفضلوا ظاهرين طول القراءة */ v=false;if(v===__away)return;__away=v;document.body.classList.remove('chrome-away')};
   window.__readerChromeAway=setAway;
   const inChrome=(el)=>!!(el&&el.closest&&el.closest('.app-header,.reader-bar,.reader-toolbar'));
   const onScroll=()=>{if(!__armed)return;if(__raf)return;__raf=requestAnimationFrame(()=>{__raf=0;const y=window.scrollY,dy=y-__lastY;__lastY=y;
@@ -611,7 +614,7 @@ aud.addEventListener('loadedmetadata',()=>{if(player.pendingTime){try{aud.curren
   document.addEventListener('click',e=>{if(inChrome(e.target))setAway(false)});
   // إخفاء تلقائي بعد ما القراءة تسكن: مفيش سطر يفضل نصفه مغطّى بالشريط
   let __idle=0;
-  const armIdle=()=>{clearTimeout(__idle);__idle=setTimeout(()=>{
+  const armIdle=()=>{clearTimeout(__idle);__idle=setTimeout(()=>{return;
     if(window.scrollY<200) return;
     if(document.body.classList.contains('focus-mode')) return;
     const sc=document.getElementById('sheet-scrim'); if(sc&&!sc.hidden) return;
