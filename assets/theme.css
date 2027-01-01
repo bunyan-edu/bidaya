@@ -1266,3 +1266,10 @@ body[data-page="reader"][data-theme="night"] .reader-toolbar .reader-controls .b
 
 body[data-theme="night"] .rts-chips button[aria-pressed="true"]{background:var(--accent-ink);border-color:var(--accent-ink);color:#171310}
 body[data-theme="night"] .rts-chips button[aria-pressed="true"] svg{stroke:currentColor}
+
+/* كل بلوك بيعرض ▶ — واللي لسه مالوش صوت بيبان باهت ومكتوب في title */
+body[data-page="reader"] .paragraph-play.is-pending{opacity:.28;color:var(--muted-2)}
+body[data-page="reader"] .reader-block:hover .paragraph-play.is-pending{opacity:.6;color:var(--muted)}
+@media (max-width:1023px){
+  body[data-page="reader"] .paragraph-play.is-pending{opacity:.35}
+}
