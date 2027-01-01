@@ -1658,3 +1658,12 @@ body[data-page="reader"] .chapter-divider h2::after{background:var(--reader-acce
 .rts-ff-notoNaskh{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:16px}
 .rts-ff-lateef{font-family:"Lateef","Amiri",serif;font-size:17px}
 .rts-chips.rts-fonts button{white-space:nowrap}
+/* شرائح الخطوط: سطر واحد وارتفاع واحد، والمختارة بتباين كامل */
+.rts-chips.rts-fonts{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.rts-chips.rts-fonts::-webkit-scrollbar{display:none}
+.rts-chips.rts-fonts button{flex:0 0 auto;white-space:nowrap;min-height:42px;display:inline-flex;align-items:center;justify-content:center;line-height:1.1}
+.rts-chips.rts-fonts button span{white-space:nowrap;line-height:1.1}
+body .rts-chips.rts-fonts button[aria-pressed="true"]{background:var(--accent-ink)!important;border-color:var(--accent-ink)!important;color:#fff!important}
+body .rts-chips.rts-fonts button[aria-pressed="true"] span{color:#fff!important}
+body[data-theme="night"] .rts-chips.rts-fonts button[aria-pressed="true"]{color:#171310!important}
+body[data-theme="night"] .rts-chips.rts-fonts button[aria-pressed="true"] span{color:#171310!important}

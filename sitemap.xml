@@ -33,4 +33,6 @@
   <url><loc>https://bunyan-edu.github.io/bidaya/books/risala-qushayriyya/read.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://bunyan-edu.github.io/bidaya/books/hikam-ataiyya/index.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bunyan-edu.github.io/bidaya/books/hikam-ataiyya/read.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://bunyan-edu.github.io/bidaya/books/fawaid/index.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://bunyan-edu.github.io/bidaya/books/fawaid/read.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

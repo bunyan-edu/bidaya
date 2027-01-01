@@ -1308,7 +1308,7 @@ function openRtSheet(){
        <button type="button" data-fontfamily="tajawal" aria-pressed="${(state.settings.font||'amiri')==='tajawal'}"><span class="rts-ff-tajawal">تجوال</span></button>
        <button type="button" data-fontfamily="cairo" aria-pressed="${(state.settings.font||'amiri')==='cairo'}"><span class="rts-ff-cairo">القاهرة</span></button>
        <button type="button" data-fontfamily="scheherazade" aria-pressed="${(state.settings.font||'amiri')==='scheherazade'}"><span class="rts-ff-scheherazade">شهرزاد</span></button>
-       <button type="button" data-fontfamily="notoNaskh" aria-pressed="${(state.settings.font||'amiri')==='notoNaskh'}"><span class="rts-ff-notoNaskh">نسخ نوتو</span></button>
+       <button type="button" data-fontfamily="notoNaskh" aria-pressed="${(state.settings.font||'amiri')==='notoNaskh'}"><span class="rts-ff-notoNaskh">نوتو</span></button>
        <button type="button" data-fontfamily="lateef" aria-pressed="${(state.settings.font||'amiri')==='lateef'}"><span class="rts-ff-lateef">لطيف</span></button>
      </div>
    </div>
