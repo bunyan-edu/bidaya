@@ -3,6 +3,7 @@ import {$, $$, base, page, slug, esc, arabic, localDay, today, toast, bookUrl, r
 import {starPath, coverPattern} from './js/art.js?v=20261231g';
 import {ringSVG, heatmapSVG, donutSVG, barsSVG, drawChart} from './js/charts.js?v=20261231g';
 const COVERV='20270103h';
+const APP_V=(()=>{try{const src=document.querySelector('script[type="module"]')?.src||'';const m=src.match(/v=([A-Za-z0-9]+)/);return m?m[1]:'?'}catch(e){return '?'}})();
 let catalog=[],book=null,audioMap={};
 const CATS={'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
  'أذكار':{c:'#F59E0B',i:'sun'},'قصص':{c:'#F97316',i:'library'},'حديث':{c:'#0EA5E9',i:'book'},
@@ -1017,7 +1018,8 @@ function openRtSheet(){
   <div class="rts-actions">
     <button class="button-quiet" type="button" data-rt-reset>إعادة للافتراضي</button>
     <a class="button-quiet" href="${bookUrl(slug)}">رجوع لصفحة الكتاب</a>
-  </div>`;
+  </div>
+  <p class="rts-ver">نسخة الموقع: <b>${esc(APP_V)}</b></p>`;
  sheetOpen('rt',body);
 }
 document.addEventListener('click',e=>{
