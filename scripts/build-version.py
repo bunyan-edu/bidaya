@@ -34,7 +34,10 @@ def main():
             page.write_text(out, encoding='utf-8')
             changed += 1
 
-    combined = hashlib.sha256('\n'.join(f'{k}:{v}' for k, v in sorted(digests.items())).encode()).hexdigest()[:10]
+    # البيانات كمان بتدخل في بصمة الكاش (books.json + book.json لكل كتاب)
+    data = sorted(list(ROOT.glob('books.json')) + list(ROOT.glob('books/*/book.json')))
+    data_digest = hashlib.sha256(b''.join(h8(p).encode() for p in data)).hexdigest()[:8]
+    combined = hashlib.sha256(('\n'.join(f'{k}:{v}' for k, v in sorted(digests.items())) + '\ndata:' + data_digest).encode()).hexdigest()[:10]
     import json, datetime
     (ROOT / 'assets' / 'version.json').write_text(json.dumps({'v': combined, 'date': datetime.date.today().isoformat()}, ensure_ascii=False), encoding='utf-8')
     sw = ROOT / 'sw.js'

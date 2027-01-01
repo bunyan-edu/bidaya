@@ -532,8 +532,7 @@ async function loadAudio(){
   if(src&&typeof src==='object'){Object.entries(src).forEach(([id,x])=>{if(!x)return;const f=typeof x==='string'?x:(x.file||x.audio);if(!f)return;const ch=(x&&x.chapter)||id.split('-')[0];chs.add(ch);
    if(!audioMap[id])audioMap[id]={chapter:ch,audio:f,seconds:(x&&x.seconds)||null,noTimings:true}})}}catch{}
  // ٢) timings بس للفصول اللي فيها صوت فعلاً (كان بيطلب ٣٠ ملف مش موجود = ٤٠٤ على كل تحميل)
- if(!chs.size)return; // مفيش أي صوت لهذا الكتاب: ما نطلبش timings خالص (كان بيولّد ٤٠+ طلب ٤٠٤)
- const list=[...chs];
+ const list=chs.size?[...chs]:[];
  await Promise.all(list.map(async ch=>{try{const j=await(await fetch(`${base}books/${slug}/audio/${ch}/timings.json?v=20261231g`)).json();Object.entries(j.segments||{}).forEach(([id,x])=>{if(audioMap[id])audioMap[id]={...audioMap[id],...x,chapter:ch}}) }catch{}}));
 }
 function splitSentences(txt){
@@ -1111,7 +1110,7 @@ function groupRuns(){
         const follow=tp==='hdr'?['t']:(tp==='wl'?['div']:['q','ref','tk']);
         let j=i+1;const run=[];
         while(j<blocks.length&&follow.includes(blocks[j].dataset.type)){run.push(blocks[j]);j++}
-        if(run.length){
+        if(run.length||tp==='q'){
           const wrap=document.createElement('div');
           wrap.className=cls;
           b.parentNode.insertBefore(wrap,b);
