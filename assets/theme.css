@@ -1747,3 +1747,23 @@ body[data-theme="night"][data-page="reader"] #paper-layer .pl{opacity:.022}
 /* ظل الصفحة: ملمس ورق له سماكة، ثابت بلا حركة */
 body[data-page="reader"][data-pageshadow="on"]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 64px rgba(0,0,0,.07),inset 0 0 3px rgba(0,0,0,.05)}
 body[data-page="reader"][data-theme="night"][data-pageshadow="on"]::after{box-shadow:inset 0 0 64px rgba(0,0,0,.35),inset 0 0 3px rgba(0,0,0,.4)}
+/* ===== أنماط الأيقونات الثلاثة: نفس الرسم بثلاث معالجات (١ حيّ) ===== */
+body[data-iconstyle="1"] svg{stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body[data-iconstyle="2"] svg{stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body[data-iconstyle="2"] .rt-ico svg path,body[data-iconstyle="2"] .rt-ico svg rect,body[data-iconstyle="2"] .rt-ico svg circle{fill:currentColor;fill-opacity:.16}
+body[data-iconstyle="3"] svg{stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+body[data-iconstyle="3"] .rt-cell .rt-ico svg{transform:scale(.94)}
+/* الأنماط الثلاثة تضبط توكن سماكة الأيقونة نفسه حتى تسري على كل الأيقونات */
+body[data-iconstyle="1"]{--ico-stroke:1.6}
+body[data-iconstyle="2"]{--ico-stroke:2.5}
+body[data-iconstyle="3"]{--ico-stroke:2.1}
+body[data-iconstyle="2"] .rt-ico svg path,body[data-iconstyle="2"] .rt-ico svg rect,body[data-iconstyle="2"] .rt-ico svg circle{fill:currentColor;fill-opacity:.18}
+body[data-iconstyle="2"] svg{stroke-linecap:round;stroke-linejoin:round}
+body[data-iconstyle="3"] svg{stroke-linecap:square;stroke-linejoin:miter}
+body[data-iconstyle="1"] .rt-cell .rt-ico svg{transform:none}
+body[data-iconstyle="3"] .rt-cell .rt-ico svg{transform:scale(.92)}
+body[data-iconstyle="1"] .rt-ico svg,body[data-iconstyle="1"] .icon{stroke-width:1.6!important}
+body[data-iconstyle="2"] .rt-ico svg,body[data-iconstyle="2"] .icon{stroke-width:2.5!important}
+body[data-iconstyle="3"] .rt-ico svg,body[data-iconstyle="3"] .icon{stroke-width:2.1!important}
+body[data-iconstyle="3"] .rt-ico svg,body[data-iconstyle="3"] .icon{stroke-linecap:square!important;stroke-linejoin:miter!important}
+body[data-iconstyle="2"] .rt-ico svg,body[data-iconstyle="2"] .icon{stroke-linecap:round!important;stroke-linejoin:round!important}
