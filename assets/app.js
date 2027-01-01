@@ -431,7 +431,7 @@ function __rbUpdate(){
   if(lab){
     const secs=document.querySelectorAll('.reader-chapter');
     let cur='';
-    const __tb=document.querySelector('.reader-toolbar'),__rb=document.querySelector('.reader-bar');const __off=((__tb?__tb.getBoundingClientRect().height:0)+(__rb?__rb.getBoundingClientRect().height:0))||140;for(const sec of secs){if(sec.getBoundingClientRect().top<=__off+6)cur=sec.querySelector('.chapter-divider h2')?.textContent||cur}
+    const __tb=document.querySelector('.reader-toolbar'),__rb=document.querySelector('.reader-bar');const __off=((__tb?__tb.getBoundingClientRect().height:0)+(__rb?__rb.getBoundingClientRect().height:0))||140;for(const sec of secs){const __h=sec.querySelector('.chapter-divider h2');if(__h&&__h.getBoundingClientRect().top<=__off+6)cur=__h.textContent||cur}
     if(!cur&&secs[0])cur=secs[0].querySelector('.chapter-divider h2')?.textContent||'';
     if(lab.textContent!==cur)lab.textContent=cur||'';
   }
