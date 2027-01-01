@@ -328,7 +328,7 @@ async function init(){ensureIcons();ensureOrn();
  if(page==='bookmarks'){renderBookmarks();return ensureCrumbs()}
  const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="error-state"><strong>تعذّر تحميل بيانات الكتاب.</strong><p>تأكد من الاتصال ثم أعد المحاولة.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>';return}
  if(book&&entry&&!book.coverImage&&entry.coverImage){book.coverImage=entry.coverImage;book.coverCredit=book.coverCredit||entry.coverCredit}
- if(book&&book.chapters){book.audio=book.audio||{};try{const __ix=await (await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();const __c=Object.keys(__ix.blocks||{}).length;book.audio.availableSegments=__c}catch(_){book.audio.availableSegments=book.audio.availableSegments||0}
+ if(book&&book.chapters){book.audio=book.audio||{};if(book.audio&&book.audio.availableSegments>0){try{const __ix=await (await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();book.audio.availableSegments=Object.keys(__ix.blocks||{}).length}catch(_){}}
    book.audio.totalSegments=book.chapters.reduce((a,c)=>a+(c.blocks?c.blocks.length:0),0)}
  if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook();try{stampVersion()}catch(e){}}
  if(page==='reader')await renderReader();
@@ -343,7 +343,7 @@ function sampleBook(entry){
 function notifyList(){try{return JSON.parse(localStorage.getItem('bunyan.notify')||'[]')}catch(_){return []}}
 function notifyBtn(slug){
   const on=notifyList().includes(slug);
-  return `<button class="button-secondary notify-btn${on?' is-on':''}" data-notify="${esc(slug)}" aria-pressed="${on?'true':'false'}">${on?'✓ هنبّهك هنا':'نبّهني عند التوفّر'}</button>`;
+  return `<button class="button-secondary notify-btn${on?' is-on':''}" data-notify="${esc(slug)}" aria-pressed="${on?'true':'false'}">${on?'✓ سننبّهك هنا':'نبّهني عند التوفّر'}</button>`;
 }
 function renderUpcoming(b){
   const app=$('#app');if(!app)return;
@@ -355,11 +355,11 @@ function renderUpcoming(b){
     <p class="book-source">لـ${esc(b.author||'المؤلف')}.</p>
     <div class="upcoming-card" role="status">
       <strong>قيد الإعداد</strong>
-      <p>النص المشروح لهذا الكتاب لسه بيتجهّز. مش هنعرض لك صفحات ناقصة — أول ما يبقى جاهز هيظهر هنا كامل، زي بداية الهداية.</p>
+      <p>النص المشروح لهذا الكتاب قيد الإعداد. لن نعرض لك صفحات ناقصة — وفور اكتماله سيظهر هنا كاملًا، كما في بداية الهداية.</p>
       <p class="upcoming-meta">${b.chapterCount?arabic(b.chapterCount)+' فصلًا مخططًا · ':''}${b.wordCount?arabic(b.wordCount)+' كلمة مخططة':''}</p>
     </div>
     <div class="book-tools"><a class="button-primary" href="${readUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">ابدأ ببداية الهداية</a>${notifyBtn(b.slug)}<a class="button-secondary" href="${base}">رجوع للمكتبة</a></div>
-    <p class="upcoming-note">التنبيه محفوظ على جهازك، وهيظهر هنا في المكتبة لما الكتاب يجهز.</p>
+    <p class="upcoming-note">التنبيه محفوظ على جهازك، وسيظهر هنا في المكتبة عند اكتمال الكتاب.</p>
   </div>${cover(b)}</section>`;
 }
 function homeRich(){
@@ -466,7 +466,7 @@ function applyLibFilter(){
   const empty=$('#lib-empty');if(empty)empty.hidden=(rHit.length+sHit.length)>0;
   const note=document.querySelector('.shelf-note');if(note)note.hidden=sHit.length===0;
 }
-function daysPlural(n){return n===0?'لسه ما بدأتش':n===1?'يوم واحد':n===2?'يومان':n<=10?arabic(n)+' أيام':arabic(n)+' يومًا'}
+function daysPlural(n){return n===0?'لم تبدأ بعد':n===1?'يوم واحد':n===2?'يومان':n<=10?arabic(n)+' أيام':arabic(n)+' يومًا'}
 function stampVersion(){
   const els=[...document.querySelectorAll('.review-meta [data-ver-date],.review-meta')];
   if(!els.length)return;
@@ -793,7 +793,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.dataset.leading){const cur=Number(state.settings.leading)||1.95;const step=t.dataset.leading==='+'?0.1:-0.1;state.settings.leading=Math.max(1.7,Math.min(2.3,Math.round((cur+step)*100)/100));save();applySettings();toast('تباعد الأسطر '+arabic(Number(state.settings.leading.toFixed(2))))}
  if(t.hasAttribute('data-reader-toc')){if(innerWidth<=1023){t.setAttribute('aria-pressed','true');openTocSheet();return}const toc=$('#reader-toc');const on=!document.body.classList.contains('toc-open');document.body.classList.toggle('toc-open',on);if(toc)toc.classList.toggle('open',on);document.querySelectorAll('[data-reader-toc]').forEach(b=>b.setAttribute('aria-pressed',String(on)));return}
  if(t.hasAttribute('data-chdock')){const cd=$('#chapter-dock');const i=Number(cd&&cd.dataset.idx)||0;const target=book.chapters[i+(t.getAttribute('data-chdock')==='next'?1:-1)];if(target){const y=document.getElementById(target.id);if(y){window.scrollTo({top:y.getBoundingClientRect().top+window.scrollY-8,behavior:'auto'});history.replaceState(null,'','#'+target.id)}}return}
- if(t.dataset.play){if(t.dataset.noAudio){toast('الصوت لسه مش متاح لهذا المقطع — هيُضاف قريبًا');return}playBlock(t.dataset.play);return}
+ if(t.dataset.play){if(t.dataset.noAudio){toast('الصوت غير متاح لهذا المقطع بعد — سيُضاف قريبًا');return}playBlock(t.dataset.play);return}
  if(t.hasAttribute('data-audio-toggle')){let a=$('#audio-engine');if(a.paused){if(player.resumeAt>0.3){player.restoring=true;try{a.currentTime=Math.min(player.resumeAt,Math.max(0,(a.duration||player.resumeAt)-0.2))}catch(e){}player.resumeAt=0;setTimeout(()=>{player.restoring=false},700)}a.play().catch(audioPlayFailed)}else{a.pause()}};if(t.hasAttribute('data-audio-speed')){const a=$('#audio-engine'),rates=[1,1.25,1.5,2,0.75],cur=rates.findIndex(r=>Math.abs(r-a.playbackRate)<.01);const next=rates[(cur+1)%rates.length];a.playbackRate=next;t.textContent=arDigits(String(next).replace('.','٫'))+'×';saveListen();toast('سرعة التشغيل '+arDigits(next)+'×')}if(t.hasAttribute('data-audio-close')){saveListen();player.progPause=true;$('#audio-engine').pause();player.progPause=false;$('#audio-dock').hidden=true;document.body.classList.remove('dock-open');clearActiveWord();document.querySelectorAll('.reader-block.is-speaking').forEach(x=>x.classList.remove('is-speaking'));setAudioState('');try{const u=new URL(location.href);u.searchParams.delete('listen');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};if(t.hasAttribute('data-audio-return')){const on=document.querySelector('.reader-block.is-speaking');if(on){on.scrollIntoView({behavior:'smooth',block:'center'});const chk=document.getElementById('follow-audio');if(chk)chk.checked=true}t.hidden=true;return}
  if(t.hasAttribute('data-audio-prev')){player.mode='book';advance(-1)}
  if(t.hasAttribute('data-audio-next')){player.mode='book';advance(1)}
@@ -821,15 +821,15 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
    const blocks=[...document.querySelectorAll('.reader-block')];
    const line=innerHeight*0.35;
    let target=blocks.find(b=>b.getBoundingClientRect().top>=line)||blocks[blocks.length-1];
-   if(!target){toast('مفيش نص ظاهر');return}
+   if(!target){toast('لا يوجد نص ظاهر في هذا الموضع');return}
    const id=target.dataset.block, ch=target.dataset.chapter;
    const ex=state.bookmarks.find(x=>x.book===slug&&x.block===id);
-   if(ex){state.bookmarks=state.bookmarks.filter(x=>x!==ex);toast('اتشالت العلامة من الفقرة الحالية')}
-   else{state.bookmarks.push({book:slug,chapter:ch,block:id,at:Date.now(),quote:(target.innerText||'').trim().slice(0,80)});toast('اتحفظت علامة عند موضعك')}
+   if(ex){state.bookmarks=state.bookmarks.filter(x=>x!==ex);toast('أُزيلت العلامة من الفقرة الحالية')}
+   else{state.bookmarks.push({book:slug,chapter:ch,block:id,at:Date.now(),quote:(target.innerText||'').trim().slice(0,80)});toast('حُفظت علامة عند موضعك')}
    save();const mini=target.querySelector('[data-blockmark]');if(mini){const on=state.bookmarks.some(x=>x.book===slug&&x.block===id);mini.setAttribute('aria-pressed',on?'true':'false')}
    return;
  }
- if(t.hasAttribute('data-notify')){const sl=t.getAttribute('data-notify');const l=notifyList();const i=l.indexOf(sl);if(i<0)l.push(sl);else l.splice(i,1);try{localStorage.setItem('bunyan.notify',JSON.stringify(l))}catch(_){}const on=l.includes(sl);t.classList.toggle('is-on',on);t.setAttribute('aria-pressed',on?'true':'false');t.textContent=on?'✓ هنبّهك هنا':'نبّهني عند التوفّر';return}
+ if(t.hasAttribute('data-notify')){const sl=t.getAttribute('data-notify');const l=notifyList();const i=l.indexOf(sl);if(i<0)l.push(sl);else l.splice(i,1);try{localStorage.setItem('bunyan.notify',JSON.stringify(l))}catch(_){}const on=l.includes(sl);t.classList.toggle('is-on',on);t.setAttribute('aria-pressed',on?'true':'false');t.textContent=on?'✓ سننبّهك هنا':'نبّهني عند التوفّر';return}
  if(t.hasAttribute('data-libtab')){const k=t.getAttribute('data-libtab');applyLibTab(k);try{history.pushState({tab:k},'','?tab='+k)}catch{}return}
  if(t.hasAttribute('data-range')){window.__statsRange=Number(t.getAttribute('data-range'));renderStats();return}
   if(t.hasAttribute('data-set-goal'))modal('هدف القراءة الشهري','<label>عدد الدقائق<input id="goal-value" class="form-input" type="number" min="1" max="100000" value="'+state.goal+'"></label>','<button class="button-primary" data-save-goal>حفظ الهدف</button><button class="button-quiet" data-cancel-modal>إلغاء</button>');
