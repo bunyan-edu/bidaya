@@ -265,9 +265,48 @@ function openFilterSheet(){
     };
   });
 }
+const FATIHA=["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"];
+function fatihaOpen(force){
+  if(!force && sessionStorage.getItem('bunyan.fatiha')==='1')return;
+  if(document.getElementById('fatiha-overlay'))return;
+  const cta=(page==='library'||page==='static')?'ادخل للمكتبة':'تابع القراءة';
+  const host=document.createElement('div');
+  host.innerHTML=`<div class="fatiha-overlay" id="fatiha-overlay" role="dialog" aria-modal="true" aria-labelledby="fatiha-title" aria-describedby="fatiha-dedication">
+    <div class="fatiha-frame" role="document">
+      ${ornDivider('fatiha-orn')}
+      <h2 id="fatiha-title" class="fatiha-title">سورة الفاتحة</h2>
+      <div class="fatiha-text">${FATIHA.map((v,i)=>`<p class="fatiha-ayah"><span class="fatiha-words">${esc(v)}</span><span class="fatiha-num" aria-hidden="true">${arabic(i+1)}</span></p>`).join('')}</div>
+      <p class="fatiha-dedication" id="fatiha-dedication">برجاء قراءة سورة الفاتحة على روح أمي</p>
+      <button class="button-primary fatiha-cta" type="button" data-fatiha-close>${cta}</button>
+    </div></div>`;
+  const ov=host.firstElementChild;document.body.appendChild(ov);
+  document.body.classList.add('fatiha-on');
+  const btn=ov.querySelector('[data-fatiha-close]');
+  const lastFocus=document.activeElement;
+  const close=()=>{try{sessionStorage.setItem('bunyan.fatiha','1')}catch(_){}ov.remove();document.body.classList.remove('fatiha-on');document.removeEventListener('keydown',key,true);if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(_){}};
+  const key=e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
+    if(e.key!=='Tab')return;
+    e.preventDefault();btn.focus();
+  };
+  document.addEventListener('keydown',key,true);
+  btn.addEventListener('click',close);
+  setTimeout(()=>btn.focus(),60);
+}
+function mountFatiha(){
+  const f=document.querySelector('.site-footer');
+  if(f&&!f.querySelector('[data-fatiha-open]')){
+    const b=document.createElement('button');
+    b.type='button';b.className='footer-fatiha';b.setAttribute('data-fatiha-open','');b.textContent='الفاتحة';
+    b.addEventListener('click',()=>fatihaOpen(true));
+    f.appendChild(b);
+  }
+  if(!window.__fatihaDelegate){window.__fatihaDelegate=1;document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fatiha-open]');if(t)fatihaOpen(true)})}
+  fatihaOpen(false);
+}
 function setNav(){shellSidebar();shellHeader();shellTabbar();try{syncThemeLabels()}catch(e){}}
 async function init(){ensureIcons();ensureOrn();
- setNav();applySettings();if(page==='static'){setupSearch();return}skeleton();
+ setNav();applySettings();try{mountFatiha()}catch(e){}if(page==='static'){setupSearch();return}skeleton();
  try{catalog=(await (await fetch(base+'books.json',{cache:'no-cache'})).json()).books||[]}catch{catalog=[]}
  if(new URLSearchParams(location.search).get('sample')==='0')catalog=catalog.filter(b=>!b.sample)
  setNav();
