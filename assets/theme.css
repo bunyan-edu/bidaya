@@ -120,6 +120,14 @@ body{
 .book-card,.bento-card,.stat-card{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
 .book-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--primary) 30%,var(--border))}
 
+.stats-grid .stat-feature{
+  background:linear-gradient(158deg,var(--primary),var(--primary-hover) 52%,#221A5E);
+  border-color:transparent;color:#fff;
+  box-shadow:0 18px 40px -22px rgba(91,75,214,.55);
+}
+.stats-grid .stat-feature .big-number small,.stats-grid .stat-feature p{color:rgba(255,255,255,.84)}
+.stats-grid .stat-feature .eyebrow{color:rgba(255,255,255,.92)}
+.stats-grid .stat-feature .ico-circle{background:rgba(255,255,255,.18);color:#fff}
 /* أرقام الإحصاء ملوّنة */
 .stat-card{position:relative;overflow:hidden}
 
@@ -393,7 +401,7 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
 .hero-progress .hero-progress-label{font-size:var(--fs-micro);letter-spacing:.04em;color:rgba(255,255,255,.72);margin:0}
 .hero-progress .hero-progress-label span:first-child{color:#fff;font-weight:700}
 .hero-progress .hero-track{height:3px;margin-top:9px;background:rgba(255,255,255,.16)}
-.hero-progress .hero-track span{background:linear-gradient(to left,#fbbf24,#f59e0b);box-shadow:0 0 12px rgba(251,191,36,.45)}
+.hero-progress .hero-track span{background:linear-gradient(to left,var(--primary),#7C3AED);box-shadow:0 0 12px rgba(79,70,229,.45)}
 
 /* 3. سبريد الكتاب: العمود الأيمن موزّع على كامل الارتفاع، مفيش فراغ تحت الأزرار */
 .book-hero-copy{display:flex;flex-direction:column;justify-content:space-between;gap:0;padding-bottom:26px}
@@ -464,7 +472,6 @@ body[data-page="reader"] .audio-word{display:inline;line-height:inherit;padding:
   .fav svg{width:14px;height:14px}
   .book-lang{font-size:var(--fs-micro);padding:2px 7px}
 }
-@media (max-width:767px){.book-grid .book-card{grid-column:auto!important}}
 
 /* الكروت على الموبايل: شبكة كتابين فعليًا (القاعدة القديمة كانت flex عمود) */
 @media (max-width:767px){
@@ -919,3 +926,109 @@ body.sheet-open{overflow:hidden}
 
 /* سطر المصدر: شريط ثابت أسفل صورة السبريد (لا يغطي الغلاف) */
 .book-hero-cover .sp-credit{position:absolute;inset:auto 0 0 0;display:block;margin:0;max-width:none;border-radius:0;padding:6px 10px;background:rgba(8,10,16,.82);color:rgba(255,255,255,.9)!important;font-size:var(--fs-micro);line-height:1.45;text-align:center;z-index:2}
+
+/* ===== ترتيب الرئيسية الجديد: البطل أولًا ثم الكتالوج ثم قريبًا ثم بلوكات المجلة ===== */
+body[data-page="library"] #app>.lib-head{order:0}
+body[data-page="library"] #app>#shelf{order:1}
+body[data-page="library"] #app>#soon{order:2}
+body[data-page="library"] #app>.home-rail{order:3}
+body[data-page="library"] #app>.book-grid{order:1}
+
+/* ===== الرئيسية: عنوان البطل بحجم مرن ===== */
+body[data-page="library"] #app>.lib-head h1{font-size:clamp(28px,7vw,48px);line-height:1.2;margin:0 0 10px}
+@media(max-width:420px){body[data-page="library"] #app>.lib-head h1{font-size:clamp(26px,7.6vw,34px)}}
+
+/* item 15: letter-spacing must be zero across Arabic text (it breaks joining) */
+html[lang="ar"] :where(h1,h2,h3,h4,h5,h6,p,span,a,button,li,strong,small,label,input,textarea,figcaption,time,em,b){letter-spacing:normal!important}
+/* item 13: 16px minimum on inputs prevents iOS auto-zoom */
+@media(max-width:720px){
+  input,select,textarea,.lib-search input,#lib-q,.search-field input{font-size:16px!important}
+}
+
+/* ===== تمريرة الأيقونات: عائلة واحدة (Lucide)، ثلاثة مقاسات، حاوية لمس ٤٤ ===== */
+:root{--ico-sm:18px;--ico-md:20px;--ico-lg:24px;--ico-stroke:1.75;--hit:44px}
+/* الأساس: المقاس المتوسط، الوزن موحّد، والمحاذاة على منتصف ارتفاع الكاب لا على خط القاعدة */
+svg.icon,.icon{
+  width:var(--ico-md);height:var(--ico-md);flex:0 0 var(--ico-md);
+  fill:none;stroke:currentColor;stroke-width:var(--ico-stroke);
+  stroke-linecap:round;stroke-linejoin:round;
+  vertical-align:-0.125em;overflow:visible}
+/* المقاس الصغير: داخل الأزرار والنصوص والأشرطة المضغوطة */
+.button-primary .icon,.button-secondary .icon,.button-quiet .icon,.icon-button .icon,
+.dock-btn .icon,.chip .icon,.pill .icon,.segmented .icon,
+.rail-ico .icon,.mini-row .icon,.feat-card .icon,.card-meta .icon,
+.bookmark-mini .icon,.lib-search .icon,.search-field .icon,.toolbar .icon,
+.reader-bar .icon,.bookmark-row .icon,.hl-row .icon{width:var(--ico-sm);height:var(--ico-sm);flex:0 0 var(--ico-sm)}
+/* المقاس الكبير: الشريط العلوي، شريط التبويب، وزر التشغيل الأساسي */
+.app-header .icon,.tabbar .icon,.tab-item .icon,.dock-play .icon,
+.empty-state .icon,.state-ico .icon{width:var(--ico-lg);height:var(--ico-lg);flex:0 0 var(--ico-lg)}
+/* الدائرة الملوّنة تحتفظ بمقاس متوسط */
+.ico-circle .icon{width:var(--ico-md);height:var(--ico-md);stroke-width:var(--ico-stroke)}
+/* الحالة النشطة: نفس الوزن، تمييز باللون والتعبئة فقط */
+.tab-item.active .icon{stroke-width:var(--ico-stroke);fill:currentColor;fill-opacity:.16}
+/* حاوية اللمس: ٤٤×٤٤ دائمًا، حتى لو كان الصندوق المرئي أصغر */
+.icon-button{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:12px}
+.icon-button::after{content:"";position:absolute;top:50%;left:50%;width:var(--hit);height:var(--hit);transform:translate(-50%,-50%);border-radius:inherit}
+.header-actions .icon-button,.header-actions .avatar{width:40px;height:40px}
+
+/* مراجعة الصفحات: كروت أرقام صفحة الكتاب بلون واحد (انضباط اللون) */
+.book-stats .stat-pill,.book-stats .stat-pill.stat-pill{
+  background:var(--card-solid);border:1px solid var(--border-strong);border-radius:14px}
+.book-stats .stat-pill:nth-child(2),.book-stats .stat-pill:nth-child(3){
+  background:var(--card-solid);border-color:var(--border-strong)}
+.book-stats .stat-pill strong{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:var(--primary);font-weight:800}
+.book-stats .stat-pill span,.book-stats .stat-pill small{color:var(--muted);font-weight:500}
+@media(max-width:640px){
+  .about-card{flex-direction:column;gap:8px;padding:16px}
+  .about-card h2{font-size:var(--fs-body);margin:0}
+  .about-card p{font-size:var(--fs-sm)}
+  .about-card a.button-quiet,.about-card a.button-secondary{width:100%;justify-content:center;white-space:normal;min-height:44px}
+}
+
+/* مراجعة الصفحات: قائمة المصادر — بادئة عربية، بلا تمديد، وفواصل مرتبة */
+.credits-list{list-style:none;padding:0;margin:14px 0 0;text-align:start;text-wrap:pretty}
+.credits-list li{position:relative;padding-block:11px;padding-inline-start:18px;border-bottom:1px solid var(--border);line-height:1.95;font-size:var(--fs-sm);color:var(--muted)}
+.credits-list li:last-child{border-bottom:0}
+.credits-list li::before{content:"";position:absolute;inset-inline-start:0;top:1.15em;width:6px;height:6px;border-radius:50%;background:var(--primary);opacity:.55}
+.credits-list li b{color:var(--text-strong);font-weight:600}
+.credits-list li a{color:var(--primary);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--primary) 30%,transparent);white-space:nowrap}
+.credits-list li{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:baseline}
+.credits-list li b{flex:0 0 100%;margin-bottom:2px}
+.credits-list .cred-meta{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:baseline}
+.credits-list .cred-sep{color:var(--muted-2);opacity:.45;font-weight:700}
+.credits-list li bdi{font-style:normal}
+
+/* محور ٣: الهيرو على الشاشات الكبيرة — لا فراغ يسار النص */
+.book-hero .book-source{max-width:none}
+@media (min-width:1500px){
+  .book-hero{grid-template-columns:minmax(0,1fr) 280px}
+  .book-hero-cover{min-height:380px}
+}
+/* محور ٣: رأس المكتبة على الشاشات الكبيرة — عنوان أكبر ومسافات مرتّبة بدون تقطيع الصفوف */
+@media (min-width:1200px){
+  .lib-head-top{align-items:baseline;gap:16px}
+  .lib-head h1{font-size:clamp(38px,3.2vw,54px)}
+}
+@media (min-width:1200px){
+  .shelf-head{justify-content:flex-start;gap:14px;align-items:baseline}
+  .shelf-head .eyebrow{order:0}
+  .shelf-count{margin-inline-start:6px}
+}
+
+/* الحالات الفارغة والموبايل: كروت الأهداف على ٣٩٠ — الأيقونة والعنوان فوق، والحلقة أصغر */
+@media (max-width:600px){
+  .goal-card{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:14px}
+  .goal-card>.ico-circle{grid-column:1;grid-row:1;width:34px;height:34px;font-size:var(--fs-caption)}
+  .goal-card>.eyebrow{grid-column:2;grid-row:1;margin:0;font-size:var(--fs-caption)}
+  .goal-card .goal-flex{grid-column:1/-1;grid-row:2;gap:14px;align-items:center;justify-content:flex-start}
+  .goal-card .goal-flex>div{flex:1;text-align:start}
+  .goal-card .goal-flex .ring{width:96px;height:96px;flex:0 0 auto}
+  .goal-card .big-number{font-size:var(--fs-h2);margin:0 0 4px}
+  .goal-card .goal-edit{display:flex;align-items:center;gap:8px}
+  .goal-card .goal-edit input{width:74px;min-height:36px}
+}
+/* شريط أقسام مكتبتي: تدرّج خفيف يدل على إمكانية السحب */
+@media (max-width:600px){
+  .lib-seg{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,#000 94%,transparent);mask-image:linear-gradient(to left,#000 94%,transparent)}
+  .lib-seg::-webkit-scrollbar{display:none}
+}

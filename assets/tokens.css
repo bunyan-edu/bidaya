@@ -28,10 +28,13 @@
   /* النص */
   --text:#2A2521;
   --text-strong:#17130F;
-  --muted:#6B6259;
-  --muted-2:#8A8076;
+  --muted:#5B5348;
+  --muted-2:#6E655B;
   /* اللون الأساسي */
   --accent:#A9834B;
+  --primary:#5B4BD6;
+  --primary-hover:#4A3CC0;
+  --primary-soft:rgba(91,75,214,.12);
   --accent-hover:#8F6C3A;
   --accent-soft:rgba(169,131,75,.14);
   --accent-ink:#8F6C3A;
@@ -49,8 +52,8 @@
   --fs-h3:1.0625rem;    /* 17 */
   --fs-body:1rem;       /* 16 */
   --fs-sm:0.875rem;     /* 14 */
-  --fs-caption:0.8125rem; /* 13 */
-  --fs-micro:0.6875rem;   /* 11 */
+  --fs-caption:0.875rem;  /* 14 */
+  --fs-micro:0.75rem;     /* 12 */
   --lh-display:1.12;--lh-h1:1.22;--lh-h2:1.32;--lh-h3:1.45;
   --lh-body:1.75;--lh-sm:1.6;--lh-caption:1.55;--lh-micro:1.45;
   --w-regular:400;--w-medium:500;--w-bold:700;
@@ -60,7 +63,7 @@
   /* المقاسات */
   --r-xl:24px;--r-lg:16px;--r-md:12px;--r-sm:8px;
   --sidebar:288px;
-  --reader-size:19px;--reader-leading:1.95;
+  --reader-size:clamp(19px,5.2vw,24px);--reader-leading:1.95;
   /* الظلال */
   --shadow:0 4px 20px -2px rgba(0,0,0,.05),0 0 3px rgba(0,0,0,.04);
   --shadow-lg:0 18px 40px -12px rgba(15,23,42,.18);
@@ -80,7 +83,7 @@ body[data-theme="night"]{
   --text:#e2e8f0;
   --text-strong:#f8fafc;
   --muted:#94a3b8;
-  --muted-2:#64748b;
+  --muted-2:#7C8AA0;
   --accent:#C9A063;
   --accent-hover:#B08A50;
   --accent-soft:rgba(201,160,99,.18);
@@ -90,11 +93,11 @@ body[data-theme="night"]{
 }
 body[data-theme="sepia"]{
   color-scheme:light;
-  --bg:#f3ece0;
+  --bg:#efe0c6;
   --card:rgba(255,252,246,.82);
   --card-solid:#fffaf2;
   --card-soft:rgba(255,252,246,.6);
-  --panel:#f8f1e5;
+  --panel:#f7ecd8;
   --input-bg:rgba(246,238,220,.9);
   --border:rgba(226,212,188,.85);
   --border-strong:rgba(214,196,166,.9);
