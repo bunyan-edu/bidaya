@@ -3,7 +3,7 @@ export const SCHEMA_VERSION = 2;
 export const K = 'bunyan-library-v2';
 const LEGACY = ['bunyan-library-v1'];
 
-export const blank = () => ({status:{},favorites:[],collections:[],progress:{},bookmarks:[],highlights:[],sessions:{},chapterDone:{},goal:30,settings:{theme:'day',size:1.1875,leading:1.95,columns:1},completed:[],positions:{},recent:[],goals:{day:10,week:5,month:1},bestStreak:0,readChapters:{},schema:SCHEMA_VERSION});
+export const blank = () => ({status:{},favorites:[],collections:[],progress:{},bookmarks:[],highlights:[],sessions:{},chapterDone:{},goal:30,settings:{theme:'day',size:1.1875,leading:1.95,columns:1,hlMode:false,hlColor:'gold'},completed:[],positions:{},recent:[],goals:{day:10,week:5,month:1},bestStreak:0,readChapters:{},schema:SCHEMA_VERSION});
 
 export function ensure(s){
   const d = blank();
