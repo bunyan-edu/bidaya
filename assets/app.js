@@ -357,12 +357,12 @@ async function renderHome(){let app=$('#app');
    <div class="lib-tabs" role="group" aria-label="أقسام المكتبة">${ornDivider('lib-head-div')}<button class="lib-tab active" data-cat="" aria-pressed="true">الكل <i>(${arabic(catalog.length)})</i></button>${cats.map(c=>`<button class="lib-tab" data-cat="${esc(c)}" aria-pressed="false">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}</div>
  </section>
  <section class="shelf-block" id="shelf">
-   <div class="shelf-head"><div><span class="eyebrow">الآن</span><h2>متاح للقراءة</h2></div><span class="shelf-count">${arabic(ready.length)} ${ready.length===1?'كتاب':'كتب'}</span></div>
+   <div class="shelf-head"><div><span class="eyebrow">الآن</span><h2>متاح للقراءة</h2></div><span class="shelf-count">${bookCount(ready.length)}</span></div>
    <div class="book-grid">${ready.map(bookCard).join('')}</div>
    <p class="empty-state lib-empty" hidden>لا توجد كتب مطابقة لهذا البحث.</p>
  </section>
  <section class="shelf-block" id="soon">
-   <div class="shelf-head"><div><span class="eyebrow">قريبًا</span><h2>كتب قيد الإعداد</h2></div><span class="shelf-count">${arabic(soon.length)} كتابًا</span></div>
+   <div class="shelf-head"><div><span class="eyebrow">قريبًا</span><h2>كتب قيد الإعداد</h2></div><span class="shelf-count">${bookCount(soon.length)}</span></div>
    <p class="shelf-note">هذه الكتب معروضة بأغلفة الطبعات الأصلية، ونصوصها تُحرَّر وتُشرح الآن. تُفتح للقراءة أولًا بأول.</p>
    <div class="soon-list">${soon.map(b=>`<a class="soon-row" href="${bookUrl(b.slug)}"><span class="soon-cover">${cover(b)}</span><span class="soon-copy"><strong>${esc(b.title)}</strong><small>${esc(b.author)} · ${esc(b.category)} · ${arabic(b.chapterCount||0)} فصلًا</small></span><span class="soon-chip">قيد الإعداد</span></a>`).join('')}</div>
  </section>
@@ -389,12 +389,12 @@ async function renderHome(){let app=$('#app');
  const q=$('#lib-q');
  if(q){q.addEventListener('input',()=>{const v=q.value.trim();let n=0;document.querySelectorAll('.book-card').forEach(c=>{const hit=!v||(c.dataset.title||'').includes(v);c.style.display=hit?'':'none';if(hit)n++});const empty=$('.lib-empty');if(empty)empty.hidden=n>0;document.querySelectorAll('.soon-row').forEach(r=>{r.style.display=!v||(r.textContent||'').includes(v)?'':'none'})})}
  setupSearch();}
+function bookCount(n){return n===1?'كتاب واحد':n===2?'كتابان':n<=10?arabic(n)+' كتب':arabic(n)+' كتابًا'}
 function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
    ${ornCorner('card-orn')}<div class="card-top-row"><button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>${b.sample?'<span class="card-badge sample">نموذج</span>':'<span class="card-badge live">متاح للقراءة</span>'}</div>
    <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
-   ${pct>0?`<span class="card-progress" data-p="${arabic(pct)}" title="تقدم القراءة ${arabic(pct)}%" aria-label="تقدم القراءة ${arabic(pct)}%"></span>`:''}
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
-     <div class="card-meta"><span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
+     <div class="card-meta">${pct>0?`<span class="card-progress" data-p="${arabic(pct)}" title="تقدم القراءة ${arabic(pct)}%" aria-label="تقدم القراءة ${arabic(pct)}%"></span>`:''}<span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
      <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?notifyBtn(b.slug):`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
    </div>
 </article>`}

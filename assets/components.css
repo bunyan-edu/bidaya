@@ -164,7 +164,7 @@ body[data-theme="night"] .book-lang{background:rgba(255,255,255,.1);color:#cbd5e
 .card-meta span{padding:2px 8px;border-radius:var(--radius-sm);background:var(--input-bg)}
 .card-actions{display:flex;align-items:center;gap:6px;margin-top:6px}
 .card-actions .button-primary,.card-actions .button-quiet{min-height:30px;padding:5px 11px;font-size:var(--fs-micro);border-radius:10px}
-.card-progress{position:absolute;top:14px;left:14px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--card-solid) 92%,transparent);border:1px solid var(--border);backdrop-filter:blur(6px);font-family:var(--ui);font-size:11px;font-weight:700;color:var(--accent-ink);line-height:1.5}
+.card-progress{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);font-family:var(--ui);font-size:var(--fs-micro);font-weight:700;color:var(--accent-ink);line-height:1.5;white-space:nowrap}
 .card-progress::after{content:attr(data-p) "% مقروء"}
 .continue-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:var(--radius-lg);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
 .continue-card small{display:block;color:var(--muted);font-size:var(--fs-micro)}
