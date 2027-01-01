@@ -389,7 +389,7 @@ async function renderHome(){let app=$('#app');
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,notes=(state.highlights||[]).length;
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
  const lastRead=catalog.find(b=>state.progress[b.slug]);
- const pct=Math.round((done/Math.max(1,catalog.length))*100);
+ const readyN=Math.max(1,catalog.filter(b=>!b.sample).length);const pct=Math.round((done/readyN)*100);
  const audioBooks=catalog.filter(b=>b.audio&&b.audio.availableSegments>0).slice(0,3);
  const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
  const first=ready[0]||catalog[0];
@@ -421,14 +421,14 @@ async function renderHome(){let app=$('#app');
      <div class="rail-issue-top"><span class="eyebrow">العدد</span><h2>العدد الأول من مجلة بنيان</h2></div>
      <p class="rail-issue-copy">العدد الأول يفتح مكتبة بنيان: كتب محققة، وشروح ميسّرة، ولطائف تُقرأ في دقائق.</p>
      <div class="rail-bar"><span style="width:${pct}%"></span></div>
-     <div class="rail-bar-label"><span>من المكتبة مقروء</span><b>${arabic(pct)}%</b></div>
-     <div class="rail-mini"><span>${arabic(done)} كتب مكتملة</span><span>${arabic(Math.round(mins/60))} ساعة قراءة</span></div>
+     <div class="rail-bar-label"><span>اكتمل من الكتب المتاحة</span><b>${arabic(pct)}%</b></div>
+     <div class="rail-mini"><span>${doneCount(done)}</span><span>${arabic(Math.round(mins/60))} ساعة قراءة</span></div>
    </section>
    <section class="rail-card rail-figures">
      <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('book')}</span><span class="rail-row-label">كتب مكتملة</span><b>${arabic(done)}</b></a>
      <a class="rail-row" href="./statistics.html"><span class="rail-ico">${ico('clock')}</span><span class="rail-row-label">ساعات القراءة</span><b>${arabic(Math.round(mins/60))} ساعة</b></a>
      <a class="rail-row" href="./highlights.html"><span class="rail-ico">${ico('pencil')}</span><span class="rail-row-label">الملاحظات والشروح</span><b>${arabic(notes)}</b></a>
-     <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('rotate_ccw')}</span><span class="rail-row-label">${lastRead?'آخر ما قرأت: '+esc(lastRead.title):'لم تبدأ كتابًا بعد'}</span><b>${arabic(pct)}%</b></a>
+     <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('rotate_ccw')}</span><span class="rail-row-label">${lastRead?'آخر ما قرأت: '+esc(lastRead.title):'لم تبدأ كتابًا بعد'}</span><b>${arabic(Math.round(((state.progress[lastRead?.slug]||{}).progress)||0))}%</b></a>
    </section>
    <section class="rail-card rail-audio">
      <h3>أحدث الشروح الصوتية</h3>
@@ -461,9 +461,10 @@ function applyLibFilter(){
   const empty=$('#lib-empty');if(empty)empty.hidden=(rHit.length+sHit.length)>0;
   const note=document.querySelector('.shelf-note');if(note)note.hidden=sHit.length===0;
 }
+function doneCount(n){return n===0?'لا كتاب مكتمل':n===1?'كتاب واحد مكتمل':n===2?'كتابان مكتملان':n<=10?arabic(n)+' كتب مكتملة':arabic(n)+' كتابًا مكتملًا'}
 function bookCount(n){return n===1?'كتاب واحد':n===2?'كتابان':n<=10?arabic(n)+' كتب':arabic(n)+' كتابًا'}
 function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-slug="${esc(b.slug)}" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
-   ${ornCorner('card-orn')}<div class="card-top-row"><button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>${b.sample?'<span class="card-badge sample">نموذج</span>':'<span class="card-badge live">متاح للقراءة</span>'}</div>
+   ${ornCorner('card-orn')}<div class="card-top-row"><button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>${b.sample?'<span class="card-badge sample">قيد الإعداد</span>':'<span class="card-badge live">متاح للقراءة</span>'}</div>
    <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
      <div class="card-meta">${pct>0?`<span class="card-progress" data-p="${arabic(pct)}" title="تقدم القراءة ${arabic(pct)}%" aria-label="تقدم القراءة ${arabic(pct)}%"></span>`:''}<span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
@@ -477,7 +478,7 @@ function bookPanels(b){
  const bms=(state.bookmarks||[]).filter(x=>x.book===b.slug);
  const chs=b.chapters||[];
  const chapters=chs.length?`<section class="section-heading"><div><span class="eyebrow">محتويات الكتاب</span><h2>الفصول</h2></div><span class="topic-tag">${arabic(chs.length)} فصلًا</span></section><div class="toc-list">${chs.map((c,i)=>`<a class="toc-item" href="${readUrl(b.slug)}#${encodeURIComponent(c.id)}"><span class="toc-number">${arabic(i+1)}</span><span class="toc-copy"><strong>${esc(c.title)}</strong><small>${esc(c.partTitle||'')}</small></span></a>`).join('')}</div>`
- :`<section class="mb-6"><div class="bento-card soon-card"><span class="ico-circle gold">${ico('book')}</span><div><h2>الشرح قيد الإعداد</h2><p>هذا عنوان نموذجي لعرض شكل المكتبة فقط، ولم يُنشر له شرح بعد. الكتاب الحقيقي المتاح الآن هو «${esc((catalog.find(x=>!x.sample)||{}).title||'بداية الهداية')}».</p><a class="button-primary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">${ico('book')}افتح الكتاب المتاح</a></div></div></section>`;
+ :`<section class="mb-6"><div class="bento-card soon-card"><span class="ico-circle gold">${ico('book')}</span><div><h2>الشرح قيد الإعداد</h2><p>هذا العنوان قيد الإعداد: غلافه وبياناته معروضة، ونصّه المشروح لم يُنشر بعد. الكتاب الحقيقي المتاح الآن هو «${esc((catalog.find(x=>!x.sample)||{}).title||'بداية الهداية')}».</p><a class="button-primary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">${ico('book')}افتح الكتاب المتاح</a></div></div></section>`;
  const related=`<section class="section-heading"><div><span class="eyebrow">اقتراحات</span><h2>كتب ذات صلة</h2></div></section><div class="book-grid">${catalog.filter(x=>x.slug!==slug).slice(0,4).map(bookCard).join('')||'<p class="empty-state">لا توجد كتب أخرى بعد.</p>'}</div>`;
  const about=`<section class="about-card book-about"><h2>عن الكتاب</h2><p>${esc(b.description||'')}</p><dl class="about-list"><div><dt>المؤلف</dt><dd>${esc(b.author||'—')}</dd></div><div><dt>القسم</dt><dd>${esc(b.category||'—')}</dd></div><div><dt>الفصول</dt><dd>${arabic(b.chapterCount||0)}</dd></div><div><dt>الكلمات</dt><dd>${arabic(b.wordCount||0)}</dd></div><div><dt>مدة الاستماع</dt><dd>${arabic(b.estimatedListenMinutes||0)} دقيقة</dd></div></dl><p class="book-source">شرح وتيسير من إعداد بنيان، والنص الأصلي لـ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}.</p></section>`;
  const marksPanel=(marks.length||bms.length)
