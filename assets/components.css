@@ -1458,3 +1458,8 @@ body[data-theme="night"] .app-header{background:#12151C!important;border-bottom-
 body[data-page="reader"] .reader-bar{background:var(--bg);backdrop-filter:blur(8px)}
 .reader-chapter{scroll-margin-top:150px}
 @media (max-width:720px){.reader-chapter{scroll-margin-top:120px}}
+
+/* --- P0-8: زر حذف العلامة منفصل عن رابط البطاقة --- */
+.recent-row-wrap{display:flex;align-items:center;gap:8px}
+.recent-row-wrap .recent-row{flex:1 1 auto;min-width:0}
+.recent-row-wrap .bm-del{flex:0 0 auto;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:12px}
