@@ -1334,3 +1334,56 @@ body.dock-open[data-page="reader"] .reader-content{padding-bottom:calc(150px + e
 .audio-dock .dock-speed,.audio-dock .dock-time,.dock-state{unicode-bidi:isolate}
 .audio-dock .dock-speed{direction:ltr}
 .audio-dock .dock-time{direction:ltr}
+
+/* زرار الوضع الواحد على الموبايل: يلف نهاري→ليلي→سيبيا بأيقونة بتتبدّل */
+.theme-cycle{display:none}
+@media (max-width:1023px){
+  body[data-page="reader"] .reader-toolbar .toolbar-group:has([data-theme]) [data-theme]{display:none}
+  body[data-page="reader"] .reader-toolbar .theme-cycle{display:inline-flex;align-items:center;justify-content:center}
+}
+
+/* ============================================================
+   طقم أيقونات واحد للقارئ: بدون إطار ولا خلفية (قاعدة المستخدم)
+   مساحة اللمس ٤٤px تفضل، والحالة النشطة بلون الهوية مش مربع
+   ============================================================ */
+body[data-page="reader"] .reader-toolbar button{
+  background:transparent!important;border:0!important;border-radius:12px!important;
+  color:var(--text);box-shadow:none!important;
+}
+body[data-page="reader"] .reader-toolbar button svg{
+  width:22px;height:22px;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+}
+body[data-page="reader"] .reader-toolbar button[aria-pressed="true"]{
+  background:transparent!important;color:var(--accent-ink)!important;
+}
+body[data-page="reader"] .reader-toolbar button[aria-pressed="true"] svg{stroke:currentColor}
+body[data-page="reader"] .reader-toolbar button:active{background:var(--accent-soft)!important}
+body[data-page="reader"] .reader-toolbar button:hover{color:var(--accent-ink)}
+@media (hover:hover){body[data-page="reader"] .reader-toolbar button:hover{background:transparent!important}}
+
+/* نفس المعالجة لأزرار الفقرة والعلامة المرجعية */
+body[data-page="reader"] .paragraph-play{
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted-2);
+}
+body[data-page="reader"] .paragraph-play:not(.is-pending){color:var(--accent-ink)}
+body[data-page="reader"] .paragraph-play svg{width:20px;height:20px;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+body[data-page="reader"] .bookmark-mini{
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted-2);
+}
+body[data-page="reader"] .bookmark-mini[aria-pressed="true"]{color:var(--accent-ink)}
+body[data-page="reader"] .bookmark-mini svg{width:20px;height:20px;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* أزرار المشغّل بدون إطارات */
+.audio-dock .dock-btn,.audio-dock .dock-close{background:transparent!important;border:0!important}
+.audio-dock .dock-speed{background:transparent!important;border:1px solid transparent!important;color:var(--text)}
+.audio-dock .dock-speed:hover{border-color:var(--border)!important}
+.audio-dock .dock-cancel-sleep{border:0!important;background:transparent!important;color:var(--muted)}
+
+/* زرار الوضع بيلوّن بلون الهوية لأنه بيعكس الحالة الحالية */
+body[data-page="reader"] .reader-toolbar .theme-cycle{color:var(--accent-ink)!important}
+body[data-page="reader"] .reader-toolbar .theme-cycle svg{stroke:currentColor}
+/* مسافات موحّدة بين كل أزرار الشريط */
+@media (max-width:1023px){
+  body[data-page="reader"] .reader-toolbar{gap:2px!important;justify-content:space-between}
+  body[data-page="reader"] .reader-toolbar .toolbar-group,
+  body[data-page="reader"] .reader-toolbar .reader-controls{gap:2px!important}
+}
