@@ -1,5 +1,5 @@
 /* مكتبة بنيان — عامل الخدمة (service worker) */
-const V = 'f405e6bb6f';
+const V = 'b5e789dfe4';
 const CACHE = 'bunyan-' + V;
 const SHELL = [
   './', './index.html', './offline.html', './books.json',

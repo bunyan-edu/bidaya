@@ -1442,3 +1442,12 @@ body[data-theme="night"] .fatiha-cta:focus-visible{outline-color:#D9BD86}
 .review-card strong{display:block;font-family:var(--ui);font-size:var(--fs-sm);color:var(--accent-ink);margin-bottom:4px}
 .review-card p{margin:0 0 4px;font-size:var(--fs-sm);line-height:1.85;color:var(--text)}
 .review-card .review-meta{margin:0;font-size:var(--fs-micro);color:var(--muted)}
+
+/* P2-10: tooltip للأيقونات القريبة (إغلاق المشغل / إغلاق الشيت / خروج التركيز) */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);
+  background:var(--text-strong);color:var(--card-solid);font-family:var(--ui);font-size:11px;line-height:1.6;white-space:nowrap;
+  padding:3px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;z-index:60}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (hover:none){[data-tip]::after{display:none}}
+@media (prefers-reduced-motion:reduce){[data-tip]::after{transition:none}}
