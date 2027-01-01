@@ -1329,3 +1329,8 @@ body[data-theme="night"] .dock-speed.on{color:#171310}
 /* المشغّل مفتوح: مساحة تحت النص عشان آخر سطر مايتحجبش تحته */
 body.dock-open[data-page="reader"] .reader-content{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 @media (max-width:767px){body.dock-open[data-page="reader"] .reader-content{padding-bottom:calc(130px + env(safe-area-inset-bottom))}}
+
+/* الأرقام في المشغّل معزولة اتجاهيًا عشان تظهر بالترتيب الصحيح */
+.audio-dock .dock-speed,.audio-dock .dock-time,.dock-state{unicode-bidi:isolate}
+.audio-dock .dock-speed{direction:ltr}
+.audio-dock .dock-time{direction:ltr}
