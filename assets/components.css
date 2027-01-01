@@ -1470,3 +1470,12 @@ body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1
 .reader-audio-note{display:flex;align-items:center;gap:10px}
 .reader-audio-note .note-x{margin-inline-start:auto;min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
 .reader-audio-note .note-x:hover{color:var(--text)}
+
+/* --- P1-12: شريط أدوات الديسكتوب أوضح: خط ١٤ بكسل وفواصل بين المجموعات --- */
+@media (min-width:1024px){
+  body[data-page="reader"] .toolbar-group button{font-size:14px;padding:0 10px}
+  body[data-page="reader"] .toolbar-group{background:transparent;border-color:transparent;border-inline-end:1px solid var(--border);border-radius:0;padding-inline-end:8px;margin-inline-end:2px}
+  body[data-page="reader"] .toolbar-group:last-of-type{border-inline-end:0}
+  body[data-page="reader"] .rt-readout,body[data-page="reader"] .rt-reset{font-size:14px}
+  body[data-page="reader"] .reader-toolbar{flex-wrap:nowrap}
+}
