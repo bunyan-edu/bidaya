@@ -1032,3 +1032,38 @@ svg.icon,.icon{
   .lib-seg{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,#000 94%,transparent);mask-image:linear-gradient(to left,#000 94%,transparent)}
   .lib-seg::-webkit-scrollbar{display:none}
 }
+
+/* ============================================================
+   P1-16 (جولة القياس) — تباين النص إلى WCAG AA مقيسًا رقميًا
+   --on-primary: نص فوق --primary   |   --on-accent: نص فوق --accent
+   كل قيمة اختيرت بنسبة محسوبة، والقياس موثّق في READER-NOTES.md
+   ============================================================ */
+:root{--on-primary:#FFFFFF;--on-accent:#FFFFFF}
+body[data-theme="night"]{--on-primary:#10131A;--on-accent:#10131A}
+body[data-theme="sepia"]{--on-primary:#FFFFFF;--on-accent:#241E18}
+
+/* نص فوق خلفية الأكسنت */
+.sidebar-cta,.skip-to-text,.dock-play,
+.toolbar-group button[aria-pressed="true"],
+.segmented.primary button[aria-pressed="true"]{color:var(--on-accent)}
+.dock-play svg{stroke:currentColor}
+
+/* نص فوق خلفية --primary */
+body[data-page="reader"] [data-reader-toc][aria-pressed="true"],
+body[data-page="reader"] .reader-toolbar .toolbar-group button[aria-pressed="true"]{color:var(--on-primary)}
+body[data-page="reader"] .reader-toolbar .toolbar-group button[aria-pressed="true"] svg{stroke:currentColor}
+
+/* الزر الأساسي: ذهبي أغمق قليلًا حتى يعدّي الأبيض عليه 4.8:1 */
+.button-primary{background:#8F6C3A;border-color:#8F6C3A;color:#FFFFFF}
+.button-primary:hover{background:#7D5B2E;border-color:#7D5B2E}
+
+/* القارئ: لون الأكسنت-إنك والثانوي أغمق */
+body[data-page="reader"]{--accent-ink:#7A5A2C;--muted-2:#6F6558}
+body[data-page="reader"][data-theme="sepia"]{--accent-ink:#6E4F24;--muted-2:#6A5F50}
+
+/* سطر التخريج داخل صندوق الآية */
+.ayah-box .type-ref{color:#047857}
+body[data-theme="night"] .ayah-box .type-ref{color:#34D399}
+
+/* فاصل الفصل في السيبيا: الكيكر ذهبي فاتح على خلفية فاتحة (2.45) → ذهبي غامق (5.72) */
+body[data-page="reader"][data-theme="sepia"] .chapter-divider .eyebrow{color:#6E4F24!important}
