@@ -1442,3 +1442,6 @@ body[data-theme="night"] .app-header{background:#12151C!important;border-bottom-
 /* --- صندوق الحديث وسطر التخريج (الأربعين النووية وما بعدها) --- */
 .reader-block.type-hadith{margin:0 0 10px;padding:16px 18px;border:1px solid rgba(169,131,75,.3);border-radius:var(--radius-lg);background:rgba(169,131,75,.06);font-size:calc(var(--reader-size) + 1px);line-height:2.05}
 .reader-block.type-tk{font-family:var(--ui);font-size:var(--fs-micro);color:var(--muted);line-height:1.8;margin:0 0 20px}
+
+/* --- P0-5: إبراز الفقرة عند «كمّل» في بانر الاستئناف --- */
+.reader-block.resume-flash{background:rgba(169,131,75,.14);box-shadow:0 0 0 6px rgba(169,131,75,.14);border-radius:10px;transition:background .5s,box-shadow .5s}
