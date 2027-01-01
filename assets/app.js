@@ -330,7 +330,7 @@ async function init(){ensureIcons();ensureOrn();
  if(book&&entry&&!book.coverImage&&entry.coverImage){book.coverImage=entry.coverImage;book.coverCredit=book.coverCredit||entry.coverCredit}
  if(book&&book.chapters){book.audio=book.audio||{};try{const __ix=await (await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();const __c=Object.keys(__ix.blocks||{}).length;book.audio.availableSegments=__c}catch(_){book.audio.availableSegments=book.audio.availableSegments||0}
    book.audio.totalSegments=book.chapters.reduce((a,c)=>a+(c.blocks?c.blocks.length:0),0)}
- if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook()}
+ if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook();try{stampVersion()}catch(e){}}
  if(page==='reader')await renderReader();
  setupSearch();
 }
@@ -406,6 +406,11 @@ async function renderHome(){let app=$('#app');
    </div>
    <div class="lib-tabs" role="group" aria-label="أقسام المكتبة">${ornDivider('lib-head-div')}<button class="lib-tab active" data-cat="" aria-pressed="true">الكل <i>(${arabic(catalog.length)})</i></button>${cats.map(c=>`<button class="lib-tab" data-cat="${esc(c)}" aria-pressed="false">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}</div>
  </section>
+ ${(()=>{const w=wirdPick(book);if(!w)return '';const st=streakDays();return `<section class="wird-card" aria-labelledby="wird-title">
+   <div class="wird-head"><span class="eyebrow">ورد اليوم</span><h2 id="wird-title">${esc(w.title)}</h2></div>
+   <p class="wird-text">${esc(w.text.length>260?w.text.slice(0,258).trim()+'…':w.text)}</p>
+   <div class="wird-foot"><span class="wird-streak">${ico('star')}سلسلة أيامك: ${daysPlural(st)}</span><a class="button-primary" href="${readUrl(w.slug)}#${encodeURIComponent(w.block)}">تابع الورد</a></div>
+ </section>`})()}
  <section class="shelf-block" id="shelf" data-shelf="ready">
    <div class="shelf-head"><div><span class="eyebrow">الآن</span><h2>متاح للقراءة</h2></div><span class="shelf-count" id="lib-count-ready">${bookCount(ready.length)}</span></div>
    <div class="book-grid">${ready.map(bookCard).join('')}</div>
@@ -461,6 +466,26 @@ function applyLibFilter(){
   const empty=$('#lib-empty');if(empty)empty.hidden=(rHit.length+sHit.length)>0;
   const note=document.querySelector('.shelf-note');if(note)note.hidden=sHit.length===0;
 }
+function daysPlural(n){return n===0?'لسه ما بدأتش':n===1?'يوم واحد':n===2?'يومان':n<=10?arabic(n)+' أيام':arabic(n)+' يومًا'}
+function stampVersion(){
+  const els=[...document.querySelectorAll('.review-meta [data-ver-date],.review-meta')];
+  if(!els.length)return;
+  fetch(base+'assets/version.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+    els.forEach(el=>{el.innerHTML=el.innerHTML.replace('—',esc(j.date||'—'))});
+  }).catch(()=>{});
+}
+function wirdPick(b){
+  if(!b||!b.chapters||!b.chapters.length)return null;
+  const pr=(state.progress||{})[b.slug]||{};
+  const ch=b.chapters.find(c=>c.id===pr.chapter)||b.chapters[0];
+  const skip=/^(هذه النسخة|كيف تقرأ|ملاحظة)/;
+  let cands=(ch.blocks||[]).filter(x=>['t','ghaz','take'].includes(x.type)&&(x.text||'').length>140&&!skip.test((x.text||'').trim()));
+  if(!cands.length)cands=(ch.blocks||[]).filter(x=>['t','lead','ghaz','take'].includes(x.type)&&(x.text||'').length>110&&!skip.test((x.text||'').trim()));
+  if(!cands.length)return null;
+  const d=new Date();const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
+  const blk=cands[doy%cands.length];
+  return {slug:b.slug,chapter:ch.id,block:blk.id,title:ch.title,text:(blk.text||'').trim()};
+}
 function doneCount(n){return n===0?'لا كتاب مكتمل':n===1?'كتاب واحد مكتمل':n===2?'كتابان مكتملان':n<=10?arabic(n)+' كتب مكتملة':arabic(n)+' كتابًا مكتملًا'}
 function bookCount(n){return n===1?'كتاب واحد':n===2?'كتابان':n<=10?arabic(n)+' كتب':arabic(n)+' كتابًا'}
 function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-slug="${esc(b.slug)}" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
@@ -471,7 +496,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
      <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?notifyBtn(b.slug):`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
    </div>
 </article>`}
-function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p><p class="book-source">شرح وتيسير من إعداد بنيان، والنص الأصلي لـ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}. كلام المؤلف محفوظ في إطاره الخاص داخل الفصول، وما حوله شرحنا.</p><div class="book-stats"><div class="stat-pill"><strong>${arabic(b.chapterCount)}</strong><small>فصلًا</small></div><div class="stat-pill"><strong>${arabic(b.wordCount)}</strong><small>كلمة</small></div><div class="stat-pill"><strong>${arabic(b.audio?.availableSegments||0)}</strong><small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">${ico('book')}ابدأ القراءة</a>${b.audio?.availableSegments?`<a class="button-secondary" href="${readUrl(slug)}?listen=1" title="الصوت متاح لـ ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)} مقطعًا">${ico('headphones')}استمع للمقاطع المتاحة — ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)}</a>`:''}${b.pdf?`<a class="button-secondary" href="${base}${esc(b.pdf)}" download>${ico('download')}حمّل PDF</a>`:''}${state.positions[slug]?`<a class="button-secondary" href="${readUrl(slug)}?resume=1">${ico('rotate_ccw')}تابع من حيث توقفت</a>`:''}<button class="button-quiet" data-status="${slug}" data-value="reading" aria-pressed="${state.status[slug]==='reading'}">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want" aria-pressed="${state.status[slug]==='want'}">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}" aria-pressed="${(state.completed||[]).includes(slug)}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div><div class="book-hero-cover"><img class="spread-photo" src="${coverImg(b)}" alt="" loading="lazy" decoding="async">${spreadCover(b)}</div></section>${bookPanels(b)}
+function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p><p class="book-source">شرح وتيسير من إعداد بنيان، والنص الأصلي لـ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}. كلام المؤلف محفوظ في إطاره الخاص داخل الفصول، وما حوله شرحنا.</p><div class="book-stats"><div class="stat-pill"><strong>${arabic(b.chapterCount)}</strong><small>فصلًا</small></div><div class="stat-pill"><strong>${arabic(b.wordCount)}</strong><small>كلمة</small></div><div class="stat-pill"><strong>${arabic(b.audio?.availableSegments||0)}</strong><small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">${ico('book')}ابدأ القراءة</a>${b.audio?.availableSegments?`<a class="button-secondary" href="${readUrl(slug)}?listen=1" title="الصوت متاح لـ ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)} مقطعًا">${ico('headphones')}استمع للمقاطع المتاحة — ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)}</a>`:''}${b.pdf?`<a class="button-secondary" href="${base}${esc(b.pdf)}" download>${ico('download')}حمّل PDF</a>`:''}${state.positions[slug]?`<a class="button-secondary" href="${readUrl(slug)}?resume=1">${ico('rotate_ccw')}تابع من حيث توقفت</a>`:''}<button class="button-quiet" data-status="${slug}" data-value="reading" aria-pressed="${state.status[slug]==='reading'}">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want" aria-pressed="${state.status[slug]==='want'}">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}" aria-pressed="${(state.completed||[]).includes(slug)}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div><div class="review-card"><strong>من راجع هذا الشرح؟</strong><p>${esc(book.review&&book.review.names?('المراجعة: '+book.review.names):'المراجعة العلمية لهذا الكتاب قيد التعيين.')} النص الأصلي محفوظ كما في الطبعة المذكورة (${esc(book.editionNote||'نسخة عربية مصوّرة')})، والشرح من إعداد فريق بنيان.</p><p class="review-meta">تاريخ آخر تحديث للصفحة: ${esc(window.__BUNYAN_VER_DATE||'—')} · <a href="${base}about.html#review">المنهج كاملًا</a></p></div><div class="book-hero-cover"><img class="spread-photo" src="${coverImg(b)}" alt="" loading="lazy" decoding="async">${spreadCover(b)}</div></section>${bookPanels(b)}
 `;}
 function bookPanels(b){
  const marks=(state.highlights||[]).filter(h=>h.book===b.slug);
@@ -628,6 +653,7 @@ function renderAbout(){const app=$('#app');app.innerHTML=`<div class="page-intro
   <section class="about-card"><h2>كيف نعمل</h2><p>نأخذ نصّ الكتاب من طبعة مذكورة بالاسم، ونضع كلام المؤلف في إطاره الخاص كما هو، ثم نكتب حوله شرحًا يوضّح الغريب وييسّر المعنى.</p></section>
   <section class="about-card"><h2>الأمانة في النقل</h2><p>لا نغيّر في كلام المؤلف، ولا نخلط الشرح بالنص. كل كتاب يحمل سطر الإسناد: «شرح وتيسير من إعداد بنيان، والنص الأصلي لصاحبه».</p></section>
   <section class="about-card"><h2>القراءة والصوت</h2><p>قارئ واحد لكل الكتب: حجم خط، تباعد، أوضاع نهاري وليلي وسيبيا، تظليل وملاحظات محفوظة على جهازك، وصوت متزامن مع الكلمة حيث توفر الملف.</p></section>
+  <section class="about-card" id="review"><h2>من راجع هذا الشرح؟</h2><p>المراجعة العلمية لكل كتاب قيد التعيين حتى الآن: لا نعرض اسمًا لم يراجع. ما نضمنه الآن: النص الأصلي محفوظ كما في الطبعة المذكورة في صفحة الكتاب، وكلام المؤلف في إطاره الخاص، وإحالات الصفحات كما في المطبوع.</p><p>عند تعيين مراجع لكل كتاب سيُذكر اسمه وتاريخ مراجعته في صفحة الكتاب نفسها.</p></section>
   <section class="about-card"><h2>المصادر</h2><p>مصادر النصوص والصور والأغلفة موثّقة في صفحة مستقلة.</p><a class="button-secondary" href="${base}credits.html">صفحة المصادر</a></section>
  </div>${pageRelated([['ابدأ ببداية الهداية',readUrl('bidaya')],['تصفّح المكتبة',base],['مصادر الصور',base+'credits.html']])}`;
  ensureCrumbs('شروح وتيسير');}

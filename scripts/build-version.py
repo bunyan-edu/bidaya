@@ -35,6 +35,8 @@ def main():
             changed += 1
 
     combined = hashlib.sha256('\n'.join(f'{k}:{v}' for k, v in sorted(digests.items())).encode()).hexdigest()[:10]
+    import json, datetime
+    (ROOT / 'assets' / 'version.json').write_text(json.dumps({'v': combined, 'date': datetime.date.today().isoformat()}, ensure_ascii=False), encoding='utf-8')
     sw = ROOT / 'sw.js'
     s = sw.read_text(encoding='utf-8')
     s2, n = re.subn(r"const V = '[^']*';", f"const V = '{combined}';", s, count=1)
