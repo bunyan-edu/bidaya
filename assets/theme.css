@@ -1625,3 +1625,32 @@ body[data-theme="warm"],body[data-theme="grey"],body[data-theme="olive"],body[da
 .theme-swatch .sw-check{position:absolute;inset-inline-end:8px;top:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
 .theme-swatch .sw-check .icon,.theme-swatch .sw-check svg{width:13px;height:13px}
 @media(min-width:720px){.theme-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== تصحيح ألوان الثيمات السبعة: كل عنصر يأخذ لون ثيمه لا لون النهاري ===== */
+/* لون التمييز المشتق: يُخلط مع لون النص فيبقى مقروءًا على أي خلفية */
+body[data-page="reader"]{
+  --reader-accent: color-mix(in srgb, var(--c-gold) 62%, var(--text) 38%);
+  --reader-accent-soft: color-mix(in srgb, var(--c-gold) 42%, var(--text) 58%);
+}
+body[data-page="reader"] .chapter-divider .eyebrow{color:var(--reader-accent)!important;letter-spacing:.1em}
+body[data-page="reader"] .chapter-divider .ornament,
+body[data-page="reader"] .chapter-orn{color:var(--reader-accent)!important}
+body[data-page="reader"] .chapter-bookmark{color:color-mix(in srgb,var(--text) 82%,transparent)!important;border-color:color-mix(in srgb,var(--reader-accent) 45%,var(--border))!important;background:transparent!important}
+body[data-page="reader"] .chapter-bookmark:hover{color:var(--reader-accent)!important}
+body[data-page="reader"] .reader-audio-note{color:var(--text)!important;border-color:color-mix(in srgb,var(--reader-accent) 38%,var(--border))!important;background:color-mix(in srgb,var(--reader-accent) 7%,transparent)}
+body[data-page="reader"] .reader-audio-note .note-x{color:color-mix(in srgb,var(--text) 80%,transparent)!important}
+body[data-page="reader"] #reader-toc{border-color:color-mix(in srgb,var(--reader-accent) 34%,var(--border))!important}
+body[data-page="reader"] #reader-toc a[aria-current="true"]{color:var(--reader-accent)!important}
+body[data-page="reader"] #rp-strip{background:color-mix(in srgb,var(--text) 12%,transparent)!important}
+body[data-page="reader"] #rp-strip-fill{background:var(--reader-accent)!important}
+body[data-page="reader"] #rp-strip-pct{color:var(--reader-accent)!important}
+body[data-page="reader"] .reading-progress span{background:var(--reader-accent)!important}
+/* التظليل: خلفية ممزوجة بلون النص حتى يبقى النص مقروءًا في الوضع الليلي */
+body[data-page="reader"] .hl-s.is-hl.hl-gold{background:color-mix(in srgb,var(--c-gold) 46%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--reader-accent) 55%,transparent)}
+body[data-page="reader"] .hl-s.is-hl.hl-blue{background:color-mix(in srgb,#9CC3F5 46%,transparent)}
+body[data-page="reader"] .hl-s.is-hl.hl-green{background:color-mix(in srgb,#A9DFC2 46%,transparent)}
+body[data-theme="night"][data-page="reader"] .hl-s.is-hl.hl-gold{background:color-mix(in srgb,#F2C879 34%,transparent)}
+body[data-theme="night"][data-page="reader"] .hl-s.is-hl.hl-blue{background:color-mix(in srgb,#9CC3F5 30%,transparent)}
+body[data-theme="night"][data-page="reader"] .hl-s.is-hl.hl-green{background:color-mix(in srgb,#A9DFC2 28%,transparent)}
+/* الشريط الصغير تحت عنوان الفصل: كان أبيض ثابتًا فيختفي في الثيمات الفاتحة */
+body[data-page="reader"] .chapter-divider h2::after{background:var(--reader-accent)!important;height:3px;width:56px;border-radius:3px;opacity:.95}
