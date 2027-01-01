@@ -1654,3 +1654,7 @@ body[data-theme="night"][data-page="reader"] .hl-s.is-hl.hl-blue{background:colo
 body[data-theme="night"][data-page="reader"] .hl-s.is-hl.hl-green{background:color-mix(in srgb,#A9DFC2 28%,transparent)}
 /* الشريط الصغير تحت عنوان الفصل: كان أبيض ثابتًا فيختفي في الثيمات الفاتحة */
 body[data-page="reader"] .chapter-divider h2::after{background:var(--reader-accent)!important;height:3px;width:56px;border-radius:3px;opacity:.95}
+.rts-ff-scheherazade{font-family:"Scheherazade New","Amiri",serif;font-size:17px}
+.rts-ff-notoNaskh{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:16px}
+.rts-ff-lateef{font-family:"Lateef","Amiri",serif;font-size:17px}
+.rts-chips.rts-fonts button{white-space:nowrap}
