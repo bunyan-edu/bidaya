@@ -1482,3 +1482,6 @@ body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1
 
 /* --- P1-13: الفصل الحالي واضح في درج الفصول --- */
 #reader-toc a[aria-current="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text);font-weight:700;border-radius:10px}
+
+/* --- علامة النسبة: تُرسم بالترتيب المنطقي (٩٦٪) لا مقلوبة (٪٩٦) --- */
+#rb-pct{unicode-bidi:isolate;direction:ltr;display:inline-block}
