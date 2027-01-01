@@ -19,7 +19,7 @@ function spreadCover(b){if(b.coverImage){return `<div class="spread-cover real">
 let coverSeq=0;
 function cover(b){if(b.coverImage){const eager=coverSeq++<4;return `<div class="book-cover real"><img src="${base}assets/img/covers/${esc(b.coverImage)}?v=${COVERV}" alt="غلاف ${esc(b.title)}" loading="${eager?'eager':'lazy'}" fetchpriority="${eager?'high':'auto'}" decoding="async" width="700" height="933"></div>`}const c=catOf(b).c;const seed=hashOf(b);const v=seed%4;const shade=(n)=>{const k=Math.max(0,Math.min(100,n));return `color-mix(in srgb, ${c} ${k}%, #0b0d12)`};
 return `<div class="book-cover cv" data-v="${v}" style="--cover:${c};--cv-top:${shade(78)};--cv-bot:${shade(34)}"><span class="cv-motif" aria-hidden="true"></span><span class="cv-spine" aria-hidden="true"></span><span class="cv-cat">${esc(b.category||'كتاب')}</span><strong class="cv-title">${esc(b.title)}</strong><span class="cv-rule" aria-hidden="true"></span><span class="cv-author">${esc(b.author||'')}</span><span class="cv-mark">بنيان</span></div>`}
-const ORNAMENT=`<svg class="ornament" viewBox="0 0 120 16" aria-hidden="true"><path d="M4 8h34M82 8h34" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M60 2l4.5 6L60 14l-4.5-6z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="45" cy="8" r="2" fill="currentColor"/><circle cx="75" cy="8" r="2" fill="currentColor"/></svg>`;function skeleton(){const app=$('#app');if(!app)return;app.setAttribute('aria-busy','true');app.innerHTML='<div class="skel-wrap" role="status" aria-label="جارٍ التحميل"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div>'}
+const ORNAMENT=`<svg class="ornament" viewBox="0 0 120 16" aria-hidden="true"><path d="M4 8h34M82 8h34" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M60 2l4.5 6L60 14l-4.5-6z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="45" cy="8" r="2" fill="currentColor"/><circle cx="75" cy="8" r="2" fill="currentColor"/></svg>`;function skeleton(){const app=$('#app');if(!app)return;app.setAttribute('aria-busy','true');setTimeout(()=>{if(!document.querySelector('.skel'))return;if(app.getAttribute('aria-busy')!=='true')return;app.removeAttribute('aria-busy');app.innerHTML='<div class="error-state"><strong>الصفحة اتأخرت في التحميل.</strong><p>يمكن الاتصال ضعيف. جرّب تاني.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>'},9000);app.innerHTML='<div class="skel-wrap" role="status" aria-label="جارٍ التحميل"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div>'}
 function navLinks(){return `<nav class="top-nav" aria-label="أقسام الموقع"><a class="top-link ${page==='library'?'active':''}" href="${base}">الرئيسية</a><a class="top-link" href="${base}#shelf">المكتبة</a><button class="top-link" type="button" data-open-sections>الأقسام</button><a class="top-link ${page==='about'?'active':''}" href="${base}about.html">شروح وتيسير</a><a class="top-link ${page==='personal'?'active':''}" href="${base}my-library.html">مكتبتي</a></nav>`}
 /* ===== Lucide (inline, 1.75) ===== */
 /* ============================================================
@@ -280,9 +280,37 @@ async function init(){ensureIcons();ensureOrn();
  if(page==='bookmarks'){renderBookmarks();return ensureCrumbs()}
  const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app)app.innerHTML='<div class="error-state"><strong>تعذّر تحميل بيانات الكتاب.</strong><p>تأكد من الاتصال ثم أعد المحاولة.</p><button class="button-primary" data-retry>إعادة المحاولة</button></div>';return}
  if(book&&entry&&!book.coverImage&&entry.coverImage){book.coverImage=entry.coverImage;book.coverCredit=book.coverCredit||entry.coverCredit}
- if(page==='book'){(book&&book.sample)?renderSampleBook(book):renderBook()}
+ if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook()}
  if(page==='reader')await renderReader();
  setupSearch();
+}
+function sampleBook(entry){
+  // كتاب لسه مش جاهز: بنعرض بيانات الفهرس الحقيقية بس، من غير أي وعد بمحتوى مش موجود
+  return {slug:entry.slug,title:entry.title,author:entry.author,category:entry.category,description:entry.description,
+    coverImage:entry.coverImage,cover:entry.cover,chapterCount:entry.chapterCount||0,wordCount:entry.wordCount||0,
+    estimatedListenMinutes:entry.estimatedListenMinutes||0,chapters:[],upcoming:true};
+}
+function notifyList(){try{return JSON.parse(localStorage.getItem('bunyan.notify')||'[]')}catch(_){return []}}
+function notifyBtn(slug){
+  const on=notifyList().includes(slug);
+  return `<button class="button-secondary notify-btn${on?' is-on':''}" data-notify="${esc(slug)}" aria-pressed="${on?'true':'false'}">${on?'✓ هنبّهك هنا':'نبّهني عند التوفّر'}</button>`;
+}
+function renderUpcoming(b){
+  const app=$('#app');if(!app)return;
+  app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav>
+  <section class="book-hero"><div class="book-hero-copy">
+    <span class="eyebrow">${esc(b.category||'كتاب')}</span>
+    <h1>${esc(b.title)}</h1>
+    <p>${esc(b.description||'')}</p>
+    <p class="book-source">لـ${esc(b.author||'المؤلف')}.</p>
+    <div class="upcoming-card" role="status">
+      <strong>قيد الإعداد</strong>
+      <p>النص المشروح لهذا الكتاب لسه بيتجهّز. مش هنعرض لك صفحات ناقصة — أول ما يبقى جاهز هيظهر هنا كامل، زي بداية الهداية.</p>
+      <p class="upcoming-meta">${b.chapterCount?arabic(b.chapterCount)+' فصلًا مخططًا · ':''}${b.wordCount?arabic(b.wordCount)+' كلمة مخططة':''}</p>
+    </div>
+    <div class="book-tools"><a class="button-primary" href="${readUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">ابدأ ببداية الهداية</a>${notifyBtn(b.slug)}<a class="button-secondary" href="${base}">رجوع للمكتبة</a></div>
+    <p class="upcoming-note">التنبيه محفوظ على جهازك، وهيظهر هنا في المكتبة لما الكتاب يجهز.</p>
+  </div>${cover(b)}</section>`;
 }
 function homeRich(){
  if(!book)return '';
@@ -367,7 +395,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
    ${pct>0?`<span class="card-progress" data-p="${arabic(pct)}" title="تقدم القراءة ${arabic(pct)}%" aria-label="تقدم القراءة ${arabic(pct)}%"></span>`:''}
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
      <div class="card-meta"><span>${ico('book')}${arabic(b.chapterCount||0)} فصلًا</span><span>${ico('pencil')}${arabic(b.wordCount||0)} كلمة</span></div>
-     <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?`<a class="button-quiet soon" href="${bookUrl(b.slug)}">تنبيه بالتوفر</a>`:`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
+     <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?notifyBtn(b.slug):`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
    </div>
 </article>`}
 function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p><p class="book-source">شرح وتيسير من إعداد بنيان، والنص الأصلي لـ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}. كلام المؤلف محفوظ في إطاره الخاص داخل الفصول، وما حوله شرحنا.</p><div class="book-stats"><div class="stat-pill"><strong>${arabic(b.chapterCount)}</strong><small>فصلًا</small></div><div class="stat-pill"><strong>${arabic(b.wordCount)}</strong><small>كلمة</small></div><div class="stat-pill"><strong>${arabic(b.audio?.availableSegments||0)}</strong><small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">${ico('book')}ابدأ القراءة</a>${b.audio?.availableSegments?`<a class="button-secondary" href="${readUrl(slug)}?listen=1">${ico('headphones')}اسمع الكتاب كله</a>`:''}${b.pdf?`<a class="button-secondary" href="${base}${esc(b.pdf)}" download>${ico('download')}حمّل PDF</a>`:''}${state.positions[slug]?`<a class="button-secondary" href="${readUrl(slug)}?resume=1">${ico('rotate_ccw')}تابع من حيث توقفت</a>`:''}<button class="button-quiet" data-status="${slug}" data-value="reading" aria-pressed="${state.status[slug]==='reading'}">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want" aria-pressed="${state.status[slug]==='want'}">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}" aria-pressed="${(state.completed||[]).includes(slug)}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div><div class="book-hero-cover"><img class="spread-photo" src="${coverImg(b)}" alt="" loading="lazy" decoding="async">${spreadCover(b)}</div></section>${bookPanels(b)}
@@ -690,6 +718,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.hasAttribute('data-dismiss-note')){state.settings.hideAudioNote=true;save();const n=t.closest('.reader-audio-note');if(n)n.remove();return}
  if(t.hasAttribute('data-focus')){toggleFocus();return}
  if(t.hasAttribute('data-retry')){location.reload();return}
+ if(t.hasAttribute('data-notify')){const sl=t.getAttribute('data-notify');const l=notifyList();const i=l.indexOf(sl);if(i<0)l.push(sl);else l.splice(i,1);try{localStorage.setItem('bunyan.notify',JSON.stringify(l))}catch(_){}const on=l.includes(sl);t.classList.toggle('is-on',on);t.setAttribute('aria-pressed',on?'true':'false');t.textContent=on?'✓ هنبّهك هنا':'نبّهني عند التوفّر';return}
  if(t.hasAttribute('data-libtab')){const k=t.getAttribute('data-libtab');applyLibTab(k);try{history.pushState({tab:k},'','?tab='+k)}catch{}return}
  if(t.hasAttribute('data-range')){window.__statsRange=Number(t.getAttribute('data-range'));renderStats();return}
   if(t.hasAttribute('data-set-goal'))modal('هدف القراءة الشهري','<label>عدد الدقائق<input id="goal-value" class="form-input" type="number" min="1" max="100000" value="'+state.goal+'"></label>','<button class="button-primary" data-save-goal>حفظ الهدف</button><button class="button-quiet" data-cancel-modal>إلغاء</button>');

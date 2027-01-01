@@ -1387,3 +1387,11 @@ body[data-page="reader"] .reader-toolbar .theme-cycle svg{stroke:currentColor}
   body[data-page="reader"] .reader-toolbar .toolbar-group,
   body[data-page="reader"] .reader-toolbar .reader-controls{gap:2px!important}
 }
+
+/* كتاب قيد الإعداد: حالة صريحة بدل لودر أبدي */
+.upcoming-card{border:1px dashed var(--border-strong);border-radius:16px;padding:14px 16px;margin:12px 0;background:var(--card-solid)}
+.upcoming-card strong{display:block;font-family:var(--display);font-size:var(--fs-h3);color:var(--accent-ink);margin-bottom:6px}
+.upcoming-card p{margin:0 0 6px;color:var(--text);line-height:1.8}
+.upcoming-card .upcoming-meta{margin:0;color:var(--muted);font-family:var(--ui);font-size:var(--fs-micro)}
+.notify-btn.is-on{border-color:var(--accent);color:var(--accent-ink)}
+.upcoming-note{margin:6px 0 0;color:var(--muted);font-family:var(--ui);font-size:var(--fs-micro)}
