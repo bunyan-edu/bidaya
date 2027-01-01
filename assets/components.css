@@ -1479,3 +1479,6 @@ body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1
   body[data-page="reader"] .rt-readout,body[data-page="reader"] .rt-reset{font-size:14px}
   body[data-page="reader"] .reader-toolbar{flex-wrap:nowrap}
 }
+
+/* --- P1-13: الفصل الحالي واضح في درج الفصول --- */
+#reader-toc a[aria-current="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text);font-weight:700;border-radius:10px}
