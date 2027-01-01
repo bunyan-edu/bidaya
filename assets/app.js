@@ -477,7 +477,7 @@ function toggleFocus(force){
   const x=document.getElementById('focus-exit');if(x)x.hidden=!on;
   if(on){toast('وضع التركيز — اضغط Escape للخروج')}
 }
-function applySettings(){document.body.dataset.theme=state.settings.theme||'day';const basePx=innerWidth<=1023?19:21;const px=Number(state.settings.sizePx)||basePx;if(state.settings.sizePx){document.documentElement.style.setProperty('--reader-size',`${px}px`)}else{document.documentElement.style.removeProperty('--reader-size')}document.documentElement.style.setProperty('--reader-leading',state.settings.leading||1.95);document.body.classList.remove('cols-2');const c=$('.reader-content');if(c){c.style.columns='1';c.style.maxWidth='620px';}document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===(state.settings.width||'narrow'))));document.querySelectorAll('[data-columns]').forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.columns)===String(state.settings.columns||1))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=(state.settings.theme==='night')?'ليلي':'نهاري'});const ro=$('#rt-readout');if(ro)ro.textContent=`${arabic(px)} بكسل · تباعد ${arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)))}`;document.querySelectorAll('.reader-toolbar [aria-pressed]').forEach(b=>{});}
+function applySettings(){document.body.dataset.theme=state.settings.theme||'day';const basePx=innerWidth<=1023?19:21;const px=Number(state.settings.sizePx)||basePx;if(state.settings.sizePx){document.documentElement.style.setProperty('--reader-size',`${px}px`)}else{document.documentElement.style.removeProperty('--reader-size')}document.documentElement.style.setProperty('--reader-leading',state.settings.leading||1.95);document.body.classList.remove('cols-2');const c=$('.reader-content');if(c){c.style.columns='1';c.style.maxWidth='620px';}document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===(state.settings.width||'narrow'))));document.querySelectorAll('[data-columns]').forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.columns)===String(state.settings.columns||1))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=(state.settings.theme==='night')?'ليلي':'نهاري'});const __rs=$('#rts-size');if(__rs)__rs.textContent=arabic(px);const __rl=$('#rts-lead');if(__rl)__rl.textContent=arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)));const __pv=document.querySelector('.rts-preview-text');if(__pv){const __ref=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');if(__ref){const __cs=getComputedStyle(__ref);__pv.style.fontSize=__cs.fontSize;__pv.style.lineHeight=__cs.lineHeight;}}const ro=$('#rt-readout');if(ro)ro.textContent=`${arabic(px)} بكسل · تباعد ${arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)))}`;document.querySelectorAll('.reader-toolbar [aria-pressed]').forEach(b=>{});}
 function pageRelated(links){return `<nav class="page-related" aria-label="روابط مرتبطة">${links.map(([label,href])=>`<a class="related-chip" href="${href}">${label}</a>`).join('')}</nav>`}
 function renderAbout(){const app=$('#app');app.innerHTML=`<div class="page-intro"><span class="eyebrow">عن السلسلة</span><h1>شروح وتيسير</h1><p>مكتبة بنيان تقدّم كتبًا إسلامية بنصّها الأصلي محفوظًا، وبشرح ميسّر حوله، وقارئًا مريحًا على الهاتف.</p></div>
  <div class="about-grid">
@@ -966,14 +966,48 @@ init();
 /* --- لوحة أدوات القارئ (موبايل) على نظام النوافذ نفسه --- */
 function openRtSheet(){
  const tb=document.querySelector('.reader-toolbar');if(!tb)return;
- const groups=[...tb.querySelectorAll('.toolbar-group')].map(g=>g.outerHTML).join('');
- const controls=[...tb.querySelectorAll('.reader-controls button')].filter(b=>!b.hasAttribute('data-rt-more')).map(b=>b.outerHTML).join('');
- const body=`<div class="sheet-head"><strong>أدوات القراءة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
-  <div class="rt-sheet-groups">${groups}</div>
-  <div class="rt-sheet-controls">${controls}</div>`;
- sheetOpen('rt',body,sc=>{
-  sc.addEventListener('click',e=>{if(e.target.closest('.rt-sheet-groups button,.rt-sheet-controls button'))setTimeout(sheetClose,170)});
- });
+ const basePx=innerWidth<=1023?19:21;
+ const px=Number(state.settings.sizePx)||basePx;
+ const lead=Number(state.settings.leading)||1.95;
+ const theme=state.settings.theme||'day';
+ const sampleEl=document.querySelector('.reader-block.type-lead')||document.querySelector('.reader-block');
+ const sample=(sampleEl?sampleEl.textContent.trim():'العلمُ نورٌ يقذفه اللهُ في قلبِ من يشاء، وبه يُعرف الحقُّ ويُهتدى إلى الطريق.').slice(0,220);
+ const body=`<div class="sheet-head"><strong>إعدادات القراءة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق">${ico('x')}</button></div>
+  <div class="rts-body">
+   <div class="rts-preview" aria-hidden="true">
+     <span class="rts-preview-kicker">معاينة</span>
+     <p class="rts-preview-text">${esc(sample)}</p>
+   </div>
+   <div class="rts-group">
+     <span class="rts-label">المظهر</span>
+     <div class="rts-row rts-chips">
+       <button type="button" data-theme="day" aria-pressed="${theme==='day'}">${ICONS.sun}<span>نهاري</span></button>
+       <button type="button" data-theme="night" aria-pressed="${theme==='night'}">${ICONS.moon}<span>ليلي</span></button>
+       <button type="button" data-theme="sepia" aria-pressed="${theme==='sepia'}">${ICONS.sepia}<span>سيبيا</span></button>
+     </div>
+   </div>
+   <div class="rts-group">
+     <span class="rts-label">حجم الخط</span>
+     <div class="rts-row rts-stepper">
+       <button type="button" data-font="-" aria-label="تصغير الخط">${ICONS.aMinus}</button>
+       <b id="rts-size">${arabic(px)}</b>
+       <button type="button" data-font="+" aria-label="تكبير الخط">${ICONS.aPlus}</button>
+     </div>
+   </div>
+   <div class="rts-group">
+     <span class="rts-label">تباعد الأسطر</span>
+     <div class="rts-row rts-stepper">
+       <button type="button" data-leading="-" aria-label="تقليل التباعد">${ICONS.leadMinus}</button>
+       <b id="rts-lead">${arabic(Number(lead.toFixed(2)))}</b>
+       <button type="button" data-leading="+" aria-label="زيادة التباعد">${ICONS.leadPlus}</button>
+     </div>
+   </div>
+  </div>
+  <div class="rts-actions">
+    <button class="button-quiet" type="button" data-rt-reset>إعادة للافتراضي</button>
+    <a class="button-quiet" href="${bookUrl(slug)}">رجوع لصفحة الكتاب</a>
+  </div>`;
+ sheetOpen('rt',body);
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-focus-exit]')){toggleFocus(false);return}

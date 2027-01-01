@@ -1157,3 +1157,47 @@ body.focus-mode .rp-strip{display:none!important}
 body.focus-mode .chapter-dock{display:none!important}
 body[data-page="reader"] .app-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (min-width:1024px){body[data-page="reader"] .app-main{padding-bottom:96px}}
+
+/* ============================================================
+   P2-هـ — قائمة إعدادات قراءة موحدة بمعاينة
+   ============================================================ */
+.rts-body{display:flex;flex-direction:column;gap:14px;padding:2px 0 10px}
+.rts-preview{
+  border:1px solid var(--border);border-radius:14px;background:var(--bg);
+  padding:12px 14px;overflow:hidden;
+}
+.rts-preview-kicker{
+  display:block;font-family:var(--ui);font-size:11px;font-weight:700;
+  letter-spacing:.04em;color:var(--muted);margin-bottom:6px;
+}
+.rts-preview-text{
+  margin:0;font-family:var(--book);font-size:var(--reader-size);
+  line-height:var(--reader-leading);color:var(--text);text-align:right;
+  max-height:7.2em;overflow:hidden;
+}
+.rts-group{display:flex;flex-direction:column;gap:8px}
+.rts-label{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--muted)}
+.rts-row{display:flex;align-items:center;gap:8px}
+.rts-chips button{
+  flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:42px;border:1px solid var(--border);border-radius:12px;
+  background:var(--card-solid);color:var(--text);
+  font-family:var(--ui);font-size:13px;font-weight:600;cursor:pointer;
+}
+.rts-chips button[aria-pressed="true"]{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+.rts-chips button[aria-pressed="true"] svg{stroke:currentColor}
+.rts-stepper{
+  justify-content:space-between;border:1px solid var(--border);border-radius:12px;
+  padding:4px;background:var(--card-solid);
+}
+.rts-stepper button{
+  width:44px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;
+  background:transparent;color:var(--text);cursor:pointer;
+}
+.rts-stepper button:hover{background:var(--input-bg)}
+.rts-stepper b{font-family:var(--ui);font-size:15px;min-width:56px;text-align:center;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.rts-actions{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:4px}
+@media (min-width:1024px){
+  .rts-body{max-width:520px;margin:0 auto}
+  .rts-actions{max-width:520px;margin:4px auto 0}
+}
