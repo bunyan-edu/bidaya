@@ -1488,3 +1488,7 @@ body[data-page="reader"].toc-open .reader-shell{grid-template-columns:minmax(0,1
 
 /* --- P1-14: عمود واحد دائمًا وبعرض قراءة مريح (حُذف خيارا العمودين والعرض الواسع لأنهما مكسوران) --- */
 body[data-page="reader"] .reader-content{columns:1!important;max-width:620px!important}
+
+/* --- P1-15: المشغل الصوتي مايغطيش آخر النص --- */
+body.dock-open .reader-content{padding-bottom:150px}
+body.dock-open .site-footer{margin-bottom:120px}
