@@ -16,7 +16,8 @@
       "page": "books/bidaya/",
       "reader": "books/bidaya/read.html",
       "coverImage": "bidaya.webp",
-      "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
+      "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
+      "pdf": "books/bidaya/bidaya-full.pdf"
     },
     {
       "slug": "riyad-salihin",
@@ -46,12 +47,11 @@
       "cover": "geo-arba",
       "featured": false,
       "chapterCount": 42,
-      "wordCount": 6200,
+      "wordCount": 5454,
       "estimatedListenMinutes": 42,
-      "sample": true,
-      "data": null,
+      "data": "books/arbain-nawawiyya/book.json",
       "page": "books/arbain-nawawiyya/",
-      "reader": null,
+      "reader": "books/arbain-nawawiyya/read.html",
       "coverColor": "#7A6A3F",
       "coverImage": "arbain-nawawiyya.webp",
       "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)"
