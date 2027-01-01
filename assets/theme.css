@@ -1187,7 +1187,7 @@ body[data-page="reader"] .app-main{padding-bottom:calc(96px + env(safe-area-inse
   background:var(--card-solid);color:var(--text);
   font-family:var(--ui);font-size:13px;font-weight:600;cursor:pointer;
 }
-.rts-chips button[aria-pressed="true"]{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+.rts-chips button[aria-pressed="true"]{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
 .rts-chips button[aria-pressed="true"] svg{stroke:currentColor}
 .rts-stepper{
   justify-content:space-between;border:1px solid var(--border);border-radius:12px;
@@ -1263,3 +1263,13 @@ body[data-page="reader"] .reader-toolbar .reader-controls .button-quiet[aria-pre
   background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
 body[data-page="reader"][data-theme="night"] .reader-toolbar .reader-controls .button-quiet[aria-pressed="true"]{
   background:var(--accent-ink);border-color:var(--accent-ink);color:#171310}
+
+body[data-theme="night"] .rts-chips button[aria-pressed="true"]{background:var(--accent-ink);border-color:var(--accent-ink);color:#171310}
+body[data-theme="night"] .rts-chips button[aria-pressed="true"] svg{stroke:currentColor}
+
+/* كل بلوك بيعرض ▶ — واللي لسه مالوش صوت بيبان باهت ومكتوب في title */
+body[data-page="reader"] .paragraph-play.is-pending{opacity:.28;color:var(--muted-2)}
+body[data-page="reader"] .reader-block:hover .paragraph-play.is-pending{opacity:.6;color:var(--muted)}
+@media (max-width:1023px){
+  body[data-page="reader"] .paragraph-play.is-pending{opacity:.35}
+}

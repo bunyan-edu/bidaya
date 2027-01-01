@@ -1,0 +1,97 @@
+{
+ "note": "فهرس الملفات الصوتية المتاحة. أي بلوك موجود هنا بيتشغّل في القارئ.",
+ "blocks": {
+  "ch1-b001": {
+   "chapter": "ch1",
+   "file": "ch1-b001.m4a"
+  },
+  "ch1-p01": {
+   "chapter": "ch1",
+   "file": "ch1-p01.m4a"
+  },
+  "ch1-p02": {
+   "chapter": "ch1",
+   "file": "ch1-p02.m4a"
+  },
+  "ch1-p03": {
+   "chapter": "ch1",
+   "file": "ch1-p03.m4a"
+  },
+  "ch1-p04": {
+   "chapter": "ch1",
+   "file": "ch1-p04.m4a"
+  },
+  "ch1-p05": {
+   "chapter": "ch1",
+   "file": "ch1-p05.m4a"
+  },
+  "ch1-p06": {
+   "chapter": "ch1",
+   "file": "ch1-p06.m4a"
+  },
+  "ch2-p01": {
+   "chapter": "ch2",
+   "file": "ch2-p01.m4a"
+  },
+  "ch2-p02": {
+   "chapter": "ch2",
+   "file": "ch2-p02.m4a"
+  },
+  "ch2-p03": {
+   "chapter": "ch2",
+   "file": "ch2-p03.m4a"
+  },
+  "ch2-p04": {
+   "chapter": "ch2",
+   "file": "ch2-p04.m4a"
+  },
+  "ch2-p05": {
+   "chapter": "ch2",
+   "file": "ch2-p05.m4a"
+  },
+  "ch2-p06": {
+   "chapter": "ch2",
+   "file": "ch2-p06.m4a"
+  },
+  "ch2-p07": {
+   "chapter": "ch2",
+   "file": "ch2-p07.m4a"
+  },
+  "ch2-p08": {
+   "chapter": "ch2",
+   "file": "ch2-p08.m4a"
+  },
+  "ch2-p09": {
+   "chapter": "ch2",
+   "file": "ch2-p09.m4a"
+  },
+  "ch2-p10": {
+   "chapter": "ch2",
+   "file": "ch2-p10.m4a"
+  },
+  "ch2-p11": {
+   "chapter": "ch2",
+   "file": "ch2-p11.m4a"
+  },
+  "ch2-p12": {
+   "chapter": "ch2",
+   "file": "ch2-p12.m4a"
+  },
+  "ch2-p13": {
+   "chapter": "ch2",
+   "file": "ch2-p13.m4a"
+  },
+  "ch3-p01": {
+   "chapter": "ch3",
+   "file": "ch3-p01.m4a"
+  },
+  "ch3-p02": {
+   "chapter": "ch3",
+   "file": "ch3-p02.m4a"
+  },
+  "ch3-p03": {
+   "chapter": "ch3",
+   "file": "ch3-p03.m4a"
+  }
+ }
+}
