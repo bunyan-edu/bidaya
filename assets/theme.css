@@ -1476,3 +1476,8 @@ body[data-theme="night"] .hl-s.is-hl.hl-green{background:rgba(120,200,160,.26)}
 .hl-bar .color-dot{background:#E8C37A;border:1px solid rgba(0,0,0,.12)}
 .hl-bar .color-dot.blue{background:#9CC3F5}
 .hl-bar .color-dot.green{background:#A9DFC2}
+
+/* التوسّت ما يركبش على شريط التظليل */
+body.hl-mode .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}
+@media(min-width:1024px){body.hl-mode .toast{bottom:176px}}
+@media(max-width:390px){body.hl-mode .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}}
