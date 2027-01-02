@@ -33,6 +33,14 @@ def main():
         installed = os.path.exists(os.path.join(ROOT, 'books', slug, 'book.json'))
         b['sample'] = not installed
         b['upcoming'] = not installed
+        if installed:
+            try:
+                j = json.load(open(os.path.join(ROOT, 'books', slug, 'book.json'), encoding='utf-8'))
+                chs = j.get('chapters', [])
+                b['chapterCount'] = len(chs)
+                b['wordCount'] = sum(len(x.get('text', '').split()) for c in chs for x in c.get('blocks', []))
+            except Exception:
+                pass
         if not installed:
             b['data'] = None
             b['reader'] = None
