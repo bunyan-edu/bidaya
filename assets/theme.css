@@ -1164,7 +1164,7 @@ body[data-page="reader"] .app-main{padding-bottom:calc(96px + env(safe-area-inse
 /* ============================================================
    P2-هـ — قائمة إعدادات قراءة موحدة بمعاينة
    ============================================================ */
-.rts-body{display:flex;flex-direction:column;gap:14px;padding:2px 0 10px}
+.rts-body{display:flex;flex-direction:column;gap:14px;padding:2px 0 10px;overflow-x:clip;min-width:0}
 .rts-preview{
   border:1px solid var(--border);border-radius:14px;background:var(--bg);
   padding:12px 14px;overflow:hidden;
@@ -1180,9 +1180,10 @@ body[data-page="reader"] .app-main{padding-bottom:calc(96px + env(safe-area-inse
 }
 .rts-group{display:flex;flex-direction:column;gap:8px}
 .rts-label{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--muted)}
-.rts-row{display:flex;align-items:center;gap:8px}
+.rts-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.rts-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
 .rts-chips button{
-  flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   height:42px;border:1px solid var(--border);border-radius:12px;
   background:var(--card-solid);color:var(--text);
   font-family:var(--ui);font-size:13px;font-weight:600;cursor:pointer;
@@ -1659,7 +1660,7 @@ body[data-page="reader"] .chapter-divider h2::after{background:var(--reader-acce
 .rts-ff-lateef{font-family:"Lateef","Amiri",serif;font-size:17px}
 .rts-chips.rts-fonts button{white-space:nowrap}
 /* شرائح الخطوط: سطر واحد وارتفاع واحد، والمختارة بتباين كامل */
-.rts-chips.rts-fonts{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.rts-chips.rts-fonts{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0;max-width:100%}
 .rts-chips.rts-fonts::-webkit-scrollbar{display:none}
 .rts-chips.rts-fonts button{flex:0 0 auto;white-space:nowrap;min-height:42px;display:inline-flex;align-items:center;justify-content:center;line-height:1.1}
 .rts-chips.rts-fonts button span{white-space:nowrap;line-height:1.1}
