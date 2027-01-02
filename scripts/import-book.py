@@ -78,8 +78,13 @@ def build(entry, catalog):
         chapters.append(cur)
 
     chapters = [c for c in chapters if c["blocks"]]
-    if not chapters:
-        raise SystemExit(f"no chapters parsed for {tid}")
+    # drop front-matter chapter (title page: author/editor/publisher lines)
+    if chapters and len(chapters) > 1:
+        head = " ".join(chapters[0]["blocks"][:4])
+        if re.search(r"تأليف|تحقيق|طبع|الناشر", head) and len(chapters[0]["blocks"]) < 12:
+            chapters = chapters[1:]
+    if len(chapters) < 5:
+        raise SystemExit(f"REJECT {entry['slug']}: only {len(chapters)} chapters parsed for turath id {tid} (text is unstructured or truncated)")
 
     # parts: split chapters into up to 3 balanced parts
     n = len(chapters)
