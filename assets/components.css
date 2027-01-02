@@ -165,7 +165,7 @@ body[data-theme="night"] .book-lang{background:rgba(255,255,255,.1);color:#cbd5e
 .card-actions{display:flex;align-items:center;gap:6px;margin-top:6px}
 .card-actions .button-primary,.card-actions .button-quiet{min-height:30px;padding:5px 11px;font-size:var(--fs-micro);border-radius:10px}
 .card-progress{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);font-family:var(--ui);font-size:var(--fs-micro);font-weight:700;color:var(--accent-ink);line-height:1.5;white-space:nowrap}
-.card-progress::after{content:attr(data-p) "% مقروء"}
+.card-progress::after{content:attr(data-p) "٪ مقروء"}
 .continue-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:var(--radius-lg);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
 .continue-card small{display:block;color:var(--muted);font-size:var(--fs-micro)}
 .continue-card h3{margin:2px 0;font-family:var(--display);font-size:var(--fs-body)}
@@ -318,7 +318,9 @@ body[data-theme="night"] .toast{background:#1e293b}
 .category-card>span{font-size:var(--fs-h3);color:var(--accent)}
 .category-card strong{font-family:var(--display);font-size:var(--fs-body)}
 .category-card small{color:var(--muted);font-size:var(--fs-micro)}
-.stats-grid>.bento-card{min-height:130px}
+.stats-grid>.bento-card{min-height:130px;height:100%}
+.stats-grid{align-items:stretch}
+.stats-grid>.bento-card{display:flex;flex-direction:column;justify-content:flex-start}
 .stats-grid .stat-feature{grid-column:span 2;background:linear-gradient(to bottom left,#A9834B,#7A5E33 60%,#0f172a);border-color:transparent;color:#fff}
 .big-number{display:block;margin:8px 0;font-family:var(--display);font-size:var(--fs-h1);font-weight:800}
 .big-number small{font-size:var(--fs-caption);font-weight:500;color:var(--muted)}
@@ -1569,3 +1571,5 @@ body[data-theme="night"] .reader-block.type-ask::before{color:#D9BD86}
 body[data-page="reader"] .reader-content{padding-bottom:110px}
 body[data-page="reader"] .reader-chapter:last-child{padding-bottom:24px}
 .rail-audio-row .rail-audio-n{margin-inline-start:auto;font-size:var(--fs-micro);color:var(--muted);font-weight:600;white-space:nowrap}
+
+.ring-num{font-family:var(--ui,Cairo,sans-serif)!important;font-variant-numeric:normal}
