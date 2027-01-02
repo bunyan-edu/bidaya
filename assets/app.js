@@ -340,6 +340,7 @@ async function init(){ensureIcons();ensureOrn();
  if(page==='reader'&&book&&book.upcoming){const app=$('#app');if(app)app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(book.title)}</span></nav><div class="upcoming-card" role="status"><strong>قيد الإعداد</strong><p>نص ${esc(book.title)} المشروح قيد الإعداد. القارئ جاهز، وسيُفتح الكتاب هنا فور اكتمال النص.</p></div><div class="book-tools"><a class="button-primary" href="${base}">رجوع للمكتبة</a><a class="button-secondary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">تفاصيل كتاب متاح</a></div>`;return}
  if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook();try{stampVersion()}catch(e){}}
  if(page==='reader')await renderReader();
+ mountDuaStrip();
  setupSearch();
 }
 function sampleBook(entry){
@@ -398,31 +399,16 @@ async function audioCatalog(){
   try{const j=await(await fetch(base+'audio-catalog.json',{cache:'no-cache'})).json();__audioCat=Array.isArray(j.books)?j.books:[]}catch(e){__audioCat=[]}
   return __audioCat;
 }
-const DUA_PHRASES=["اللهم اغفر لها وارحمها","نسألكم الدعاء لأمي","اللهم اجعل قبرها روضة من رياض الجنة","سبحان الله وبحمده، سبحان الله العظيم"];
-let duaTimer=null,duaIdx=0;
-function duaDismissed(){try{return localStorage.getItem('bunyan-dua-dismissed')==='1'}catch(e){return false}}
-function duaStrip(){
-  if(duaDismissed())return '';
-  return `<section class="dua-strip" id="dua-strip" aria-label="دعاء لأم صاحب المكتبة">
+const DUA_LINE="نسألكم الدعاء لأمي";
+function mountDuaStrip(){
+  const hdr=document.querySelector('.app-header');
+  if(!hdr)return;
+  if(document.getElementById('dua-strip')){document.body.classList.add('dua-on');return}
+  hdr.insertAdjacentHTML('afterend',`<section class="dua-strip" id="dua-strip" aria-label="دعاء لأم صاحب المكتبة">
     <span class="dua-strip-mark" aria-hidden="true">﷽</span>
-    <p class="dua-strip-line"><span id="dua-text">${DUA_PHRASES[0]}</span></p>
-    <button class="dua-strip-close" type="button" aria-label="إخفاء الدعاء">×</button>
-  </section>`;
-}
-function startDuaStrip(){
-  const strip=document.getElementById('dua-strip'); if(!strip)return;
-  if(duaTimer)clearInterval(duaTimer);
-  const txt=document.getElementById('dua-text');
-  duaTimer=setInterval(()=>{
-    if(!document.getElementById('dua-strip')){clearInterval(duaTimer);duaTimer=null;return}
-    duaIdx=(duaIdx+1)%DUA_PHRASES.length;
-    txt.style.opacity='0';
-    setTimeout(()=>{txt.textContent=DUA_PHRASES[duaIdx];txt.style.opacity='1'},600);
-  },9000);
-  strip.querySelector('.dua-strip-close')?.addEventListener('click',()=>{
-    try{localStorage.setItem('bunyan-dua-dismissed','1')}catch(e){}
-    clearInterval(duaTimer);duaTimer=null;strip.remove();
-  });
+    <p class="dua-strip-line">${DUA_LINE}</p>
+  </section>`);
+  document.body.classList.add('dua-on');
 }
 
 async function renderHome(){let app=$('#app');
@@ -435,7 +421,7 @@ async function renderHome(){let app=$('#app');
  const audioBooks=(await audioCatalog()).slice(0,3);
  const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
  const first=ready[0]||catalog[0];
- app.innerHTML=`${duaStrip()}<section class="lib-head">${ornTile('star8','lib-head-wash')}
+ app.innerHTML=`<section class="lib-head">${ornTile('star8','lib-head-wash')}
    <div class="lib-head-top"><h1>اقرأ كتب التزكية بشرحٍ ميسّر</h1><span class="issue-chip"><span>العدد الأول</span><span class="issue-sep" aria-hidden="true">·</span><span>${arabic(catalog.length)} عنوانًا</span></span></div>
    <p class="lib-standfirst">شرح مبسّط مع النص الأصلي، تُقرأ في جلسات قصيرة.</p>
    <div class="lib-hero-cta">
@@ -488,7 +474,6 @@ async function renderHome(){let app=$('#app');
  document.querySelectorAll('.lib-tab').forEach(t=>t.addEventListener('click',()=>{libCat=t.dataset.cat||'';document.querySelectorAll('.lib-tab').forEach(x=>{const on=x===t;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter()}));
  const clr=document.querySelector('[data-lib-clear]');if(clr)clr.addEventListener('click',()=>{libQ='';libCat='';const qq=$('#lib-q');if(qq)qq.value='';document.querySelectorAll('.lib-tab').forEach(x=>{const on=!(x.dataset.cat);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter();qq&&qq.focus()});
  applyLibFilter();
- startDuaStrip();
  setupSearch();}
 let libQ='',libCat='';
 function libNorm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim()}
