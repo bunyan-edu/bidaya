@@ -1773,3 +1773,5 @@ body[data-page="reader"] .search-box input{min-width:0}
 @media(min-width:1024px){
   body[data-page="reader"] .app-header .search-box{display:block!important;width:clamp(220px,22vw,340px)!important;min-width:180px!important;visibility:visible!important;opacity:1!important}
 }
+.issue-chip{display:inline-flex;align-items:center;gap:8px}
+.issue-chip .issue-sep{opacity:.55;margin:0 2px}
