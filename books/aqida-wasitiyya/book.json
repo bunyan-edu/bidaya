@@ -8,7 +8,7 @@
  "direction": "rtl",
  "category": "أساسيات الدين",
  "description": "العقيدة الواسطية",
- "editionNote": "العقيدة الواسطية — ت ابن مانع، أرقام الصفحات تتبع ترقيم النسخة الرقمية المصدر",
+ "editionNote": "الناشر: مكتبة المعارف، الرياض — الطبعة: بدون طبعة أو عام نشر — ٣٢ صفحة (كما في بطاقة المصدر).",
  "chapterCount": 16,
  "wordCount": 8385,
  "estimatedListenMinutes": 0,
@@ -1281,5 +1281,9 @@
  "omitted": {
   "indexChapters": [],
   "debrisBlocks": 26
- }
+ },
+ "coverImage": "aqida-wasitiyya.webp",
+ "coverCredit": "غلاف نسخة مصوّرة على أرشيف الإنترنت (archive.org/details/20221028_20221028_1640) — ومصدر النص نص رقمي من Turath (كتاب ١٨٠٩٨).",
+ "promise": "متن أساسي",
+ "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ."
 }
