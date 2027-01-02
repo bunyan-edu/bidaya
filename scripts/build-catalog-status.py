@@ -16,7 +16,8 @@ def audio_segments(slug):
             d = json.load(open(idx, encoding='utf-8'))
             blocks = d.get('blocks') if isinstance(d, dict) and 'blocks' in d else d
             if isinstance(blocks, dict):
-                n = sum(1 for v in blocks.values() if v)
+                import re as _re
+                n = sum(1 for k, v in blocks.items() if v and not _re.search(r'-b\d+$', k))
         except Exception:
             n = 0
     return n
