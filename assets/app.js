@@ -5,7 +5,8 @@ import {ringSVG, heatmapSVG, donutSVG, barsSVG, drawChart} from './js/charts.js?
 const COVERV='20270103h';
 const APP_V=(()=>{try{const src=document.querySelector('script[type="module"]')?.src||'';const m=src.match(/v=([A-Za-z0-9]+)/);return m?m[1]:'?'}catch(e){return '?'}})();
 let catalog=[],book=null,audioMap={};
-const CATS={'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
+const CAT_PRIORITY=['أساسيات الدين','تزكية وسلوك','حديث','فقه','رقائق','أذكار'];
+const CATS={'أساسيات الدين':{c:'#B08A3E',i:'book'},'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
  'أذكار':{c:'#F59E0B',i:'sun'},'قصص':{c:'#F97316',i:'library'},'حديث':{c:'#0EA5E9',i:'book'},
  'تفسير':{c:'#10B981',i:'book'},'رقائق':{c:'#EC4899',i:'flame'}};
 const IMG_ROOT=new URL(base+'assets/img/',location.href).href;
@@ -204,7 +205,7 @@ function openMoreSheet(){
  sheetOpen('more',body);
 }
 function openSectionsSheet(){
-  const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))];
+  const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))].sort((a,b)=>{const ia=CAT_PRIORITY.indexOf(a),ib=CAT_PRIORITY.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
   const body=`<div class="sheet-head"><strong>الأقسام</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
    <div class="sheet-opts sheet-cats">
      <button class="sheet-opt" data-sec="">كل الكتب <i>(${arabic(catalog.length)})</i></button>
@@ -242,7 +243,7 @@ function sheetOpen(id,html,onMount){
 }
 function sheetClose(){const sc=document.getElementById('sheet-scrim');if(!sc)return;if(!document.body.classList.contains('toc-open'))document.querySelectorAll('[data-reader-toc][aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false'));sc.hidden=true;sc.innerHTML='';document.body.classList.remove('sheet-open')}
 function openFilterSheet(){
-  const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))];
+  const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))].sort((a,b)=>{const ia=CAT_PRIORITY.indexOf(a),ib=CAT_PRIORITY.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
   const body=`<div class="sheet-head"><strong>تصفية الكتب</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
    <div class="sheet-group"><span class="sheet-label">الحالة</span><div class="sheet-opts" data-opt="kind">
      <button class="sheet-opt active" data-val="">الكل</button><button class="sheet-opt" data-val="live">متاح للقراءة</button><button class="sheet-opt" data-val="sample">قيد الإعداد</button></div></div>
@@ -414,7 +415,7 @@ function mountDuaStrip(){
 async function renderHome(){let app=$('#app');
  await prewarmCovers(catalog.slice(0,4));
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,notes=(state.highlights||[]).length;
- const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))];
+ const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>{const ia=CAT_PRIORITY.indexOf(a),ib=CAT_PRIORITY.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
  const _pr=Object.entries(state.progress||{}).sort((a,b)=>((b[1]&&(b[1].at||b[1].updated))||0)-((a[1]&&(a[1].at||a[1].updated))||0));
  const lastRead=catalog.find(b=>_pr.length&&b.slug===_pr[0][0])||catalog.find(b=>state.progress[b.slug]);
  const readyN=Math.max(1,catalog.filter(b=>!b.sample).length);const pct=Math.round((done/readyN)*100);

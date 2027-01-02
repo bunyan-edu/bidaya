@@ -2,6 +2,106 @@
  "schemaVersion": 1,
  "books": [
   {
+   "slug": "matn-abi-shujaa",
+   "title": "متن أبي شجاع (الغاية والتقريب)",
+   "author": "أبو شجاع الإصفهاني",
+   "category": "أساسيات الدين",
+   "description": "متن مختصر في فقه العبادات على مذهب الشافعي، يُقرأ مع شيخ أو شرح؛ ليس مدخلًا معاصرًا للمبتدئ.",
+   "cover": "geo-matn",
+   "featured": false,
+   "chapterCount": 17,
+   "wordCount": 8234,
+   "estimatedListenMinutes": 0,
+   "data": "books/matn-abi-shujaa/book.json",
+   "page": "books/matn-abi-shujaa/",
+   "reader": "books/matn-abi-shujaa/read.html",
+   "coverColor": "#8A6B3F",
+   "sample": false,
+   "upcoming": false,
+   "order": 1,
+   "kind": "نص"
+  },
+  {
+   "slug": "umdat-al-fiqh",
+   "title": "عمدة الفقه",
+   "author": "ابن قدامة المقدسي",
+   "category": "أساسيات الدين",
+   "description": "متن في فقه العبادات على مذهب أحمد، مبني على الأحاديث، يُقرأ مع شيخ أو شرح.",
+   "cover": "geo-umda",
+   "featured": false,
+   "chapterCount": 206,
+   "wordCount": 31117,
+   "estimatedListenMinutes": 0,
+   "data": "books/umdat-al-fiqh/book.json",
+   "page": "books/umdat-al-fiqh/",
+   "reader": "books/umdat-al-fiqh/read.html",
+   "coverColor": "#6B7A4A",
+   "sample": false,
+   "upcoming": false,
+   "order": 2,
+   "kind": "نص"
+  },
+  {
+   "slug": "zad-mustaqni",
+   "title": "زاد المستقنع",
+   "author": "موسى الحجاوي",
+   "category": "أساسيات الدين",
+   "description": "متن مختصر في الفقه الحنبلي يُحفظ ويُقرأ مع شرح؛ ليس شرحًا مبسّطًا للمبتدئ.",
+   "cover": "geo-zad-",
+   "featured": false,
+   "chapterCount": 156,
+   "wordCount": 33948,
+   "estimatedListenMinutes": 0,
+   "data": "books/zad-mustaqni/book.json",
+   "page": "books/zad-mustaqni/",
+   "reader": "books/zad-mustaqni/read.html",
+   "coverColor": "#5C6B7A",
+   "sample": false,
+   "upcoming": false,
+   "order": 3,
+   "kind": "نص"
+  },
+  {
+   "slug": "aqida-wasitiyya",
+   "title": "العقيدة الواسطية",
+   "author": "ابن تيمية",
+   "category": "أساسيات الدين",
+   "description": "متن في العقيدة على منهج أهل السنة، يُقرأ مع شيخ أو شرح.",
+   "cover": "geo-aqid",
+   "featured": false,
+   "chapterCount": 16,
+   "wordCount": 8385,
+   "estimatedListenMinutes": 0,
+   "data": "books/aqida-wasitiyya/book.json",
+   "page": "books/aqida-wasitiyya/",
+   "reader": "books/aqida-wasitiyya/read.html",
+   "coverColor": "#7A5C6B",
+   "sample": false,
+   "upcoming": false,
+   "order": 4,
+   "kind": "نص"
+  },
+  {
+   "slug": "lumaa-itiqad",
+   "title": "لمعة الاعتقاد",
+   "author": "ابن قدامة المقدسي",
+   "category": "أساسيات الدين",
+   "description": "متن صغير في العقيدة، يُقرأ مع شيخ أو شرح.",
+   "cover": "geo-luma",
+   "featured": false,
+   "chapterCount": 14,
+   "wordCount": 5072,
+   "estimatedListenMinutes": 0,
+   "data": "books/lumaa-itiqad/book.json",
+   "page": "books/lumaa-itiqad/",
+   "reader": "books/lumaa-itiqad/read.html",
+   "coverColor": "#6B5C7A",
+   "sample": false,
+   "upcoming": false,
+   "order": 5,
+   "kind": "نص"
+  },
+  {
    "slug": "bidaya",
    "title": "بداية الهداية",
    "author": "أبو حامد الغزالي",
@@ -23,7 +123,7 @@
    "audio": {
     "availableSegments": 18
    },
-   "order": 1
+   "order": 6
   },
   {
    "slug": "arbain-nawawiyya",
@@ -44,7 +144,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 2
+   "order": 7
   },
   {
    "slug": "hikam-ataiyya",
@@ -65,7 +165,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 3
+   "order": 8
   },
   {
    "slug": "fawaid",
@@ -83,7 +183,7 @@
    "reader": "books/fawaid/read.html",
    "sample": false,
    "upcoming": false,
-   "order": 4
+   "order": 9
   },
   {
    "slug": "riyad-salihin",
@@ -104,7 +204,7 @@
    "coverImage": "riyad-salihin.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "upcoming": false,
-   "order": 5
+   "order": 10
   },
   {
    "slug": "wabil-sayyib",
@@ -124,7 +224,7 @@
    "coverImage": "wabil-sayyib.webp",
    "sample": false,
    "upcoming": false,
-   "order": 6
+   "order": 11
   },
   {
    "slug": "tadhkirat-sami",
@@ -145,7 +245,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 7
+   "order": 12
   },
   {
    "slug": "lataif-maarif",
@@ -166,7 +266,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 8
+   "order": 13
   },
   {
    "slug": "sayd-khatir",
@@ -187,7 +287,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 9
+   "order": 14
   },
   {
    "slug": "adab-dunya-din",
@@ -208,7 +308,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 10
+   "order": 15
   },
   {
    "slug": "mukhtasar-minhaj",
@@ -228,7 +328,7 @@
    "coverImage": "mukhtasar-minhaj.webp",
    "sample": false,
    "upcoming": false,
-   "order": 11
+   "order": 16
   },
   {
    "slug": "risala-qushayriyya",
@@ -249,7 +349,7 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 12
+   "order": 17
   },
   {
    "slug": "madarij-salikin",
@@ -270,7 +370,7 @@
    "coverImage": "madarij-salikin.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "upcoming": false,
-   "order": 13
+   "order": 18
   },
   {
    "slug": "ihya-ulum",
@@ -291,7 +391,7 @@
    "coverImage": "ihya-ulum.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "upcoming": false,
-   "order": 14
+   "order": 19
   }
  ]
 }
