@@ -5,6 +5,10 @@ import {ringSVG, heatmapSVG, donutSVG, barsSVG, drawChart} from './js/charts.js?
 const COVERV='20270103h';
 const APP_V=(()=>{try{const src=document.querySelector('script[type="module"]')?.src||'';const m=src.match(/v=([A-Za-z0-9]+)/);return m?m[1]:'?'}catch(e){return '?'}})();
 let catalog=[],book=null,audioMap={};
+const THEMES=[['day','نهاري'],['night','ليلي'],['sepia','سيبيا'],['warm','ورقي دافئ'],['grey','رمادي هادئ'],['olive','أخضر زيتي'],['rose','وردي ورقي']];
+const THEME_NAME=Object.fromEntries(THEMES);
+const themeName=k=>THEME_NAME[k]||THEME_NAME.day;
+const THEME_ICON={day:'sun',night:'moon',sepia:'sepia',warm:'sun',grey:'moon',olive:'sun',rose:'heart'};
 const CAT_PRIORITY=['أساسيات الدين','تزكية وسلوك','حديث','فقه','رقائق','أذكار'];
 const CATS={'أساسيات الدين':{c:'#B08A3E',i:'book'},'تزكية':{c:'#7C3AED',i:'flame'},'تزكية وسلوك':{c:'#7C3AED',i:'flame'},'فقه':{c:'#14B8A6',i:'book'},
  'أذكار':{c:'#F59E0B',i:'sun'},'قصص':{c:'#F97316',i:'library'},'حديث':{c:'#0EA5E9',i:'book'},
@@ -138,32 +142,39 @@ function pctLabel(n){return `<bdi class="pct" dir="ltr">${arabic(Math.max(0,Math
 const ICONS={book:ico('book'),grid:ico('layout_grid'),chart:ico('chart_no_axes_column'),marker:ico('highlighter'),heart:ico('heart'),play:ico('play'),moon:ico('moon'),menu:ico('menu'),search:ico('search'),clock:ico('clock'),flame:ico('flame'),sun:ico('sun'),sepia:ico('contrast'),aMinus:ico('minus'),aPlus:ico('plus'),leadMinus:ico('rows_2'),leadPlus:ico('rows_3'),col1:ico('square'),col2:ico('columns_2'),narrow:ico('arrow_left_right'),wide:ico('move_horizontal'),list:ico('list')};
 
 
-function savePosition(){if(page!=='reader'||!book)return;const max=document.documentElement.scrollHeight-innerHeight;const pct=Math.min(1,Math.max(0,bookScrollPct()/100));const blocks=[...document.querySelectorAll('.reader-block')];if(!blocks.length)return;const mid=innerHeight*0.55;let last=null,count=0;blocks.forEach(el=>{if(el.getBoundingClientRect().top<mid){last=el;count++}});const rec={slug,ch:(last&&last.dataset.chapter)||book.chapters[0].id,block:last?last.dataset.block:null,off:last?Math.round(last.getBoundingClientRect().top):null,scroll:Math.round(window.scrollY),pct,at:Date.now()};state.positions[slug]=rec;state.recent=[rec,...state.recent.filter(r=>r.slug!==slug)].slice(0,10);const p=Math.round(count/blocks.length*100);if(p>0&&!state.status[slug])state.status[slug]='reading';state.progress[slug]={...(state.progress[slug]||{}),progress:Math.max(p,(state.progress[slug]||{}).progress||0),chapter:rec.ch,block:rec.block,at:rec.at};state.readChapters[slug]=state.readChapters[slug]||[];if(!state.readChapters[slug].includes(rec.ch))state.readChapters[slug].push(rec.ch);save()}
-function restorePosition(){if(page!=='reader'||location.hash)return;const pos=state.positions[slug];if(!pos||!pos.block)return;const el=document.getElementById(pos.block);if(!el)return;if(typeof pos.scroll==='number'){window.scrollTo({top:Math.max(0,pos.scroll),behavior:'auto'});return}const y=el.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'auto'})}
+function savePosition(){if(page!=='reader'||!book)return;const max=document.documentElement.scrollHeight-innerHeight;const pct=Math.min(1,Math.max(0,bookScrollPct()/100));const blocks=[...document.querySelectorAll('.reader-block')];if(!blocks.length)return;const mid=innerHeight*0.55;let last=null,count=0;blocks.forEach(el=>{if(el.getBoundingClientRect().top<mid){last=el;count++}});const rec={slug,ch:(last&&last.dataset.chapter)||book.chapters[0].id,block:last?last.dataset.block:null,off:last?Math.round(last.getBoundingClientRect().top):null,scroll:Math.round(window.scrollY),pct,at:Date.now()};state.positions[slug]=rec;state.recent=[rec,...state.recent.filter(r=>r.slug!==slug)].slice(0,10);const p=Math.round(count/(bookBlockTotal()||blocks.length)*100);if(p>0&&!state.status[slug])state.status[slug]='reading';state.progress[slug]={...(state.progress[slug]||{}),progress:Math.max(p,(state.progress[slug]||{}).progress||0),chapter:rec.ch,block:rec.block,at:rec.at};state.readChapters[slug]=state.readChapters[slug]||[];if(!state.readChapters[slug].includes(rec.ch))state.readChapters[slug].push(rec.ch);save()}
+function restorePosition(){if(page!=='reader'||location.hash)return;const pos=state.positions[slug];if(!pos||!pos.block){const pr=state.progress[slug];if(pr&&pr.chapter&&pr.progress>0){const chEl=document.getElementById(pr.chapter);if(chEl){const y=chEl.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'auto'});return}}return}const el=document.getElementById(pos.block);if(!el)return;if(typeof pos.scroll==='number'){window.scrollTo({top:Math.max(0,pos.scroll),behavior:'auto'});return}const y=el.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'auto'})}
 let sess={start:0,last:0,timer:null};
 function endSession(){if(!sess.start)return;const secs=Math.round((sess.last-sess.start)/1000);sess={start:0,last:0,timer:null};if(secs>=10){const k=today();state.sessions[k]=(state.sessions[k]||0)+secs;save();checkGoals()}}
 function noteActivity(){const now=Date.now();if(!sess.start)sess.start=now;sess.last=now;clearTimeout(sess.timer);sess.timer=setTimeout(endSession,60000)}
 function checkGoals(){const mins=todayMinutes(),g=state.goals.day||10;if(mins>=g){const key='bunyan-celebrated-'+today();if(!localStorage.getItem(key)){localStorage.setItem(key,'1');toast('تحقّق هدف اليوم: '+arabic(mins)+' دقيقة قراءة')}}}
 function goalPct(value,target){return Math.min(1,target>0?value/target:0)}
-function weekDaysRead(){const t=dailyTargetSecs();let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);if((state.sessions[localDay(d)]||0)>=Math.min(t,60))n++}return n}
+function weekDaysRead(){const t=dailyTargetSecs();let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);if((state.sessions[localDay(d)]||0)>=t)n++}return n}
 function bookScrollPct(){const max=document.documentElement.scrollHeight-innerHeight;return max>4?Math.min(100,Math.max(0,scrollY/max*100)):0}
 /* نسبة القراءة من موضع الفقرة لا من طول الصفحة: لا صفر بعد الاستئناف ولا قفزات */
 function readingPct(){
-  const blocks=[...document.querySelectorAll('.reader-block')];
+  const blocks=document.querySelectorAll('.reader-block');
+  const total=bookBlockTotal()||blocks.length;
   if(!blocks.length)return 0;
   const line=innerHeight*0.35;
-  let idx=-1;
-  for(let i=0;i<blocks.length;i++){if(blocks[i].getBoundingClientRect().top<=line)idx=i;else break}
+  let lo=0,hi=blocks.length-1,idx=-1;
+  while(lo<=hi){const mid=(lo+hi)>>1;if(blocks[mid].getBoundingClientRect().top<=line){idx=mid;lo=mid+1}else hi=mid-1}
   if(idx<0)idx=0;
-  const last=blocks[blocks.length-1].getBoundingClientRect();
-  const atEnd=last.bottom<=innerHeight+8;
+  const lastEl=blocks[blocks.length-1];
+  const last=lastEl.getBoundingClientRect();
+  const allRendered=blocks.length>=total;
+  const atEnd=allRendered&&last.bottom<=innerHeight+8;
   if(atEnd)return 100;
-  const raw=((idx+1)/blocks.length)*100;
+  const raw=((idx+1)/total)*100;
   return Math.max(1,Math.min(99,Math.round(raw)));
 }
+function bookBlockTotal(){if(!book||!book.chapters)return 0;if(book.__btotal)return book.__btotal;let n=0;book.chapters.forEach(c=>{n+=(c.blocks||[]).length});book.__btotal=n;return n}
+function chapterIndex(id){if(!book||!book.chapters)return 0;const i=book.chapters.findIndex(c=>c.id===id);return i<0?0:i}
+function progressOf(sl){const v=Math.round(((state.progress||{})[sl||slug]||{}).progress||0);return Math.max(0,Math.min(100,v))}
+function completedCount(){const s=new Set(Object.entries(state.status||{}).filter(([,v])=>v==='done').map(([k])=>k));(state.completed||[]).forEach(x=>s.add(x));return s.size}
 function minutesThisMonth(){const m=today().slice(0,7);return Math.floor(Object.entries(state.sessions).filter(([k])=>k.startsWith(m)).reduce((a,[,v])=>a+v,0)/60)}
 function dailyTargetSecs(){return Math.max(1,(state.goals?.day||10))*60}
-function streakDays(){let n=0;const t=dailyTargetSecs();const off=(state.sessions[today()]||0)>=t?0:1;for(let i=off;i<365;i++){const d=new Date();d.setDate(d.getDate()-i);if((state.sessions[localDay(d)]||0)>=t)n++;else break}if(n>(state.bestStreak||0)){state.bestStreak=n}return n}
+function streakDays(){let n=0;const MIN=60;const off=(state.sessions[today()]||0)>=MIN?0:1;for(let i=off;i<365;i++){const d=new Date();d.setDate(d.getDate()-i);if((state.sessions[localDay(d)]||0)>=MIN)n++;else break}if(n>(state.bestStreak||0)){state.bestStreak=n}return n}
 function todayMinutes(){return Math.floor((state.sessions[today()]||0)/60)}
 function shellSidebar(){
   const el=$('#sidebar');if(!el)return;
@@ -171,7 +182,7 @@ function shellSidebar(){
   const done=Object.values(state.status).filter(v=>v==='done').length;
   const mins=minutesThisMonth(),goal=Math.max(1,state.goal||30);
   const goalPctVal=Math.min(100,Math.round(mins/goal*100));
-  const items=[['library','المكتبة',base,ICONS.grid,catalog.length],['personal','مكتبتي',base+'my-library.html',ICONS.book,Object.keys(state.status).length],['stats','إحصائياتي',base+'statistics.html',ICONS.chart,done],['highlights','تظليلاتي',base+'highlights.html',ICONS.marker,(state.highlights||[]).length],['bookmarks','علاماتي',base+'bookmarks.html',ico('bookmark'),(state.bookmarks||[]).length]];
+  const items=[['library','المكتبة',base,ICONS.grid,catalog.length],['personal','مكتبتي',base+'my-library.html',ICONS.book,Object.keys(state.status).length],['stats','إحصائياتي',base+'statistics.html',ICONS.chart,mins],['highlights','تظليلاتي',base+'highlights.html',ICONS.marker,(state.highlights||[]).length],['bookmarks','علاماتي',base+'bookmarks.html',ico('bookmark'),(state.bookmarks||[]).length]];
   el.innerHTML=`<div class="sidebar-inner">
     <button class="sidebar-cta" data-continue-read>${ICONS.play}<span>${last?'تابع القراءة':'ابدأ القراءة'}</span></button>
     <nav class="nav"><p class="nav-label">المكتبة</p>
@@ -199,7 +210,7 @@ function shellHeader(){
     window.addEventListener('scroll',onScroll,{passive:true});onScroll();
     document.addEventListener('change',e=>{const g=e.target.closest('[data-goal]');if(!g)return;const k=g.getAttribute('data-goal');const v=Math.max(1,Number(g.value)||1);state.goals[k]=v;save();toast('تم تحديث الهدف');if(page==='stats')renderStats();});
 document.addEventListener('click',e=>{
-      if(e.target.closest('[data-search-open]')){openSearchSheet();return}
+      if(e.target.closest('[data-search-open]')){openSearchSheet((($('#global-search')||{}).value||searchQueryGet()).trim());return}
       const h=$('#app-header');
       if(h&&h.classList.contains('search-open')&&!e.target.closest('.search-wrap'))h.classList.remove('search-open');
     });
@@ -257,41 +268,34 @@ function sheetOpen(id,html,onMount){
   if(onMount)onMount(sc);
   return sc;
 }
-function sheetClose(){const sc=document.getElementById('sheet-scrim');if(!sc)return;if(!document.body.classList.contains('toc-open'))document.querySelectorAll('[data-reader-toc][aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false'));sc.hidden=true;sc.innerHTML='';document.body.classList.remove('sheet-open')}
+function sheetClose(){const sc=document.getElementById('sheet-scrim');if(!sc)return;try{const gs=$('#global-search'),q=searchQueryGet();if(gs&&q&&gs.value!==q)gs.value=q}catch(_){}if(!document.body.classList.contains('toc-open'))document.querySelectorAll('[data-reader-toc][aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false'));sc.hidden=true;sc.innerHTML='';document.body.classList.remove('sheet-open')}
 function openFilterSheet(){
   const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))].sort((a,b)=>{const ia=CAT_PRIORITY.indexOf(a),ib=CAT_PRIORITY.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
+  const topics=[...new Set(catalog.map(b=>b.topic).filter(Boolean))];
+  const on=(v,cur)=>v===cur?' active':'';
   const body=`<div class="sheet-head"><strong>تصفية الكتب</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
    <div class="sheet-group"><span class="sheet-label">الحالة</span><div class="sheet-opts" data-opt="kind">
-     <button class="sheet-opt active" data-val="">الكل</button><button class="sheet-opt" data-val="live">متاح للقراءة</button><button class="sheet-opt" data-val="sample">قيد الإعداد</button></div></div>
-   <div class="sheet-group"><span class="sheet-label">القسم</span><div class="sheet-opts" data-opt="cat"><button class="sheet-opt active" data-val="">كل الأقسام</button>${cats.map(c=>`<button class="sheet-opt" data-val="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+     <button class="sheet-opt${on('',libKind)}" data-val="">الكل</button><button class="sheet-opt${on('live',libKind)}" data-val="live">متاح للقراءة</button><button class="sheet-opt${on('sample',libKind)}" data-val="sample">قيد الإعداد</button></div></div>
+   <div class="sheet-group"><span class="sheet-label">القسم</span><div class="sheet-opts" data-opt="cat"><button class="sheet-opt${on('',libCat)}" data-val="">كل الأقسام</button>${cats.map(c=>`<button class="sheet-opt${on(c,libCat)}" data-val="${esc(c)}">${esc(c)} <i>(${arabic(catalog.filter(b=>b.category===c).length)})</i></button>`).join('')}</div></div>
+   ${topics.length?`<div class="sheet-group"><span class="sheet-label">الموضوع</span><div class="sheet-opts" data-opt="topic"><button class="sheet-opt${on('',libTopic)}" data-val="">كل الموضوعات</button>${topics.map(c=>`<button class="sheet-opt${on(c,libTopic)}" data-val="${esc(c)}">${esc(c)} <i>(${arabic(catalog.filter(b=>b.topic===c).length)})</i></button>`).join('')}</div></div>`:''}
    <div class="sheet-group"><span class="sheet-label">الترتيب</span><div class="sheet-opts" data-opt="sort">
-     <button class="sheet-opt active" data-val="">ترتيب المكتبة</button><button class="sheet-opt" data-val="words">الأقصر قراءة</button><button class="sheet-opt" data-val="chapters">الأقل فصولًا</button></div></div>
+     <button class="sheet-opt${on('',libSort)}" data-val="">ترتيب المكتبة</button><button class="sheet-opt${on('words',libSort)}" data-val="words">الأقصر قراءة</button><button class="sheet-opt${on('chapters',libSort)}" data-val="chapters">الأقل فصولًا</button></div></div>
    <div class="sheet-actions"><button class="button-quiet" data-filter-reset>إعادة الضبط</button><button class="button-primary" data-filter-apply>اعرض النتائج</button></div>`;
   sheetOpen('filter',body,sc=>{
     sc.querySelectorAll('.sheet-opts').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.sheet-opt');if(!b)return;g.querySelectorAll('.sheet-opt').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
     sc.querySelector('[data-filter-reset]').onclick=()=>{sc.querySelectorAll('.sheet-opts').forEach(g=>{g.querySelectorAll('.sheet-opt').forEach((x,i)=>x.classList.toggle('active',i===0))})};
     sc.querySelector('[data-filter-apply]').onclick=()=>{
       const val=k=>sc.querySelector(`[data-opt="${k}"] .sheet-opt.active`)?.dataset.val||'';
-      const kind=val('kind'),cat=val('cat'),sort=val('sort');
-      const grid=$('#shelf');if(!grid)return;
-      let cards=[...grid.querySelectorAll('.book-card')];
-      cards.forEach(c=>{const isSample=c.querySelector('.card-badge.sample');const okKind=!kind||(kind==='sample'?!!isSample:!isSample);const okCat=!cat||c.dataset.cat===cat;c.style.display=(okKind&&okCat)?'':'none'});
-      const soonRows=[...document.querySelectorAll('.soon-row')];
-      soonRows.forEach(r=>{const okKind=!kind||kind==='sample';const okCat=!cat||r.dataset.cat===cat;r.style.display=(okKind&&okCat)?'':'none'});
-      const vis=n=>n.filter(x=>x.style.display!=='none').length;
-      const readySec=document.querySelector('[data-shelf="ready"]'),soonSec=document.querySelector('[data-shelf="soon"]');
-      if(readySec)readySec.hidden=vis(cards)===0; if(soonSec)soonSec.hidden=vis(soonRows)===0;
-      const cr=$('#lib-count-ready'),cs=$('#lib-count-soon');
-      const lab=(a,t)=>(kind||cat)?`${arabic(a)} من ${arabic(t)}`:bookCount(t);
-      if(cr)cr.textContent=lab(vis(cards),cards.length); if(cs)cs.textContent=lab(vis(soonRows),soonRows.length);
-      const emp=$('#lib-empty'); if(emp)emp.hidden=(vis(cards)+vis(soonRows))>0;
+      const kind=val('kind'),cat=val('cat'),sort=val('sort'),topic=val('topic');
+      libKind=kind;libCat=cat;libTopic=topic;libSort=sort;
+      const grid=$('#shelf');if(!grid){sheetClose();return}
+      applyLibFilter();
       if(sort==='words'||sort==='chapters'){
+        const cards=[...grid.querySelectorAll('.book-card')];
         const num=c=>{const t=c.querySelector('.card-meta')?.textContent||'';const m=t.match(/([\d,٠-٩]+)/);return m?Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'')):0};
         cards.sort((a,b)=>num(a)-num(b)).forEach(c=>grid.appendChild(c));
       }
-      const trigger=document.querySelector('[data-lib-filter]');
-      if(trigger){const on=!!(kind||cat);trigger.setAttribute('aria-pressed',String(on));trigger.classList.toggle('is-filtered',on);trigger.setAttribute('aria-label',on?'تصفية مفعّلة — اضغط للتغيير':'تصفية النتائج')}
-      sheetClose();toast((kind||cat)?'تم تطبيق التصفية':'أُلغيت التصفية');
+      sheetClose();toast((kind||cat||topic)?'تم تطبيق التصفية':'أُلغيت التصفية');
     };
   });
 }
@@ -344,7 +348,7 @@ async function init(){ensureIcons();ensureOrn();
  mountDuaStrip();
  const appEl=$('#app');if(appEl)appEl.removeAttribute('aria-busy');
  if(page==='library'){const first=catalog.find(b=>!b.sample)||catalog[0];if(first){try{book=await(await fetch(`${base}books/${first.slug}/book.json`,{cache:'no-cache'})).json()}catch{book=null}}
-   await Promise.all(catalog.filter(b=>!b.sample&&!(b.audio&&typeof b.audio.availableSegments==='number')).map(async b=>{try{const ix=await(await fetch(`${base}books/${b.slug}/audio/index.json`,{cache:'no-cache'})).json();b.audio={availableSegments:Object.keys(ix.blocks||{}).filter(k=>!/-b\d+$/.test(k)).length}}catch(_){b.audio={availableSegments:0}}}));
+   await Promise.all(catalog.filter(b=>!b.sample&&!(b.audio&&typeof b.audio.availableSegments==='number')).map(async b=>{try{const ix=await(await fetch(`${base}books/${b.slug}/audio/index.json`,{cache:'no-cache'})).json();b.audio={availableSegments:Object.keys(ix.blocks||{}).length}}catch(_){b.audio={availableSegments:0}}}));
    return renderHome();}
  if(page==='about')return renderAbout();
  if(page==='personal'){renderPersonal();return ensureCrumbs()}
@@ -353,7 +357,7 @@ async function init(){ensureIcons();ensureOrn();
  if(page==='bookmarks'){renderBookmarks();return ensureCrumbs()}
  const entry=catalog.find(b=>b.slug===slug);if(entry&&entry.upcoming){book={...entry,upcoming:true}}else if(entry&&entry.sample){book=sampleBook(entry)}else try{book=await (await fetch(`${base}books/${slug}/book.json`,{cache:'no-cache'})).json()}catch{const app=$('#app');if(app){const ent=catalog.find(x=>x.slug===slug)||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(ent.title||slug)}</span></nav><div class="upcoming-card" role="status"><strong>قيد الإعداد</strong><p>نص ${esc(ent.title||'هذا الكتاب')} المشروح قيد الإعداد. القارئ جاهز، وسيُفتح الكتاب هنا فور اكتمال النص.</p></div><div class="book-tools"><a class="button-primary" href="${base}">رجوع للمكتبة</a><a class="button-secondary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">تفاصيل كتاب متاح</a></div>`}return}
  if(book&&entry&&!book.coverImage&&entry.coverImage){book.coverImage=entry.coverImage;book.coverCredit=book.coverCredit||entry.coverCredit}
- if(book&&book.chapters){book.audio=book.audio||{};if(book.audio&&book.audio.availableSegments>0){try{const __ix=await (await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();book.audio.availableSegments=Object.keys(__ix.blocks||{}).filter(k=>!/-b\d+$/.test(k)).length}catch(_){}}
+ if(book&&book.chapters){book.audio=book.audio||{};if(book.audio&&book.audio.availableSegments>0){try{const __ix=await (await fetch(`${base}books/${slug}/audio/index.json`,{cache:'no-cache'})).json();book.audio.availableSegments=Object.keys(__ix.blocks||{}).length}catch(_){}}
    book.audio.totalSegments=book.chapters.reduce((a,c)=>a+(c.blocks?c.blocks.length:0),0)}
  if(page==='reader'&&book&&book.upcoming){const app=$('#app');if(app)app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(book.title)}</span></nav><div class="upcoming-card" role="status"><strong>قيد الإعداد</strong><p>نص ${esc(book.title)} المشروح قيد الإعداد. القارئ جاهز، وسيُفتح الكتاب هنا فور اكتمال النص.</p></div><div class="book-tools"><a class="button-primary" href="${base}">رجوع للمكتبة</a><a class="button-secondary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">تفاصيل كتاب متاح</a></div>`;return}
  if(page==='book'){(book&&book.upcoming)?renderUpcoming(book):renderBook();try{stampVersion()}catch(e){}}
@@ -446,7 +450,7 @@ function syncDuaOffsets(){
 
 async function renderHome(){let app=$('#app');
  await prewarmCovers(catalog.slice(0,4));
- const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,notes=(state.highlights||[]).length;
+ const mins=minutesThisMonth(),done=completedCount(),notes=(state.highlights||[]).length;
  const cats=[...new Set(catalog.map(x=>x.category).filter(Boolean))].sort((a,b)=>{const ia=CAT_PRIORITY.indexOf(a),ib=CAT_PRIORITY.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
  const _pr=Object.entries(state.progress||{}).sort((a,b)=>((b[1]&&(b[1].at||b[1].updated))||0)-((a[1]&&(a[1].at||a[1].updated))||0));
  const lastRead=catalog.find(b=>_pr.length&&b.slug===_pr[0][0])||catalog.find(b=>state.progress[b.slug]);
@@ -485,7 +489,7 @@ async function renderHome(){let app=$('#app');
  <section class="home-rail">
    <section class="rail-card rail-issue">${ornTile('star12','rail-wash')}
      <div class="rail-issue-top"><span class="eyebrow">العدد</span><h2>العدد الأول من مجلة بنيان</h2></div>
-     <p class="rail-issue-copy">العدد الأول يفتح مكتبة بنيان: كتب محققة، وشروح ميسّرة، ولطائف تُقرأ في دقائق.</p>
+     <p class="rail-issue-copy">العدد الأول يفتح مكتبة بنيان: متون أساسية، ونصوص كاملة، وشرحان ميسّران حتى الآن.</p>
      <div class="rail-bar"><span style="width:${pct}%"></span></div>
      <div class="rail-bar-label"><span>اكتمل من الكتب المتاحة</span><b>${pctLabel(pct)}</b></div>
      <div class="rail-mini"><span>${doneCount(done)}</span><span>${hoursLabel(mins)} قراءة</span></div>
@@ -494,33 +498,33 @@ async function renderHome(){let app=$('#app');
      <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('book')}</span><span class="rail-row-label">كتب مكتملة</span><b>${arabic(done)}</b></a>
      <a class="rail-row" href="./statistics.html"><span class="rail-ico">${ico('clock')}</span><span class="rail-row-label">ساعات القراءة</span><b>${hoursLabel(mins)}</b></a>
      <a class="rail-row" href="./highlights.html"><span class="rail-ico">${ico('pencil')}</span><span class="rail-row-label">الملاحظات والشروح</span><b>${arabic(notes)}</b></a>
-     <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('rotate_ccw')}</span><span class="rail-row-label">${lastRead?'آخر ما قرأت: '+esc(lastRead.title):'لم تبدأ كتابًا بعد'}</span><b>${pctLabel(((state.progress[lastRead?.slug]||{}).progress)||0)}</b></a>
+     <a class="rail-row" href="./my-library.html"><span class="rail-ico">${ico('rotate_ccw')}</span><span class="rail-row-label">${lastRead?'آخر ما قرأت: '+esc(lastRead.title):'لم تبدأ كتابًا بعد'}</span><b>${pctLabel(progressOf(lastRead?.slug))}</b></a>
    </section>
    <section class="rail-card rail-audio">
-     <h3>أحدث الشروح الصوتية</h3>
-     <p class="rail-copy">الشروح الصوتية المتاحة في المكتبة، تُسمع مع النص أو منفصلة.</p>
+     <h3>الصوت — تجريبي وجزئي</h3>
+     <p class="rail-copy">الصوت ليس ميزة في المكتبة بعد: متاح ١٩ مقطعًا من ٧١٨ في بداية الهداية وحدها، والباقي قيد الإعداد.</p>
      <div class="rail-audio-list">${audioBooks.map(b=>`<a class="rail-audio-row" href="${readUrl(b.slug)}?listen=1"><span class="rail-ico">${ico('headphones')}</span><span>${esc(b.title)}</span> <b class="rail-audio-n">${arabic(b.segments)} مقطعًا</b></a>`).join('')||'<span class="rail-copy">لم تُضف ملفات صوتية بعد.</span>'}</div>
    </section>
  </section>`;
  const q=$('#lib-q');
  if(q){q.addEventListener('input',()=>{libQ=q.value;applyLibFilter()})}
  document.querySelectorAll('.lib-tab').forEach(t=>t.addEventListener('click',()=>{libCat=t.dataset.cat||'';document.querySelectorAll('.lib-tab').forEach(x=>{const on=x===t;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter()}));
- const clr=document.querySelector('[data-lib-clear]');if(clr)clr.addEventListener('click',()=>{libQ='';libCat='';const qq=$('#lib-q');if(qq)qq.value='';document.querySelectorAll('.lib-tab').forEach(x=>{const on=!(x.dataset.cat);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter();qq&&qq.focus()});
+ const clr=document.querySelector('[data-lib-clear]');if(clr)clr.addEventListener('click',()=>{libQ='';libCat='';libTopic='';libKind='';libSort='';const qq=$('#lib-q');if(qq)qq.value='';document.querySelectorAll('.lib-tab').forEach(x=>{const on=!(x.dataset.cat);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter();qq&&qq.focus()});
  applyLibFilter();
  mountDuaStrip();
  setupSearch();}
-let libQ='',libCat='';
+let libQ='',libCat='',libTopic='',libKind='',libSort='';
 function libNorm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim()}
 function applyLibFilter(){
   if(!catalog.length)return;
   if(!document.querySelector('.book-card[data-slug],.soon-row[data-slug]'))return;
   const q=libNorm(libQ);
-  const ok=b=>{if(libCat&&(b.category||'')!==libCat)return false;if(!q)return true;return libNorm((b.title||'')+' '+(b.author||'')+' '+(b.category||'')).includes(q)};
+  const ok=b=>{if(libCat&&(b.category||'')!==libCat)return false;if(libTopic&&(b.topic||'')!==libTopic)return false;if(libKind==='sample'&&!b.sample)return false;if(libKind==='live'&&b.sample)return false;if(!q)return true;return libNorm((b.title||'')+' '+(b.author||'')+' '+(b.category||'')+' '+(b.topic||'')).includes(q)};
   const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
   const rHit=ready.filter(ok),sHit=soon.filter(ok);
   document.querySelectorAll('.book-card[data-slug]').forEach(c=>{const b=ready.find(x=>x.slug===c.dataset.slug);c.style.display=(b&&ok(b))?'':'none'});
   document.querySelectorAll('.soon-row[data-slug]').forEach(c=>{const b=soon.find(x=>x.slug===c.dataset.slug);c.style.display=(b&&ok(b))?'':'none'});
-  const label=(hit,tot)=>((q||libCat)?`${arabic(hit.length)} من ${arabic(tot)}`:bookCount(tot));
+  const label=(hit,tot)=>((q||libCat||libTopic||libKind)?`${arabic(hit.length)} من ${arabic(tot)}`:bookCount(tot));
   const cr=$('#lib-count-ready'),cs=$('#lib-count-soon');
   if(cr)cr.textContent=label(rHit,ready.length);
   if(cs)cs.textContent=label(sHit,soon.length);
@@ -528,6 +532,9 @@ function applyLibFilter(){
   if(sr)sr.hidden=rHit.length===0;if(ss)ss.hidden=sHit.length===0;
   const empty=$('#lib-empty');if(empty)empty.hidden=(rHit.length+sHit.length)>0;
   const note=document.querySelector('.shelf-note');if(note)note.hidden=sHit.length===0;
+  const soonSec=document.getElementById('soon');if(soonSec)soonSec.hidden=soon.length===0;
+  const trigger=document.querySelector('[data-lib-filter]');
+  if(trigger){const on=!!(libQ.trim()||libCat||libTopic||libKind);trigger.setAttribute('aria-pressed',String(on));trigger.classList.toggle('is-filtered',on);trigger.setAttribute('aria-label',on?'تصفية مفعّلة — اضغط للتغيير':'تصفية النتائج')}
 }
 function arDate(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d.getTime()))return '—';return new Intl.DateTimeFormat('ar-u-nu-arab',{day:'numeric',month:'long',year:'numeric'}).format(d)}
 function hoursWord(h){return h===1?'ساعة واحدة':h===2?'ساعتان':h<=10?arabic(h)+' ساعات':arabic(h)+' ساعة'}
@@ -555,7 +562,7 @@ function wirdPick(b){
 }
 function doneCount(n){return n===0?'لا كتاب مكتمل':n===1?'كتاب واحد مكتمل':n===2?'كتابان مكتملان':n<=10?arabic(n)+' كتب مكتملة':arabic(n)+' كتابًا مكتملًا'}
 function bookCount(n){return n===1?'كتاب واحد':n===2?'كتابان':n<=10?arabic(n)+' كتب':arabic(n)+' كتابًا'}
-function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-slug="${esc(b.slug)}" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||''))}">
+function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.progress||0);return `<article class="book-card" data-slug="${esc(b.slug)}" data-cat="${esc(b.category||'')}" data-title="${esc((b.title||'')+' '+(b.author||'')+' '+(b.category||'')+' '+(b.topic||''))}" data-topic="${esc(b.topic||'')}">
    ${ornCorner('card-orn')}<div class="card-top-row"><button class="icon-button fav" data-favorite="${esc(b.slug)}" aria-label="إضافة إلى المفضلة" aria-pressed="${state.favorites.includes(b.slug)}">${ICONS.heart}</button>${b.sample?'<span class="card-badge sample">قيد الإعداد</span>':`<span class="card-badge live">${esc(b.promise||'متاح للقراءة')}</span>`}</div>
    <a class="cover-link" href="${bookUrl(b.slug)}" aria-label="${esc(b.title)}">${cover(b)}</a>
    <div class="book-card-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p>
@@ -563,7 +570,7 @@ function bookCard(b){const p=state.progress[b.slug]||{};const pct=Math.round(p.p
      <div class="card-actions"><a class="button-secondary" href="${bookUrl(b.slug)}">التفاصيل</a>${b.sample?notifyBtn(b.slug):`<a class="button-primary" href="${readUrl(b.slug)}">اقرأ الآن</a>`}</div>
    </div>
 </article>`}
-function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p>${b.promise?`<p class="book-promise"><strong>${esc(b.promise)}</strong>${b.promiseNote?' — '+esc(b.promiseNote):''}</p>`:''}<p class="book-source">${b.kind==='نص'?`نصٌّ أصلي بلا شرح ولا إضافة، منقول عن نسخة مطبوعة${b.editionNote?' — '+esc(b.editionNote):''}. لا نضيف إلى كلام المؤلف شيئًا.`:`شرح وتيسير من إعداد بنيان، والنص الأصلي للمؤلف ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}. كلام المؤلف محفوظ في إطاره الخاص داخل الفصول، وما حوله شرحنا.`}</p><div class="book-stats"><div class="stat-pill" aria-label="${arabic(b.chapterCount)} فصلًا"><strong>${arabic(b.chapterCount)}</strong> <small>فصلًا</small></div><div class="stat-pill" aria-label="${arabic(b.wordCount)} كلمة"><strong>${arabic(b.wordCount)}</strong> <small>كلمة</small></div><div class="stat-pill" aria-label="${arabic(b.audio?.availableSegments||0)} مقطعًا صوتيًا متاحًا"><strong>${arabic(b.audio?.availableSegments||0)}</strong> <small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">${ico('book')}ابدأ القراءة</a>${b.audio?.availableSegments?`<a class="button-secondary" href="${readUrl(slug)}?listen=1" title="الصوت متاح لـ ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)} مقطعًا">${ico('headphones')}استمع للمقاطع المتاحة — ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)}</a>`:''}${b.pdf?`<a class="button-secondary" href="${base}${esc(b.pdf)}" download>${ico('download')}حمّل PDF</a>`:''}${state.positions[slug]?`<a class="button-secondary" href="${readUrl(slug)}?resume=1">${ico('rotate_ccw')}تابع من حيث توقفت</a>`:''}<button class="button-quiet" data-status="${slug}" data-value="reading" aria-pressed="${state.status[slug]==='reading'}">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want" aria-pressed="${state.status[slug]==='want'}">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}" aria-pressed="${(state.completed||[]).includes(slug)}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div>${(book.review&&book.review.names)?`<div class="review-card"><strong>من راجع هذا الشرح؟</strong><p>${esc('المراجعة: '+book.review.names)} النص الأصلي محفوظ كما في الطبعة المذكورة (${esc(book.editionNote||'نسخة عربية مصوّرة')})، والشرح من إعداد فريق بنيان.</p><p class="review-meta">تاريخ آخر تحديث للصفحة: ${arDate(window.__BUNYAN_VER_DATE)} · <a href="${base}about.html#review">المنهج كاملًا</a></p></div>`:`<div class="review-card"><strong>النسخة والطبعة</strong><p>${book.kind==='نص'?`نصٌّ أصلي بلا شرح ولا إضافة، منقول كما في الطبعة المذكورة (${esc(book.editionNote||'نسخة مطبوعة')}). لا نضيف إلى كلام المؤلف شيئًا، ولا نعرض اسم مراجع لم يراجع.${book.kind!=='نص'&&book.omitted&&((book.omitted.indexChapters||[]).length||book.omitted.debrisBlocks)?` حُذف من هذه النسخة ما ليس نصًّا: ${book.omitted.debrisBlocks?arabic(book.omitted.debrisBlocks)+' شظية أقصر من حرفين أو سطر فاصل':''}.`:''}${book.omitted&&((book.omitted.indexChapters||[]).length||book.omitted.debrisBlocks)?` حُذف من نص هذه النسخة ما ليس من كلام المؤلف: ${book.omitted.indexChapters&&book.omitted.indexChapters.length?'الفهارس المطبوعة (فهرس الأعلام والبلدان والكتب والموضوعات) لأنها صناعة الناشر لا نص المؤلف':''}${book.omitted.indexChapters&&book.omitted.indexChapters.length&&book.omitted.debrisBlocks?'، و':''}${book.omitted.debrisBlocks?arabic(book.omitted.debrisBlocks)+' شظية أقصر من حرفين كانت بقايا فواصل صفحات':''}.` :''}`:`النص الأصلي محفوظ كما في الطبعة المذكورة (${esc(book.editionNote||'نسخة عربية مصوّرة')})، وكلام المؤلف في إطاره الخاص، والشرح من إعداد فريق بنيان. ${book.review&&book.review.names?'':'لم يُعيَّن مراجع علمي لهذا الكتاب بعد، ولا نعرض اسمًا لم يراجع.'}`}</p><p class="review-meta">تاريخ آخر تحديث للصفحة: ${arDate(window.__BUNYAN_VER_DATE)} · <a href="${base}about.html#review">المنهج كاملًا</a></p></div>`}<div class="book-hero-cover"><img class="spread-photo" src="${coverImg(b)}" alt="" loading="lazy" decoding="async">${spreadCover(b)}</div></section>${bookPanels(b)}
+function renderBook(){const b=book,app=$('#app'),p=state.progress[slug]||{};app.innerHTML=`<nav class="crumbs"><a href="${base}">المكتبة</a><span>›</span><span>${esc(b.title)}</span></nav><section class="book-hero"><div class="book-hero-copy"><span class="eyebrow">${esc(b.category||'كتاب')}</span><h1>${esc(b.title)}</h1><p>${esc(b.description||'')}</p>${b.promise?`<p class="book-promise"><strong>${esc(b.promise)}</strong>${b.promiseNote?' — '+esc(b.promiseNote):''}</p>`:''}<p class="book-source">${b.kind==='نص'?`نصٌّ أصلي بلا شرح ولا إضافة، منقول عن نسخة ${b.sourceType||'مطبوعة'}${b.editionNote?' — '+esc(b.editionNote):''}. لا نضيف إلى كلام المؤلف شيئًا.`:`شرح وتيسير من إعداد بنيان، والنص الأصلي للمؤلف ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}. كلام المؤلف محفوظ في إطاره الخاص داخل الفصول، وما حوله شرحنا.`}</p><div class="book-stats"><div class="stat-pill" aria-label="${arabic(b.chapterCount)} فصلًا"><strong>${arabic(b.chapterCount)}</strong> <small>فصلًا</small></div><div class="stat-pill" aria-label="${arabic(b.wordCount)} كلمة"><strong>${arabic(b.wordCount)}</strong> <small>كلمة</small></div><div class="stat-pill" aria-label="${arabic(b.audio?.availableSegments||0)} مقطعًا صوتيًا متاحًا"><strong>${arabic(b.audio?.availableSegments||0)}</strong> <small>مقطعًا صوتيًا متاحًا</small></div></div><div class="book-tools"><a class="button-primary" href="${readUrl(slug)}${p.chapter?'#'+encodeURIComponent(p.chapter):''}">${ico('book')}ابدأ القراءة</a>${b.audio?.availableSegments?`<a class="button-secondary" href="${readUrl(slug)}?listen=1" title="الصوت متاح لـ ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)} مقطعًا">${ico('headphones')}استمع للمقاطع المتاحة — ${arabic(b.audio.availableSegments)} من ${arabic(b.audio.totalSegments||b.audio.availableSegments)}</a>`:''}${b.pdf?`<a class="button-secondary" href="${base}${esc(b.pdf)}" download>${ico('download')}حمّل PDF</a>`:''}${state.positions[slug]?`<a class="button-secondary" href="${readUrl(slug)}?resume=1">${ico('rotate_ccw')}تابع من حيث توقفت</a>`:''}<button class="button-quiet" data-status="${slug}" data-value="reading" aria-pressed="${state.status[slug]==='reading'}">أقرأه حاليًا</button><button class="button-quiet" data-status="${slug}" data-value="want" aria-pressed="${state.status[slug]==='want'}">أريد قراءته</button><button class="button-quiet" data-complete-book="${slug}" aria-pressed="${(state.completed||[]).includes(slug)}">أنهيت الكتاب</button><button class="icon-button" data-favorite="${slug}" aria-label="المفضلة" aria-pressed="${state.favorites.includes(slug)}">♡</button></div></div>${(book.review&&book.review.names)?`<div class="review-card"><strong>من راجع هذا الشرح؟</strong><p>${esc('المراجعة: '+book.review.names)} النص الأصلي محفوظ كما في الطبعة المذكورة (${esc(book.editionNote||'نسخة عربية مصوّرة')})، والشرح من إعداد فريق بنيان.</p><p class="review-meta">تاريخ آخر تحديث للصفحة: ${arDate(window.__BUNYAN_VER_DATE)} · <a href="${base}about.html#review">المنهج كاملًا</a></p></div>`:`<div class="review-card"><strong>النسخة والطبعة</strong><p>${book.kind==='نص'?`نصٌّ أصلي بلا شرح ولا إضافة، منقول كما في ${book.sourceType==='رقمية'?'النسخة الرقمية المذكورة':'الطبعة المذكورة'} (${esc(book.editionNote||'نسخة مطبوعة')}). لا نضيف إلى كلام المؤلف شيئًا، ولا نعرض اسم مراجع لم يراجع.${book.kind!=='نص'&&book.omitted&&((book.omitted.indexChapters||[]).length||book.omitted.debrisBlocks)?` حُذف من هذه النسخة ما ليس نصًّا: ${book.omitted.debrisBlocks?arabic(book.omitted.debrisBlocks)+' شظية أقصر من حرفين أو سطر فاصل':''}.`:''}${book.omitted&&((book.omitted.indexChapters||[]).length||book.omitted.debrisBlocks)?` حُذف من نص هذه النسخة ما ليس من كلام المؤلف: ${book.omitted.indexChapters&&book.omitted.indexChapters.length?'الفهارس المطبوعة (فهرس الأعلام والبلدان والكتب والموضوعات) لأنها صناعة الناشر لا نص المؤلف':''}${book.omitted.indexChapters&&book.omitted.indexChapters.length&&book.omitted.debrisBlocks?'، و':''}${book.omitted.debrisBlocks?arabic(book.omitted.debrisBlocks)+' شظية أقصر من حرفين كانت بقايا فواصل صفحات':''}.` :''}`:`النص الأصلي محفوظ كما في الطبعة المذكورة (${esc(book.editionNote||'نسخة عربية مصوّرة')})، وكلام المؤلف في إطاره الخاص، والشرح من إعداد فريق بنيان. ${book.review&&book.review.names?'':'لم يُعيَّن مراجع علمي لهذا الكتاب بعد، ولا نعرض اسمًا لم يراجع.'}`}</p><p class="review-meta">تاريخ آخر تحديث للصفحة: ${arDate(window.__BUNYAN_VER_DATE)} · <a href="${base}about.html#review">المنهج كاملًا</a></p></div>`}<div class="book-hero-cover"><img class="spread-photo" src="${coverImg(b)}" alt="" loading="lazy" decoding="async">${spreadCover(b)}</div></section>${bookPanels(b)}
 `;}
 function bookPanels(b){
  const marks=(state.highlights||[]).filter(h=>h.book===b.slug);
@@ -572,7 +579,7 @@ function bookPanels(b){
  const chapters=chs.length?`<section class="section-heading"><div><span class="eyebrow">محتويات الكتاب</span><h2>الفصول</h2></div><span class="topic-tag">${chCount(chs.length)}</span></section><div class="toc-list">${chs.map((c,i)=>`<a class="toc-item" href="${readUrl(b.slug)}#${encodeURIComponent(c.id)}"><span class="toc-number">${arabic(i+1)}</span><span class="toc-copy"><strong>${esc(c.title)}</strong><small>${esc(c.partTitle||'')}</small></span></a>`).join('')}</div>`
  :`<section class="mb-6"><div class="bento-card soon-card"><span class="ico-circle gold">${ico('book')}</span><div><h2>الشرح قيد الإعداد</h2><p>هذا العنوان قيد الإعداد: غلافه وبياناته معروضة، ونصّه المشروح لم يُنشر بعد. الكتاب الحقيقي المتاح الآن هو «${esc((catalog.find(x=>!x.sample)||{}).title||'بداية الهداية')}».</p><a class="button-primary" href="${bookUrl((catalog.find(x=>!x.sample)||{}).slug||'bidaya')}">${ico('book')}افتح الكتاب المتاح</a></div></div></section>`;
  const related=`<section class="section-heading"><div><span class="eyebrow">اقتراحات</span><h2>كتب ذات صلة</h2></div></section><div class="book-grid">${catalog.filter(x=>x.slug!==slug&&!x.sample).slice(0,4).map(bookCard).join('')||'<p class="empty-state">لا توجد كتب أخرى بعد.</p>'}</div>`;
- const about=`<section class="about-card book-about"><h2>عن الكتاب</h2><p>${esc(b.description||'')}</p><dl class="about-list"><div><dt>المؤلف</dt><dd>${esc(b.author||'—')}</dd></div><div><dt>القسم</dt><dd>${esc(b.category||'—')}</dd></div><div><dt>الفصول</dt><dd>${arabic(b.chapterCount||0)}</dd></div><div><dt>الكلمات</dt><dd>${arabic(b.wordCount||0)}</dd></div><div><dt>مدة الاستماع</dt><dd>${arabic(b.estimatedListenMinutes||0)} دقيقة</dd></div></dl><p class="book-source">شرح وتيسير من إعداد بنيان، والنص الأصلي للمؤلف ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}.</p></section>`;
+ const about=`<section class="about-card book-about"><h2>عن الكتاب</h2><p>${esc(b.description||'')}</p><dl class="about-list"><div><dt>المؤلف</dt><dd>${esc(b.author||'—')}</dd></div><div><dt>القسم</dt><dd>${esc(b.category||'—')}</dd></div><div><dt>الفصول</dt><dd>${arabic(b.chapterCount||0)}</dd></div><div><dt>الكلمات</dt><dd>${arabic(b.wordCount||0)}</dd></div><div><dt>مدة الاستماع</dt><dd>${arabic(b.estimatedListenMinutes||0)} دقيقة</dd></div></dl><p class="book-source">${b.kind==='نص'?`نصٌّ أصلي بلا شرح ولا إضافة، للمؤلف ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}.`:`شرح وتيسير من إعداد بنيان، والنص الأصلي للمؤلف ${esc(b.author||'المؤلف')}${b.editionNote?' — '+esc(b.editionNote):''}.`}</p></section>`;
  const marksPanel=(marks.length||bms.length)
    ?`<div class="saved-list">${bms.map(x=>`<a class="mini-row" href="${readUrl(b.slug)}#${encodeURIComponent(x.chapter)}">${ico('bookmark')} ${esc(x.title||x.chapter)}</a>`).join('')}${marks.map(h=>`<blockquote class="saved-item ${esc(h.color||'gold')}">${esc(h.quote)}<small>${esc(h.chapterTitle||'')}</small></blockquote>`).join('')}</div>`
    :`<p class="empty-state">لا تظليلات ولا علامات في هذا الكتاب بعد. حدّد نصًا في القارئ لتحفظه هنا.</p>`;
@@ -619,24 +626,64 @@ function renderBlock(ch,b){let cls={'lead':'type-lead','t':'type-t','q':'type-q'
  if(state.settings&&state.settings.hlMode){text=splitSentences(b.text).map(x=>sentenceHTML(b,x)).join(' ')}
  else{text=esc(b.text);for(const h of marked){let q=esc(h.quote);if(q&&text.includes(q))text=text.replace(q,`<mark data-hid="${esc(h.id)}" class="hl-${esc(h.color||'gold')}">${q}</mark>`)}}const bm=state.bookmarks.some(x=>x.book===slug&&x.block===b.id);return `<div class="reader-block ${cls}" data-type="${esc(b.type)}" id="${esc(b.id)}" data-block="${esc(b.id)}" data-chapter="${esc(ch.id)}" ${has?'data-has-audio="true"':''}>${has?`<button class="paragraph-play" data-play="${esc(b.id)}" aria-label="تشغيل المقطع الصوتي" title="تشغيل">${ico('play')}</button>`:''}<button class="bookmark-mini" tabindex="-1" data-blockmark="${esc(b.id)}" data-chapterid="${esc(ch.id)}" aria-label="علامة مرجعية على ${esc(ch.title)} — الفقرة ${arabic((ch.blocks||[]).indexOf(b)+1)}" aria-pressed="${bm}">${ico('bookmark')}</button>${text}</div>`}
 function chapterIdFromHash(raw){const m=/^ch(\d+)$/.exec(raw||'');if(!m||!book||!book.chapters)return null;const n=Number(m[1]);const ch=book.chapters[n];return ch?ch.id:null}
-function goToHash(raw){if(!raw)return false;const id=chapterIdFromHash(raw)||raw;const el=document.getElementById(id);if(!el)return false;const y=el.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:'auto'});return true}
-function syncThemeLabels(){const night=(state.settings&&state.settings.theme)==='night';document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[state.settings.theme||'day']||'نهاري'})}
+function goToHash(raw){if(!raw)return false;const id=chapterIdFromHash(raw)||raw;let el=document.getElementById(id);if(!el&&book&&book.chapters){const ci=book.chapters.findIndex(c=>c.id===id);if(ci>=0){try{ensureChaptersUpTo(ci)}catch(_){}el=document.getElementById(id)}}if(!el)return false;const y=el.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:'auto'});return true}
 function rerenderKeepPos(){const y=window.scrollY;renderReader();requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'auto'})))}
-async function renderReader(){await loadAudio();document.querySelectorAll('body > #chapter-dock').forEach(e=>e.remove());let app=$('#app');app.innerHTML=`<div class="rp-strip" id="rp-strip" aria-hidden="true"><span class="rp-strip-ch" id="rp-strip-ch"></span><b class="rp-strip-pct" id="rp-strip-pct">٠٪</b><span class="rp-strip-fill" id="rp-strip-fill"></span></div><div class="reader-shell"><a class="skip-to-text" href="#reader-content-start">تخطَّ إلى النص</a><button id="focus-exit" type="button" data-focus-exit hidden aria-label="خروج من وضع التركيز" data-tip="خروج من التركيز" title="خروج من وضع التركيز"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>خروج من التركيز</button><section class="reader-main"><div class="reader-bar"><a class="reader-back" href="${bookUrl(slug)}" aria-label="رجوع إلى صفحة الكتاب" title="رجوع">${ico('chevron_right')}</a><span class="reader-bar-main"><strong class="reader-bar-title">${esc(book.title)}</strong><small class="rb-chapter" id="rb-chapter"></small>${(catalog.find(x=>x.slug===slug)||{}).promise?`<small class="rb-promise">${esc((catalog.find(x=>x.slug===slug)||{}).promise)}</small>`:''}</span><span class="rb-pct" id="rb-pct" aria-live="off">٠٪</span>${Object.keys(audioMap||{}).length?`<button class="reader-bar-listen" type="button" data-listen-all aria-label="استمع للمقاطع المتاحة" title="استمع للمقاطع المتاحة">${ico('headphones')}</button>`:''}</div><div class="reader-toolbar"><div class="rt-seg" role="group" aria-label="أدوات القارئ"><button class="rt-cell" data-theme-cycle aria-label="المظهر: نهاري — يفتح لوحة المظاهر" title="الوضع" aria-live="polite"><span class="rt-ico">${ICONS.moon}</span><span class="rt-lbl">الوضع</span></button><button class="rt-cell" data-font="-" aria-label="تصغير الخط"><span class="rt-ico">${ICONS.aMinus}</span><span class="rt-lbl">الخط</span></button><button class="rt-cell" data-font="+" aria-label="تكبير الخط"><span class="rt-ico">${ICONS.aPlus}</span><span class="rt-lbl">الخط</span></button><button class="rt-cell" data-hl-mode aria-label="وضع التظليل" aria-pressed="${state.settings&&state.settings.hlMode?'true':'false'}"><span class="rt-ico">${ico('pencil')}</span><span class="rt-lbl">تظليل</span></button><button class="rt-cell rt-more" data-rt-more aria-label="المزيد من الأدوات" aria-haspopup="true" aria-expanded="false" aria-controls="rt-menu"><span class="rt-ico">${ico('menu')||'⋯'}</span><span class="rt-lbl">المزيد</span></button></div><span class="rt-readout" id="rt-readout" aria-live="polite"></span><div class="rt-menu" id="rt-menu" role="menu" hidden><button type="button" role="menuitem" data-bookmark-here aria-label="حفظ علامة عند موضع القراءة الحالي">${ico('bookmark')}علامة عند موضعي</button><button type="button" role="menuitem" data-book-search aria-label="بحث داخل هذا الكتاب">${ico('search')}بحث في هذا الكتاب</button><button type="button" role="menuitem" data-open-search aria-label="بحث في كل المكتبة">${ico('search')}بحث في الكتب</button><button type="button" role="menuitem" data-reader-toc aria-label="الفصول">${ICONS.list}الفصول</button><button type="button" role="menuitem" data-focus aria-label="وضع التركيز">${ICONS.focus||ico('book')}تركيز</button><button type="button" role="menuitem" data-last-pos aria-label="اذهب إلى آخر موضع محفوظ">${ico('rotate_ccw')}آخر موضع</button><button type="button" role="menuitem" data-leading="-" aria-label="تقليل تباعد النص">${ICONS.leadMinus}تباعد أقل</button><button type="button" role="menuitem" data-leading="+" aria-label="زيادة تباعد النص">${ICONS.leadPlus}تباعد أكثر</button><button type="button" role="menuitem" data-rt-reset aria-label="إعادة إعدادات القراءة للافتراضي">إعادة للافتراضي</button><button type="button" role="menuitem" data-rt-sheet aria-label="المزيد من إعدادات القراءة">⋯ إعدادات القراءة</button></div></div><div class="reader-content" id="reader-content-start" tabindex="-1">${(()=>{if(state.settings.hideAudioNote)return '';const __n=Object.keys(audioMap||{}).filter(k=>!/-b\d+$/.test(k)).length;const __tot=book.chapters.reduce((a,c)=>a+c.blocks.length,0);const __txt=!__n?'الصوت قيد الإعداد لهذا الكتاب — النص كامل وجاهز للقراءة.':__n>=__tot?'الصوت متاح لكل مقاطع الكتاب — اضغط ▶ عند أي مقطع.':`الصوت متاح لـ ${arabic(__n)} من ${arabic(__tot)} مقطع — والباقي قيد الإعداد.`;return `<p class="reader-audio-note"><span>${__txt}</span><button type="button" class="note-x" data-dismiss-note aria-label="إغلاق الملاحظة">${ico('x')}</button></p>`})()}${book.chapters.map((ch,i)=>`<section class="reader-chapter" id="${esc(ch.id)}"><header class="chapter-divider">${ornDivider('chapter-orn')}<span class="eyebrow">${esc(ch.kicker||('الفصل '+arabic(i+1)))}</span><h2>${esc(ch.title)}</h2><button class="chapter-bookmark" data-bookmark="${esc(ch.id)}" aria-label="حفظ علامة مرجعية للفصل: ${esc(ch.title)}" aria-pressed="${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)}">${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)?'إزالة العلامة':'حفظ علامة للفصل'}</button>${ch.subtitle?`<p>${esc(ch.subtitle)}</p>`:''}</header>${ch.blocks.map(b=>renderBlock(ch,b)).join('')}<button class="button-quiet chapter-done" data-done="${esc(ch.id)}" aria-pressed="${(state.chapterDone?.[slug]||[]).includes(ch.id)}">أنهيت هذا الفصل</button><nav class="chapter-nav" aria-label="التنقل بين الفصول">${i>0?`<a class="chapter-nav-link prev" href="#${esc(book.chapters[i-1].id)}" data-chnav>${ico('chevron_right')}<span>الفصل السابق<br><b>${esc(book.chapters[i-1].title)}</b></span></a>`:''}${i<book.chapters.length-1?`<a class="chapter-nav-link next" href="#${esc(book.chapters[i+1].id)}" data-chnav><span>الفصل التالي<br><b>${esc(book.chapters[i+1].title)}</b></span>${ico('chevron_left')}</a>`:''}</nav></section>`).join('')}</div></section><aside class="reader-toc" id="reader-toc"><h2>فصول الكتاب</h2><a class="toc-back" href="${bookUrl(slug)}">رجوع لصفحة الكتاب</a>${book.chapters.map((c,i)=>`<a href="#${esc(c.id)}" data-toc-link="${esc(c.id)}">${arabic(i+1)}. ${esc(c.title)}</a>`).join('')}</aside></div><div class="selection-popover" id="selection-tools" hidden><span>احفظ التحديد:</span><button class="color-dot" data-highlight="gold" aria-label="ذهبي"></button><button class="color-dot blue" data-highlight="blue" aria-label="أزرق"></button><button class="color-dot green" data-highlight="green" aria-label="أخضر"></button><button class="button-quiet" data-note-selection>ملاحظة</button><button class="button-quiet" data-share-selection>بطاقة اقتباس</button></div><nav class="chapter-dock" id="chapter-dock" aria-label="التنقل بين الفصول"><button type="button" class="chd-btn" data-chdock="prev" aria-label="الفصل السابق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span class="chd-label">السابق</span></button><span class="chd-mid"><small>الفصل</small><strong id="chd-title"></strong></span><button type="button" class="chd-btn" data-chdock="next" aria-label="الفصل التالي"><span class="chd-label">التالي</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></nav><div class="hl-bar" id="hl-bar" hidden><span class="hl-bar-label">وضع التظليل — اضغط على الجملة</span><span class="hl-bar-dots"><button type="button" class="color-dot${(state.settings&&state.settings.hlColor)==='gold'?' active':''}" data-hl-color="gold" aria-label="ذهبي"></button><button type="button" class="color-dot blue${(state.settings&&state.settings.hlColor)==='blue'?' active':''}" data-hl-color="blue" aria-label="أزرق"></button><button type="button" class="color-dot green${(state.settings&&state.settings.hlColor)==='green'?' active':''}" data-hl-color="green" aria-label="أخضر"></button></span><button type="button" class="button-quiet hl-bar-done" data-hl-done>تم</button></div><div class="audio-dock" id="audio-dock" hidden><div class="dock-book"><div class="dock-cover" id="audio-cover" aria-hidden="true"></div><div class="dock-meta"><strong id="audio-title"></strong><small id="audio-label">مقطع صوتي</small><span class="dock-state" id="audio-state" aria-live="polite"></span></div></div><div class="dock-track"><output class="dock-tip" id="audio-tip" hidden></output><input class="audio-progress" type="range" min="0" max="1000" value="0" aria-label="موضع الاستماع في الفقرة" aria-valuetext=""><span class="dock-time"><span id="audio-cur">0:00</span> / <span id="audio-dur">0:00</span></span></div><div class="audio-dock-controls"><button class="dock-btn dock-desktop" data-audio-chapter="-1" aria-label="الفصل السابق" title="الفصل السابق">${ico('skip_back')}</button><button class="dock-btn" data-audio-prev aria-label="الفقرة السابقة" title="الفقرة السابقة">${ico('chevron_right')}</button><button class="dock-play" data-audio-toggle aria-label="تشغيل أو إيقاف">${ico('play')}</button><button class="dock-btn" data-audio-next aria-label="الفقرة التالية" title="الفقرة التالية">${ico('chevron_left')}</button><button class="dock-btn dock-desktop" data-audio-chapter="1" aria-label="الفصل التالي" title="الفصل التالي">${ico('skip_forward')}</button><button class="dock-return" data-audio-return aria-label="العودة إلى موضع الاستماع" title="العودة إلى موضع الاستماع" hidden>العودة للاستماع</button><button class="dock-speed" data-audio-speed aria-label="سرعة التشغيل" title="سرعة التشغيل">١×</button><button class="dock-btn" data-audio-sleep aria-label="مؤقت النوم" title="مؤقت النوم">${ico('bed')}</button><button class="dock-cancel-sleep" data-audio-sleep-cancel aria-label="إلغاء مؤقت النوم" title="إلغاء مؤقت النوم" hidden>×</button><label class="audio-toggle dock-desktop" title="متابعة النص"><input type="checkbox" id="follow-audio" checked><span>متابعة النص</span></label><button class="dock-close" data-audio-close aria-label="إغلاق المشغل" data-tip="إغلاق المشغل" title="إغلاق المشغل">${ico('x')}</button></div></div>`;applySettings();try{syncThemeButtons()}catch(e){};try{buildPaper()}catch(e){};try{syncHlBar()}catch(e){};{const __cdk=document.getElementById('chapter-dock');if(__cdk)document.body.appendChild(__cdk)}try{history.scrollRestoration='manual'}catch(e){}const __hashGo=()=>{if(!location.hash)return;goToHash(decodeURIComponent(location.hash.slice(1)))};setTimeout(__hashGo,60);setTimeout(__hashGo,420);setTimeout(__hashGo,1200);
+
+/* --- تحميل الفصول تدريجياً: لا نرسم كتابًا كاملًا دفعة واحدة --- */
+const READER_BATCH=10;
+let __renderedCh=0,__chLoading=false;
+function chapterHTML(ch,i){return `<section class="reader-chapter" id="${esc(ch.id)}"><header class="chapter-divider">${ornDivider('chapter-orn')}<span class="eyebrow">${esc(ch.kicker||('الفصل '+arabic(i+1)))}</span><h2>${esc(ch.title)}</h2><button class="chapter-bookmark" data-bookmark="${esc(ch.id)}" aria-label="حفظ علامة مرجعية للفصل: ${esc(ch.title)}" aria-pressed="${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)}">${state.bookmarks.some(x=>x.book===slug&&x.chapter===ch.id)?'إزالة العلامة':'حفظ علامة للفصل'}</button>${ch.subtitle?`<p>${esc(ch.subtitle)}</p>`:''}</header>${ch.blocks.map(b=>renderBlock(ch,b)).join('')}<button class="button-quiet chapter-done" data-done="${esc(ch.id)}" aria-pressed="${(state.chapterDone?.[slug]||[]).includes(ch.id)}">أنهيت هذا الفصل</button><nav class="chapter-nav" aria-label="التنقل بين الفصول">${i>0?`<a class="chapter-nav-link prev" href="#${esc(book.chapters[i-1].id)}" data-chnav>${ico('chevron_right')}<span>الفصل السابق<br><b>${esc(book.chapters[i-1].title)}</b></span></a>`:''}${i<book.chapters.length-1?`<a class="chapter-nav-link next" href="#${esc(book.chapters[i+1].id)}" data-chnav><span>الفصل التالي<br><b>${esc(book.chapters[i+1].title)}</b></span>${ico('chevron_left')}</a>`:''}</nav></section>`;}
+function __readerFirstCount(){
+ const saved=(state.progress[slug]&&state.progress[slug].chapter)||(state.positions[slug]&&state.positions[slug].ch)||null;
+ const idx=saved?chapterIndex(saved):0;
+ return Math.min(book.chapters.length,Math.max(3,idx+2));
+}
+function __initialChapters(){__renderedCh=0;const n=__readerFirstCount();const html=book.chapters.slice(0,n).map((ch,i)=>chapterHTML(ch,i)).join('');__renderedCh=n;return html;}
+function appendChapters(n){
+ const content=document.querySelector('.reader-content');if(!content||!book)return;
+ const start=__renderedCh,end=Math.min(book.chapters.length,start+(n||READER_BATCH));
+ if(start>=end)return;
+ const more=document.getElementById('reader-more');
+ const html=book.chapters.slice(start,end).map((ch,i)=>chapterHTML(ch,start+i)).join('');
+ if(more)more.insertAdjacentHTML('beforebegin',html);else content.insertAdjacentHTML('beforeend',html);
+ __renderedCh=end;
+ const left=book.chapters.length-__renderedCh;
+ if(more){if(left<=0)more.remove();else more.textContent='' }
+}
+function initChapterLoader(){
+ const content=document.querySelector('.reader-content');if(!content||!book)return;
+ if(__renderedCh>=book.chapters.length)return;
+ if(document.getElementById('reader-more'))return;
+ const more=document.createElement('div');more.id='reader-more';more.setAttribute('aria-hidden','true');
+ content.appendChild(more);
+ if(!('IntersectionObserver' in window)){appendChapters(book.chapters.length);return}
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{
+   if(!e.isIntersecting||__chLoading)return;
+   const now=Date.now();if(now-(window.__lastAppend||0)<900)return;
+   window.__lastAppend=now;__chLoading=true;
+   setTimeout(()=>{try{appendChapters(READER_BATCH)}catch(_){}__chLoading=false;window.__lastAppend=Date.now()},40);
+  })},{rootMargin:'500px 0px'});
+ io.observe(more);
+}
+function ensureChaptersUpTo(idx){
+ let guard=0;
+ while(__renderedCh<=idx&&__renderedCh<book.chapters.length&&guard++<80)appendChapters(READER_BATCH);
+}
+async function renderReader(){await loadAudio();document.querySelectorAll('body > #chapter-dock').forEach(e=>e.remove());let app=$('#app');const __initialChaptersHTML=__initialChapters();app.innerHTML=`<div class="rp-strip" id="rp-strip" aria-hidden="true"><span class="rp-strip-ch" id="rp-strip-ch"></span><b class="rp-strip-pct" id="rp-strip-pct">٠٪</b><span class="rp-strip-fill" id="rp-strip-fill"></span></div><div class="reader-shell"><a class="skip-to-text" href="#reader-content-start">تخطَّ إلى النص</a><button id="focus-exit" type="button" data-focus-exit hidden aria-label="خروج من وضع التركيز" data-tip="خروج من التركيز" title="خروج من وضع التركيز"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>خروج من التركيز</button><section class="reader-main"><div class="reader-bar"><a class="reader-back" href="${bookUrl(slug)}" aria-label="رجوع إلى صفحة الكتاب" title="رجوع">${ico('chevron_right')}</a><span class="reader-bar-main"><strong class="reader-bar-title">${esc(book.title)}</strong><small class="rb-chapter" id="rb-chapter"></small>${(catalog.find(x=>x.slug===slug)||{}).promise?`<small class="rb-promise">${esc((catalog.find(x=>x.slug===slug)||{}).promise)}</small>`:''}</span><span class="rb-pct" id="rb-pct" aria-live="off">٠٪</span>${Object.keys(audioMap||{}).length?`<button class="reader-bar-listen" type="button" data-listen-all aria-label="استمع للمقاطع المتاحة" title="استمع للمقاطع المتاحة">${ico('headphones')}</button>`:''}</div><div class="reader-toolbar"><div class="rt-seg" role="group" aria-label="أدوات القارئ"><button class="rt-cell" data-theme-cycle aria-label="المظهر: نهاري — يفتح لوحة المظاهر" title="الوضع" aria-live="polite"><span class="rt-ico">${ICONS.moon}</span><span class="rt-lbl">الوضع</span></button><button class="rt-cell" data-font="-" aria-label="تصغير الخط"><span class="rt-ico">${ICONS.aMinus}</span><span class="rt-lbl">الخط</span></button><button class="rt-cell" data-font="+" aria-label="تكبير الخط"><span class="rt-ico">${ICONS.aPlus}</span><span class="rt-lbl">الخط</span></button><button class="rt-cell" data-hl-mode aria-label="وضع التظليل" aria-pressed="${state.settings&&state.settings.hlMode?'true':'false'}"><span class="rt-ico">${ico('pencil')}</span><span class="rt-lbl">تظليل</span></button><button class="rt-cell rt-more" data-rt-more aria-label="المزيد من الأدوات" aria-haspopup="true" aria-expanded="false" aria-controls="rt-menu"><span class="rt-ico">${ico('menu')||'⋯'}</span><span class="rt-lbl">المزيد</span></button></div><span class="rt-readout" id="rt-readout" aria-live="polite"></span><div class="rt-menu" id="rt-menu" role="menu" hidden><button type="button" role="menuitem" data-bookmark-here aria-label="حفظ علامة عند موضع القراءة الحالي">${ico('bookmark')}علامة عند موضعي</button><button type="button" role="menuitem" data-book-search aria-label="بحث داخل هذا الكتاب">${ico('search')}بحث في هذا الكتاب</button><button type="button" role="menuitem" data-open-search aria-label="بحث في كل المكتبة">${ico('search')}بحث في الكتب</button><button type="button" role="menuitem" data-reader-toc aria-label="الفصول">${ICONS.list}الفصول</button><button type="button" role="menuitem" data-focus aria-label="وضع التركيز">${ICONS.focus||ico('book')}تركيز</button><button type="button" role="menuitem" data-last-pos aria-label="اذهب إلى آخر موضع محفوظ">${ico('rotate_ccw')}آخر موضع</button><button type="button" role="menuitem" data-leading="-" aria-label="تقليل تباعد النص">${ICONS.leadMinus}تباعد أقل</button><button type="button" role="menuitem" data-leading="+" aria-label="زيادة تباعد النص">${ICONS.leadPlus}تباعد أكثر</button><button type="button" role="menuitem" data-rt-reset aria-label="إعادة إعدادات القراءة للافتراضي">إعادة للافتراضي</button><button type="button" role="menuitem" data-rt-sheet aria-label="المزيد من إعدادات القراءة">⋯ إعدادات القراءة</button></div></div><div class="reader-content" id="reader-content-start" tabindex="-1">${(()=>{if(state.settings.hideAudioNote)return '';const __n=Object.keys(audioMap||{}).length;const __tot=book.chapters.reduce((a,c)=>a+c.blocks.length,0);const __txt=!__n?'الصوت قيد الإعداد لهذا الكتاب — النص كامل وجاهز للقراءة.':__n>=__tot?'الصوت متاح لكل مقاطع الكتاب — اضغط ▶ عند أي مقطع.':`الصوت متاح لـ ${arabic(__n)} من ${arabic(__tot)} مقطع — والباقي قيد الإعداد.`;return `<p class="reader-audio-note"><span>${__txt}</span><button type="button" class="note-x" data-dismiss-note aria-label="إغلاق الملاحظة">${ico('x')}</button></p>`})()}${__initialChaptersHTML}</div></section><aside class="reader-toc" id="reader-toc"><h2>فصول الكتاب</h2><a class="toc-back" href="${bookUrl(slug)}">رجوع لصفحة الكتاب</a>${book.chapters.map((c,i)=>`<a href="#${esc(c.id)}" data-toc-link="${esc(c.id)}">${arabic(i+1)}. ${esc(c.title)}</a>`).join('')}</aside></div><div class="selection-popover" id="selection-tools" hidden><span>احفظ التحديد:</span><button class="color-dot" data-highlight="gold" aria-label="ذهبي"></button><button class="color-dot blue" data-highlight="blue" aria-label="أزرق"></button><button class="color-dot green" data-highlight="green" aria-label="أخضر"></button><button class="button-quiet" data-note-selection>ملاحظة</button><button class="button-quiet" data-share-selection>بطاقة اقتباس</button></div><nav class="chapter-dock" id="chapter-dock" aria-label="التنقل بين الفصول"><button type="button" class="chd-btn" data-chdock="prev" aria-label="الفصل السابق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span class="chd-label">السابق</span></button><span class="chd-mid"><small>الفصل</small><strong id="chd-title"></strong></span><button type="button" class="chd-btn" data-chdock="next" aria-label="الفصل التالي"><span class="chd-label">التالي</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></nav><div class="hl-bar" id="hl-bar" hidden><span class="hl-bar-label">وضع التظليل — اضغط على الجملة</span><span class="hl-bar-dots"><button type="button" class="color-dot${(state.settings&&state.settings.hlColor)==='gold'?' active':''}" data-hl-color="gold" aria-label="ذهبي"></button><button type="button" class="color-dot blue${(state.settings&&state.settings.hlColor)==='blue'?' active':''}" data-hl-color="blue" aria-label="أزرق"></button><button type="button" class="color-dot green${(state.settings&&state.settings.hlColor)==='green'?' active':''}" data-hl-color="green" aria-label="أخضر"></button></span><button type="button" class="button-quiet hl-bar-done" data-hl-done>تم</button></div><div class="audio-dock" id="audio-dock" hidden><div class="dock-book"><div class="dock-cover" id="audio-cover" aria-hidden="true"></div><div class="dock-meta"><strong id="audio-title"></strong><small id="audio-label">مقطع صوتي</small><span class="dock-state" id="audio-state" aria-live="polite"></span></div></div><div class="dock-track"><output class="dock-tip" id="audio-tip" hidden></output><input class="audio-progress" type="range" min="0" max="1000" value="0" aria-label="موضع الاستماع في الفقرة" aria-valuetext=""><span class="dock-time"><span id="audio-cur">0:00</span> / <span id="audio-dur">0:00</span></span></div><div class="audio-dock-controls"><button class="dock-btn dock-desktop" data-audio-chapter="-1" aria-label="الفصل السابق" title="الفصل السابق">${ico('skip_back')}</button><button class="dock-btn" data-audio-prev aria-label="الفقرة السابقة" title="الفقرة السابقة">${ico('chevron_right')}</button><button class="dock-play" data-audio-toggle aria-label="تشغيل أو إيقاف">${ico('play')}</button><button class="dock-btn" data-audio-next aria-label="الفقرة التالية" title="الفقرة التالية">${ico('chevron_left')}</button><button class="dock-btn dock-desktop" data-audio-chapter="1" aria-label="الفصل التالي" title="الفصل التالي">${ico('skip_forward')}</button><button class="dock-return" data-audio-return aria-label="العودة إلى موضع الاستماع" title="العودة إلى موضع الاستماع" hidden>العودة للاستماع</button><button class="dock-speed" data-audio-speed aria-label="سرعة التشغيل" title="سرعة التشغيل">١×</button><button class="dock-btn" data-audio-sleep aria-label="مؤقت النوم" title="مؤقت النوم">${ico('bed')}</button><button class="dock-cancel-sleep" data-audio-sleep-cancel aria-label="إلغاء مؤقت النوم" title="إلغاء مؤقت النوم" hidden>×</button><label class="audio-toggle dock-desktop" title="متابعة النص"><input type="checkbox" id="follow-audio" checked><span>متابعة النص</span></label><button class="dock-close" data-audio-close aria-label="إغلاق المشغل" data-tip="إغلاق المشغل" title="إغلاق المشغل">${ico('x')}</button></div></div>`;applySettings();try{syncThemeButtons()}catch(e){};try{buildPaper()}catch(e){};try{initChapterLoader()}catch(e){};try{syncHlBar()}catch(e){};{const __cdk=document.getElementById('chapter-dock');if(__cdk)document.body.appendChild(__cdk)}try{history.scrollRestoration='manual'}catch(e){}const __hashGo=()=>{if(!location.hash)return;goToHash(decodeURIComponent(location.hash.slice(1)))};setTimeout(__hashGo,60);setTimeout(__hashGo,420);setTimeout(__hashGo,1200);
  const aud=$('#audio-engine');
  const setPlayIcon=()=>{const b=$('[data-audio-toggle]');if(b)b.innerHTML=aud.paused?ico('play'):ico('pause')};
  const __ap=$('.audio-progress');
  if(__ap){
   const tipEl=document.getElementById('audio-tip');
-  const showTip=(v)=>{if(!tipEl)return;const {q,est}=queueTimes();if(!q.length)return;const pos=v*q.length,idx=Math.min(q.length-1,Math.floor(pos));const it=q[idx];let before=0;for(let k=0;k<idx;k++)before+=est[k];const at=before+est[idx]*(pos-idx);tipEl.hidden=false;tipEl.textContent=fmtTime(at)+' · '+it.title+' · فقرة '+arabic(it.pi+1)+' من '+arabic(it.pn)};
+  const showTip=(v)=>{if(!tipEl)return;const {q,est}=queueTimes();if(!q.length)return;const pos=v*q.length,idx=Math.min(q.length-1,Math.floor(pos));const it=q[idx];let before=0;for(let k=0;k<idx;k++)before+=est[k];const at=before+est[idx]*(pos-idx);tipEl.hidden=false;tipEl.textContent='≈'+fmtTime(at)+' · '+it.title+' · فقرة '+arabic(it.pi+1)+' من '+arabic(it.pn)};
   __ap.addEventListener('input',e=>{const v=Number(e.target.value)/1000;showTip(v);player.pendingSlider=v});
   __ap.addEventListener('change',()=>{const t=document.getElementById('audio-tip');if(t)t.hidden=true;const v=player.pendingSlider;player.pendingSlider=null;if(v!=null)seekBook(v);saveListen()});
   __ap.addEventListener('pointerup',()=>{const t=document.getElementById('audio-tip');if(t)t.hidden=true});
  }
  aud.addEventListener('timeupdate',()=>{updateDock();const now=Date.now();if(aud.currentTime<0.2&&player.lastT>0.5)return;player.lastT=aud.currentTime;if(now-player.saveT>3000){player.saveT=now;saveListen()}});
  aud.addEventListener('seeked',()=>saveListen());
-aud.addEventListener('loadedmetadata',()=>{if(player.pendingTime){try{aud.currentTime=Math.min(player.pendingTime,Math.max(0,(aud.duration||player.pendingTime)-0.25))}catch(e){}player.pendingTime=0;updateDock()}else{applyPendingSeek()};if(player.pendingRate){aud.playbackRate=player.pendingRate;setSpeedLabel(player.pendingRate);player.pendingRate=0}updateDock()});
- aud.addEventListener('play',()=>{document.querySelectorAll('.reader-block.is-paused').forEach(x=>x.classList.remove('is-paused'));if(player.resumeAt>0.3){try{aud.currentTime=Math.min(player.resumeAt,Math.max(0,(aud.duration||player.resumeAt)-0.2))}catch(e){}player.resumeAt=0}player.wantPlay=true;player.blocked=false;const d=document.getElementById('audio-dock');if(d)d.classList.remove('is-blocked');setPlayIcon();updateMediaSession();updateDock()});
+aud.addEventListener('loadedmetadata',()=>{if(player.pendingTime){try{aud.currentTime=Math.min(player.pendingTime,Math.max(0,(aud.duration||player.pendingTime)-0.25))}catch(e){}player.pendingTime=0;player.pendingSeek=0;player.resumeAt=0;updateDock()}else{applyPendingSeek()};if(player.pendingRate){aud.playbackRate=player.pendingRate;setSpeedLabel(player.pendingRate);player.pendingRate=0}updateDock()});
+ aud.addEventListener('play',()=>{document.querySelectorAll('.reader-block.is-paused').forEach(x=>x.classList.remove('is-paused'));if(player.resumeAt>0.3&&(aud.currentTime||0)<0.3){try{aud.currentTime=Math.min(player.resumeAt,Math.max(0,(aud.duration||player.resumeAt)-0.2))}catch(e){}player.resumeAt=0}player.wantPlay=true;player.blocked=false;const d=document.getElementById('audio-dock');if(d)d.classList.remove('is-blocked');setPlayIcon();updateMediaSession();updateDock()});
  aud.addEventListener('pause',()=>{const __s=document.querySelector('.reader-block.is-speaking');if(__s&&!player.blocked)__s.classList.add('is-paused');if(!player.progPause&&!player.blocked)player.wantPlay=false;setPlayIcon();saveListen();updateDock()});
  aud.addEventListener('ended',()=>{setPlayIcon();if(player.mode==='book')advance(1);else saveListen()});
  setPlayIcon();initResumePrompt();if(new URLSearchParams(location.search).get('listen'))setTimeout(()=>startListen(),350);
@@ -690,10 +737,10 @@ aud.addEventListener('loadedmetadata',()=>{if(player.pendingTime){try{aud.curren
   armIdle();
  }
  noteActivity();
- let start=Date.now();let lastSaved=Date.now();setInterval(()=>{if(document.visibilityState==='visible'){state.sessions[today()]=(state.sessions[today()]||0)+Math.max(0,Math.round((Date.now()-lastSaved)/1000));lastSaved=Date.now();const cur=book.chapters.find(ch=>document.getElementById(ch.id)?.getBoundingClientRect().bottom>150);let prog=readingPct()||0;state.progress[slug]={chapter:cur?.id||book.chapters[0].id,progress:Math.max(0,Math.min(100,prog)),updated:Date.now()};save()}},30000);
+ let start=Date.now();let lastSaved=Date.now();setInterval(()=>{if(document.visibilityState==='visible'){state.sessions[today()]=(state.sessions[today()]||0)+Math.max(0,Math.round((Date.now()-lastSaved)/1000));lastSaved=Date.now();const cur=book.chapters.find(ch=>document.getElementById(ch.id)?.getBoundingClientRect().bottom>150);let prog=readingPct()||0;const __prev=((state.progress[slug]||{}).progress)||0;state.progress[slug]={chapter:cur?.id||book.chapters[0].id,progress:Math.max(__prev,Math.max(0,Math.min(100,prog))),updated:Date.now()};save()}},30000);
  let __rbTick=false;
 function __rbUpdate(){
-  const v=Math.max(0,Math.min(1,readingPct()/100));
+  const v=Math.max(0,Math.min(1,Math.max(readingPct(),progressOf(slug))/100));
   const bar=$('.reading-progress span');if(bar)bar.style.transform=`scaleX(${v})`;
   const pct=$('#rb-pct');if(pct)pct.innerHTML=pctLabel(v*100);
   const __sf=$('#rp-strip-fill');if(__sf)__sf.style.width=(v*100).toFixed(2)+'%';
@@ -721,7 +768,7 @@ function __rbUpdate(){
   }
   __rbTick=false;
 }
-window.addEventListener('scroll',()=>{if(!__rbTick){__rbTick=true;requestAnimationFrame(__rbUpdate)}},{passive:true});
+window.addEventListener('scroll',()=>{if(!__rbTick){__rbTick=true;requestAnimationFrame(()=>{__rbTick=false;try{__rbUpdate()}catch(_){}})}},{passive:true});
 window.addEventListener('load',()=>setTimeout(__rbUpdate,300));
 setTimeout(()=>{try{__rbUpdate()}catch(e){}},700);
  const hash=decodeURIComponent(location.hash.slice(1));if(hash)setTimeout(()=>document.getElementById(hash)?.scrollIntoView(),200);const find=new URLSearchParams(location.search).get('find');if(find)setTimeout(()=>{document.querySelectorAll('.reader-block').forEach(el=>{const q=find;if(el.textContent.includes(q)){const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode())){let i=n.nodeValue.indexOf(q);if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+q.length);const m=document.createElement('mark');m.className='search-hit';r.surroundContents(m);break}}}});document.querySelector('.search-hit')?.scrollIntoView({behavior:'smooth',block:'center'})},250);setupSearch();}
@@ -733,16 +780,16 @@ function toggleFocus(force){
   const x=document.getElementById('focus-exit');if(x)x.hidden=!on;
   if(on){toast('وضع التركيز — اضغط Escape للخروج')}
 }
-function applySettings(__opts){const __themeOnly=!!(__opts&&__opts.themeOnly);document.body.dataset.theme=state.settings.theme||'day';document.body.dataset.paper=(state.settings.paper||'grain');document.body.dataset.pageshadow=(state.settings.pageShadow?'on':'off');document.body.dataset.iconstyle=(state.settings.iconStyle||'1');if(__themeOnly){document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[state.settings.theme||'day']||'نهاري'});syncThemeButtons();return}const basePx=innerWidth<=1023?19:21;const px=Number(state.settings.sizePx)||basePx;if(state.settings.sizePx){document.documentElement.style.setProperty('--reader-size',`${px}px`)}else{document.documentElement.style.removeProperty('--reader-size')}document.querySelectorAll('[data-fontfamily]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fontfamily===(state.settings.font||'amiri'))));
+function applySettings(__opts){const __themeOnly=!!(__opts&&__opts.themeOnly);document.body.dataset.theme=state.settings.theme||'day';document.body.dataset.paper=(state.settings.paper||'grain');document.body.dataset.pageshadow=(state.settings.pageShadow?'on':'off');document.body.dataset.iconstyle=(state.settings.iconStyle||'1');if(__themeOnly){syncThemeEverywhere();return}const basePx=innerWidth<=1023?19:21;const px=Number(state.settings.sizePx)||basePx;if(state.settings.sizePx){document.documentElement.style.setProperty('--reader-size',`${px}px`)}else{document.documentElement.style.removeProperty('--reader-size')}document.querySelectorAll('[data-fontfamily]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fontfamily===(state.settings.font||'amiri'))));
 try{document.documentElement.style.setProperty('--reader-letter',((Number(state.settings.letterSpacing)||0)).toFixed(3)+'em');document.documentElement.style.setProperty('--reader-word',((Number(state.settings.wordSpacing)||0)).toFixed(3)+'em');document.documentElement.style.setProperty('--reader-pad',({narrow:'14px',medium:'24px',wide:'44px'}[state.settings.margin]||'24px'))}catch(e){}
 const __ff={'amiri':'"Amiri", serif','scheherazade':'"Scheherazade New", "Amiri", serif','notoNaskh':'"Noto Naskh Arabic", "Amiri", serif','lateef':'"Lateef", "Amiri", serif','tajawal':'"Tajawal", sans-serif','cairo':'"Cairo", sans-serif'}[state.settings.font||'amiri']||'"Amiri", serif';document.documentElement.style.setProperty('--book',__ff);
-document.documentElement.style.setProperty('--reader-leading',state.settings.leading||1.95);document.body.classList.remove('cols-2');const c=$('.reader-content');if(c){c.style.columns='1';c.style.maxWidth='620px';}document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===(state.settings.width||'narrow'))));document.querySelectorAll('[data-columns]').forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.columns)===String(state.settings.columns||1))));document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[state.settings.theme||'day']||'نهاري'});const __rs=$('#rts-size');if(__rs)__rs.textContent=arabic(px);const __rl=$('#rts-lead');if(__rl)__rl.textContent=arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)));const __pv=document.querySelector('.rts-preview-text');if(__pv){const __ref=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');if(__ref){const __cs=getComputedStyle(__ref);__pv.style.fontSize=__cs.fontSize;__pv.style.lineHeight=__cs.lineHeight;}}const ro=$('#rt-readout');if(ro){const __rf=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');const __shown=state.settings.sizePx?px:(__rf?Math.round(parseFloat(getComputedStyle(__rf).fontSize)):px);ro.textContent=`${arabic(__shown)} بكسل · تباعد ${arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)))}`}document.querySelectorAll('.reader-toolbar [aria-pressed]').forEach(b=>{});}
+document.documentElement.style.setProperty('--reader-leading',state.settings.leading||1.95);document.body.classList.remove('cols-2');const c=$('.reader-content');if(c){c.style.columns='1';c.style.maxWidth='620px';}document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(state.settings.theme||'day'))));document.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===(state.settings.width||'narrow'))));document.querySelectorAll('[data-columns]').forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.columns)===String(state.settings.columns||1))));syncThemeEverywhere();const __rs=$('#rts-size');if(__rs)__rs.textContent=arabic(px);const __rl=$('#rts-lead');if(__rl)__rl.textContent=arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)));const __pv=document.querySelector('.rts-preview-text');if(__pv){const __ref=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');if(__ref){const __cs=getComputedStyle(__ref);__pv.style.fontSize=__cs.fontSize;__pv.style.lineHeight=__cs.lineHeight;}}const ro=$('#rt-readout');if(ro){const __rf=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');const __shown=state.settings.sizePx?px:(__rf?Math.round(parseFloat(getComputedStyle(__rf).fontSize)):px);ro.textContent=`${arabic(__shown)} بكسل · تباعد ${arabic(Number((Number(state.settings.leading)||1.95).toFixed(2)))}`}document.querySelectorAll('.reader-toolbar [aria-pressed]').forEach(b=>{});}
 function pageRelated(links){return `<nav class="page-related" aria-label="روابط مرتبطة">${links.map(([label,href])=>`<a class="related-chip" href="${href}">${label}</a>`).join('')}</nav>`}
-function renderAbout(){const app=$('#app');app.innerHTML=`<div class="page-intro"><span class="eyebrow">عن السلسلة</span><h1>شروح وتيسير</h1><p>مكتبة بنيان تقدّم كتبًا إسلامية بنصّها الأصلي محفوظًا، وبشرح ميسّر حوله، وقارئًا مريحًا على الهاتف.</p></div>
+function renderAbout(){const app=$('#app');app.innerHTML=`<div class="page-intro"><span class="eyebrow">عن السلسلة</span><h1>شروح وتيسير</h1><p>مكتبة بنيان تقدّم كتبًا إسلامية بنصّها الأصلي محفوظًا، وبشرح ميسّر حوله حيث وُجد. الشرح الآن في كتابين من ${arabic(catalog.length)}: بداية الهداية والأربعين النووية، والباقي متون ونصوص أصلية بلا شرح — وبطاقة كل كتاب تقول أيّها هو قبل أن تفتحه.</p></div>
  <div class="about-grid">
-  <section class="about-card"><h2>كيف نعمل</h2><p>نأخذ نصّ الكتاب من طبعة مذكورة بالاسم، ونضع كلام المؤلف في إطاره الخاص كما هو، ثم نكتب حوله شرحًا يوضّح الغريب وييسّر المعنى.</p></section>
-  <section class="about-card"><h2>الأمانة في النقل</h2><p>لا نغيّر في كلام المؤلف، ولا نخلط الشرح بالنص. كل كتاب يحمل سطر الإسناد: «شرح وتيسير من إعداد بنيان، والنص الأصلي لصاحبه».</p></section>
-  <section class="about-card"><h2>القراءة والصوت</h2><p>قارئ واحد لكل الكتب: حجم خط، تباعد، أوضاع نهاري وليلي وسيبيا، تظليل وملاحظات محفوظة على جهازك، وصوت متزامن مع الكلمة حيث توفر الملف.</p></section>
+  <section class="about-card"><h2>كيف نعمل</h2><p>نأخذ نصّ الكتاب من طبعة مذكورة بالاسم، ونضع كلام المؤلف في إطاره الخاص كما هو. وحيث كتبنا شرحًا نضعه خارج إطار المؤلف يوضّح الغريب وييسّر المعنى. أما المتون والنصوص التي لم يُكتب لها شرح بعد فنعرضها كنصّها فقط، ولا نسمّيها مشروحة.</p></section>
+  <section class="about-card"><h2>الأمانة في النقل</h2><p>لا نغيّر في كلام المؤلف، ولا نخلط الشرح بالنص. في الكتب المشروحة يقول سطر الإسناد: «شرح وتيسير من إعداد بنيان، والنص الأصلي لصاحبه». وفي المتون والنصوص يقول: «نصٌّ أصلي بلا شرح ولا إضافة، منقول عن نسخة مطبوعة». ولكل كتاب صفحة تقول أيّ الاثنين هو.</p></section>
+  <section class="about-card"><h2>القراءة والصوت</h2><p>قارئ واحد لكل الكتب: حجم خط، تباعد، سبعة أوضاع للمظهر، تظليل وملاحظات محفوظة على جهازك، وقارئ مجرَّب على شاشة ٣٦٠px و٣٩٠px وعلى سطح المكتب. الصوت تجريبي وجزئي: متاح لـ ١٩ مقطعًا من ٧١٨ في بداية الهداية وحدها، والباقي قيد الإعداد.</p></section>
   <section class="about-card" id="review"><h2>من راجع هذا الشرح؟</h2><p>المراجعة العلمية لكل كتاب قيد التعيين حتى الآن: لا نعرض اسمًا لم يراجع. ما نضمنه الآن: النص الأصلي محفوظ كما في الطبعة المذكورة في صفحة الكتاب، وكلام المؤلف في إطاره الخاص، وإحالات الصفحات كما في المطبوع.</p><p>عند تعيين مراجع لكل كتاب سيُذكر اسمه وتاريخ مراجعته في صفحة الكتاب نفسها.</p></section>
   <section class="about-card"><h2>المصادر</h2><p>مصادر النصوص والصور والأغلفة موثّقة في صفحة مستقلة.</p><a class="button-secondary" href="${base}credits.html">صفحة المصادر</a></section>
  </div>${pageRelated([['ابدأ ببداية الهداية',readUrl('bidaya')],['تصفّح المكتبة',base],['مصادر الصور',base+'credits.html']])}`;
@@ -778,26 +825,26 @@ function renderPersonal(){
   <section class="bento-card" data-panel="done"><span class="eyebrow">أنهيته</span><h2 class="card-h2">كتب أتممتها</h2>${done.map(b=>`<a class="mini-row" href="${bookUrl(b.slug)}">${esc(b.title)}</a>`).join('')||emptyBlock({icon:'check',title:'لم تُنهِ كتابًا بعد',text:'عند إتمام آخر فصل ينتقل الكتاب إلى هنا تلقائيًا.',actions:[{label:'تابع القراءة',href:recent.length?readUrl(recent[0].slug):base}]})}</section>
   <div class="personal-divider" data-panel="all"><span>مساحتك وأدواتك</span></div>
   <section class="bento-card bento-wide" data-panel="all"><div class="section-inline"><div><span class="eyebrow">مجموعاتك</span><h2 class="card-h2">رتّب كتبك كما تحب</h2></div><button class="button-primary" data-create-collection>مجموعة جديدة</button></div><div class="collection-grid">${groups.map((g,i)=>`<div class="collection-card"><h3>${esc(g.name)}</h3><small>${arabic(g.books.length)} كتاب</small><div>${g.books.map(s=>esc(catalog.find(b=>b.slug===s)?.title||s)).join('، ')||'أضف كتبًا من صفحة الكتاب'}</div><button class="button-quiet" data-add-to-collection="${i}">إضافة كتاب</button></div>`).join('')||emptyBlock({icon:'layout_grid',title:'لا مجموعات بعد',text:'اجمع كتبًا في مجموعة واحدة، مثل «كتب التزكية» أو «قراءات الشهر».',actions:[{label:'أنشئ مجموعتك الأولى',href:'#new-collection',primary:true}]})}</div></section>
-  <section class="bento-card bento-wide" data-panel="all"><span class="eyebrow">آخر المواضع</span><h2 class="card-h2">عد إلى حيث توقفت</h2><div class="recent-list">${recent.map(r=>{const b=catalog.find(x=>x.slug===r.slug)||{};const p=Math.round((r.pct||0)*100);const chTitle=((b.chapters||[]).find(c=>c.id===r.ch)||{}).title||'';return `<a class="recent-row" href="${readUrl(r.slug)}${r.block?'#'+encodeURIComponent(r.block):''}"><span class="recent-thumb">${cover(b)}</span><span class="recent-copy"><strong>${esc(b.title||r.slug)}</strong><small>${chTitle?esc(chTitle):'بداية الكتاب'}${p>0?` · ${p}٪`:' · لم تبدأ بعد'}</small><span class="recent-bar"><i style="width:${Math.max(2,p)}%"></i></span></span><span class="recent-go">${ico('chevron_left')}</span></a>`}).join('')||emptyBlock({icon:'clock',title:'لم تفتح كتابًا بعد',text:'سيُحفظ موضعك تلقائيًا بمجرد أن تبدأ القراءة.',actions:[{label:'ابدأ ببداية الهداية',href:suggest?readUrl(suggest.slug):base,primary:true}]})}</div></section>
+  <section class="bento-card bento-wide" data-panel="all"><span class="eyebrow">آخر المواضع</span><h2 class="card-h2">عد إلى حيث توقفت</h2><div class="recent-list">${recent.map(r=>{const b=catalog.find(x=>x.slug===r.slug)||{};const p=progressOf(r.slug);const chTitle=((b.chapters||[]).find(c=>c.id===r.ch)||{}).title||'';return `<a class="recent-row" href="${readUrl(r.slug)}${r.block?'#'+encodeURIComponent(r.block):''}"><span class="recent-thumb">${cover(b)}</span><span class="recent-copy"><strong>${esc(b.title||r.slug)}</strong><small>${chTitle?esc(chTitle):'بداية الكتاب'}${p>0?` · ${pctLabel(p)}`:' · لم تبدأ بعد'}</small><span class="recent-bar"><i style="width:${Math.max(2,p)}%"></i></span></span><span class="recent-go">${ico('chevron_left')}</span></a>`}).join('')||emptyBlock({icon:'clock',title:'لم تفتح كتابًا بعد',text:'سيُحفظ موضعك تلقائيًا بمجرد أن تبدأ القراءة.',actions:[{label:'ابدأ ببداية الهداية',href:suggest?readUrl(suggest.slug):base,primary:true}]})}</div></section>
   <section class="bento-card" data-panel="fav"><span class="eyebrow">المفضلة</span><h2 class="card-h2">كتب تحبها</h2>${fav.map(b=>`<a class="mini-row" href="${bookUrl(b.slug)}">${esc(b.title)}</a>`).join('')||emptyBlock({icon:'heart',title:'لا مفضلة بعد',text:'اضغط القلب على أي كتاب في المكتبة ليظهر هنا.',actions:[{label:'تصفّح المكتبة',href:base}]})}</section>
   <section class="bento-card" data-panel="all"><span class="eyebrow">علاماتك المرجعية</span><h2 class="card-h2">فصول محفوظة</h2>${state.bookmarks.map(x=>`<a class="mini-row" href="${readUrl(x.book)}#${encodeURIComponent(x.chapter)}">${esc(catalog.find(b=>b.slug===x.book)?.title||'كتاب')} · ${esc(x.title||x.chapter)}</a>`).join('')||emptyBlock({icon:'bookmark',title:'لا علامات بعد',text:'من القارئ اضغط أيقونة العلامة بجانب أي فقرة لتحفظ موضعك.',actions:[{label:'اذهب إلى القارئ',href:recent.length?readUrl(recent[0].slug):base}]})}</section>
  </div>`;
  applyLibTab((function(){try{return new URLSearchParams(location.search).get('tab')}catch(e){return 'all'}})());
  wireLibTools();
 }
-function renderStats(){const rng=window.__statsRange||30;const days=Array.from({length:rng},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(rng-1-i));let k=localDay(d);return {key:k,label:new Intl.DateTimeFormat('ar',{day:'numeric'}).format(d),value:Math.floor((state.sessions[k]||0)/60)}});let mins=minutesThisMonth();let streak=streakDays();let done=Object.values(state.status).filter(v=>v==='done').length;const goal=Math.max(1,state.goal||30);const pct=goalPct(mins,goal);const cats={};catalog.forEach(b=>{const c=b.category||'عام';cats[c]=(cats[c]||0)+1});const catItems=Object.entries(cats).map(([k,v])=>({k,v,c:(CATS[k]||{}).c||P.blue}));
+function renderStats(){const rng=window.__statsRange||30;const days=Array.from({length:rng},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(rng-1-i));let k=localDay(d);return {key:k,label:new Intl.DateTimeFormat('ar',{day:'numeric'}).format(d),value:Math.floor((state.sessions[k]||0)/60)}});let mins=minutesThisMonth();let streak=streakDays();let done=completedCount();const goal=Math.max(1,state.goal||30);const pct=goalPct(mins,goal);const cats={};catalog.forEach(b=>{const c=b.category||'عام';cats[c]=(cats[c]||0)+1});const catItems=Object.entries(cats).map(([k,v])=>({k,v,c:(CATS[k]||{}).c||P.blue}));
 $('#app').innerHTML=`<div class="page-intro"><span class="eyebrow">قراءة حقيقية من جهازك</span><h1>إحصائياتي</h1><p>الأرقام تبدأ بالتسجيل أثناء القراءة على هذا المتصفح، ولا تُرسل إلى خادم.</p></div>
 <div class="tabbar-row"><div class="segmented" role="group" aria-label="مدى الرسم"><button data-range="7" aria-pressed="${rng===7}">أسبوع</button><button data-range="30" aria-pressed="${rng===30}">شهر</button><button data-range="90" aria-pressed="${rng===90}">سنة</button></div></div>
 <div class="goals-block"><div class="section-inline"><div><span class="eyebrow">أهدافي</span><h2>أهداف القراءة</h2></div></div><div class="bento-grid goals-grid">
  <div class="bento-card goal-card"><span class="ico-circle blue">${ico('clock')}</span><span class="eyebrow">يومي</span><div class="goal-flex">${ringSVG(goalPct(todayMinutes(),state.goals.day))}<div><strong class="big-number">${arabic(todayMinutes())} <small>/ ${arabic(state.goals.day)} دقيقة</small></strong><p class="goal-remain">${todayMinutes()>=state.goals.day?'تم':'بقي '+arabic(state.goals.day-todayMinutes())+' دقيقة'}</p><label class="goal-edit">تعديل<input type="number" min="1" max="600" value="${state.goals.day}" data-goal="day" aria-label="الهدف اليومي بالدقائق"></label></div></div></div>
- <div class="bento-card goal-card"><span class="ico-circle green">${ico('check')}</span><span class="eyebrow">أسبوعي</span><div class="goal-flex">${ringSVG(goalPct(weekDaysRead(),state.goals.week))}<div><strong class="big-number">${arabic(weekDaysRead())} <small>/ ${state.goals.week===1?'يوم واحد':state.goals.week===2?'يومان':state.goals.week<=10?arabic(state.goals.week)+' أيام':arabic(state.goals.week)+' يومًا'}</small></strong><p class="goal-remain">${weekDaysRead()>=state.goals.week?'تم':'بقي '+arabic(state.goals.week-weekDaysRead())+' يوم'}</p><label class="goal-edit">تعديل<input type="number" min="1" max="7" value="${state.goals.week}" data-goal="week" aria-label="الهدف الأسبوعي بالأيام"></label></div></div></div>
+ <div class="bento-card goal-card"><span class="ico-circle green">${ico('check')}</span><span class="eyebrow">أسبوعي — أيام بلغت فيها هدفك اليومي</span><div class="goal-flex">${ringSVG(goalPct(weekDaysRead(),state.goals.week))}<div><strong class="big-number">${arabic(weekDaysRead())} <small>/ ${state.goals.week===1?'يوم واحد':state.goals.week===2?'يومان':state.goals.week<=10?arabic(state.goals.week)+' أيام':arabic(state.goals.week)+' يومًا'}</small></strong><p class="goal-remain">${weekDaysRead()>=state.goals.week?'تم':'بقي '+arabic(state.goals.week-weekDaysRead())+' يوم'}</p><label class="goal-edit">تعديل<input type="number" min="1" max="7" value="${state.goals.week}" data-goal="week" aria-label="الهدف الأسبوعي بالأيام"></label></div></div></div>
  <div class="bento-card goal-card"><span class="ico-circle purple">${ico('book')}</span><span class="eyebrow">شهري</span><div class="goal-flex">${ringSVG(goalPct(done,state.goals.month))}<div><strong class="big-number">${arabic(done)} <small>/ ${arabic(state.goals.month)} كتاب</small></strong><p class="goal-remain">${done>=state.goals.month?'تم':'بقي '+arabic(Math.max(0,state.goals.month-done))+' كتاب'}</p><label class="goal-edit">تعديل<input type="number" min="1" max="50" value="${state.goals.month}" data-goal="month" aria-label="الهدف الشهري بالكتب"></label></div></div></div>
  <div class="bento-card"><span class="ico-circle amber">${ico('flame')}</span><span class="eyebrow">أفضل سلسلة</span><strong class="big-number">${arabic(Math.max(state.bestStreak||0,streak))} <small>يوم</small></strong><small>أطول سلسلة أيام متتابعة بتحقيق الهدف اليومي</small></div>
 </div></div>
 <div class="bento-grid stats-grid">
  <div class="bento-card stat-feature"><span class="ico-circle blue">${ico('clock')}</span><span class="eyebrow">وقت القراءة المسجّل</span><strong class="big-number"><span data-count="${mins}">${arabic(mins)}</span> <small>دقيقة</small></strong><p>تُحسب دقائق هذا الشهر من القراءة المسجلة على هذا الجهاز.</p></div>
  <div class="bento-card"><span class="ico-circle green">${ico('check')}</span><span class="eyebrow">كتب أنهيتها</span><strong class="big-number"><span data-count="${done}">${arabic(done)}</span></strong><small>من الكتب المسجلة في مكتبتك</small></div>
- <div class="bento-card"><span class="ico-circle amber">${ico('flame')}</span><span class="eyebrow">سلسلة القراءة</span><strong class="big-number"><span data-count="${streak}">${arabic(streak)}</span> <small>يوم</small></strong><small>أيام متتابعة بوقت قراءة مسجل</small></div>
+ <div class="bento-card"><span class="ico-circle amber">${ico('flame')}</span><span class="eyebrow">سلسلة القراءة</span><strong class="big-number"><span data-count="${streak}">${arabic(streak)}</span> <small>يوم</small></strong><small>أيام متتابعة فيها قراءة مسجّلة (دقيقة على الأقل)</small></div>
  <div class="bento-card goal-card"><span class="ico-circle purple">${ico('gauge')}</span><span class="eyebrow">هدف الشهر</span><div class="goal-flex">${ringSVG(pct)}<div><strong class="big-number">${arabic(mins)} <small>/ ${arabic(goal)} دقيقة</small></strong><button class="button-quiet" data-set-goal>تعديل الهدف</button></div></div></div>
  <div class="bento-card chart-card bento-wide"><div class="section-inline"><div><span class="eyebrow">${rng===7?'آخر ٧ أيام':rng===30?'آخر ٣٠ يومًا':'آخر ٩٠ يومًا'}</span><h2>دقائق القراءة اليومية</h2></div></div><canvas id="reading-chart" height="220" aria-label="رسم دقائق القراءة اليومية"></canvas></div>
  <div class="bento-card bento-wide"><span class="eyebrow">آخر ٣ أشهر</span><h2>خريطة أيام القراءة</h2>${heatmapSVG()}<div class="heat-legend"><span>أقل</span><i></i><i></i><i></i><i></i><span>أكثر</span></div></div>
@@ -824,14 +871,16 @@ function arNorm(str){
     out.push(c);map.push(i)}
   return {n:out.join(''),map};
 }
-async function searchBooks(q){
+async function searchBooks(q,onTick){
  // بحث عباري: العبارة الكاملة أولًا، ثم كل الكلمات، ثم جزء من الكلمات
  const qn=arNorm(q).n.trim();
  const words=qn.split(/\s+/).filter(w=>w.length>1);
  const results=[]; const seen=new Set();
  const push=(r)=>{const k=r.b.slug+'|'+(r.block?arNorm(r.snip||'').n.slice(0,120):'title'); if(seen.has(k))return; seen.add(k); results.push(r)};
  const countWords=(hay)=>words.reduce((n,w)=>n+(hay.includes(w)?1:0),0);
+ let __scanned=0;
  for(const b of catalog){
+  __scanned++;if(onTick)try{onTick(__scanned,catalog.length)}catch(_){}
   const hay=arNorm(`${b.title||''} ${b.author||''} ${b.description||''}`).n;
   if(hay.includes(qn)) push({b,ch:{title:'صفحة الكتاب'},block:'',score:100,href:`${base}books/${b.slug}/`,snip:`${b.title} — ${b.author||''}${b.description?' · '+b.description.slice(0,90):''}`});
   if(b.sample)continue;
@@ -886,26 +935,39 @@ function markPhrase(text,q){
  }
  return out;
 }
-function resultRows(list,q){
+function resultRows(list,q,opts){
+ opts=opts||{};
  if(!list.length)return '<p class="sheet-hint">لم يُعثر على نتيجة مطابقة.</p>';
- const head=`<p class="sheet-count">${arabic(list.length)} نتيجة${list.length>=40?' (أول ٤٠)':''} — العبارة الكاملة أولًا</p>`;
- return head+list.map(x=>{const body=x.hl?`${esc(x.hl.pre)}<mark>${esc(x.hl.hit)}</mark>${esc(x.hl.post)}`:esc(x.snip);
-  return `<a class="sheet-result" href="${x.href||`${readUrl(x.b.slug)}?find=${encodeURIComponent(q)}#${encodeURIComponent(x.block||'')}`}"><strong>${esc(x.b.title)} · ${esc(x.ch.title)}</strong><small>${body}</small></a>`}).join('');
+ const rowHTML=x=>{const body=x.hl?`${esc(x.hl.pre)}<mark>${esc(x.hl.hit)}</mark>${esc(x.hl.post)}`:esc(x.snip);
+  return `<a class="sheet-result" href="${x.href||`${readUrl(x.b.slug)}?find=${encodeURIComponent(q)}#${encodeURIComponent(x.block||'')}`}"><strong>${esc(x.b.title)} · ${esc(x.ch.title)}</strong><small>${body}</small></a>`};
+ const exact=list.filter(x=>x.score>=90), all=list.filter(x=>x.score>=60&&x.score<90), near=list.filter(x=>x.score<60);
+ const total=list.length;
+ const totalLabel=total>=40?`أكثر من ${arabic(40)} نتيجة`:`${arabic(total)} نتيجة`;
+ const head=`<p class="sheet-count">${totalLabel}${exact.length?` — ${arabic(exact.length)} مطابقة للعبارة كما هي`:''}${opts.max&&total>opts.max?` · نعرض ${arabic(opts.max)}`:''}</p>`;
+ if(opts.max){return head+list.slice(0,opts.max).map(rowHTML).join('')}
+ let body='';
+ if(exact.length)body+=exact.map(rowHTML).join('');
+ if(all.length)body+=`<p class="sheet-count sheet-count--sub">${arabic(all.length)} تحتوي كل الكلمات</p>`+all.map(rowHTML).join('');
+ if(near.length)body+=`<details class="sheet-near"><summary>نتائج قريبة — ${arabic(near.length)}</summary>${near.map(rowHTML).join('')}</details>`;
+ return head+body;
 }
-function openSearchSheet(){
+function openSearchSheet(initial){
+ const q0=String(initial||'').trim()||searchQueryGet();
  const body=`<div class="sheet-head"><strong>ابحث في المكتبة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
-  <div class="sheet-search"><span class="sheet-search-ico">${ico('search')}</span><input id="sheet-q" type="search" autocomplete="off" placeholder="ابحث في نصوص الكتب…" aria-label="ابحث في نصوص الكتب"></div>
+  <div class="sheet-search"><span class="sheet-search-ico">${ico('search')}</span><input id="sheet-q" type="search" autocomplete="off" value="${esc(q0)}" placeholder="ابحث في نصوص الكتب…" aria-label="ابحث في نصوص الكتب"></div>
   <div class="sheet-results" id="sheet-results"><p class="sheet-hint">اكتب حرفين على الأقل للبحث في كل الكتب.</p></div>`;
  sheetOpen('search',body,sc=>{
   const input=sc.querySelector('#sheet-q'),out=sc.querySelector('#sheet-results');
-  let t=null;
-  input.addEventListener('input',()=>{
-   clearTimeout(t);const q=input.value.trim();
+  let t=null,seq=0;
+  const run=async()=>{
+   const q=input.value.trim();searchQuerySet(q);
    if(q.length<2){out.innerHTML='<p class="sheet-hint">اكتب حرفين على الأقل للبحث في كل الكتب.</p>';return}
-   out.innerHTML='<p class="sheet-hint">جارٍ البحث…</p>';
-   t=setTimeout(async()=>{const r=await searchBooks(q);out.innerHTML=resultRows(r,q)},220);
-  });
-  setTimeout(()=>input.focus(),90);
+   const my=++seq;out.innerHTML='<p class="sheet-hint">جارٍ البحث…</p>';
+   const r=await searchBooks(q,(d,t)=>{if(my===seq)out.innerHTML='<p class="sheet-hint">جارٍ البحث… '+arabic(d)+' من '+arabic(t)+'</p>'});if(my!==seq)return;out.innerHTML=resultRows(r,q);
+  };
+  input.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,220)});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(t);run()}});
+  setTimeout(()=>{input.focus();const n=input.value.length;try{input.setSelectionRange(n,n)}catch(_){}if(input.value.trim().length>=2)run()},90);
  });
 }
 
@@ -970,24 +1032,44 @@ function openTocSheet(){
   <div class="sheet-actions"><button class="button-quiet" type="button" data-rt-more>إعدادات القراءة</button><a class="button-quiet" href="${bookUrl(slug)}">رجوع لصفحة الكتاب</a></div>`;
  sheetOpen('toc',body,sc=>{sc.querySelectorAll('[data-toc-link]').forEach(a=>a.addEventListener('click',()=>setTimeout(sheetClose,120)))});
 }
+const SEARCH_KEY='bunyan.q';
+function searchQueryGet(){try{return sessionStorage.getItem(SEARCH_KEY)||''}catch(_){return ''}}
+function searchQuerySet(q){try{if(q)sessionStorage.setItem(SEARCH_KEY,q);else sessionStorage.removeItem(SEARCH_KEY)}catch(_){}}
 function setupSearch(){
  const input=$('#global-search');
  if(!input)return;
- let out=$('#search-results');
- if(!out){
-   out=document.createElement('div');
-   out.id='search-results'; out.className='search-results'; out.hidden=true;
-   const wrap=input.closest('.global-search-wrap')||input.parentElement;
-   if(!wrap)return;
-   wrap.appendChild(out);
-   input.setAttribute('aria-controls','search-results');
- }
- input.addEventListener('input',async()=>{
-  const q=input.value.trim(); if(q.length<2){out.hidden=true;return}
-  out.innerHTML=resultRows(await searchBooks(q),q);
+ const out=$('#search-results');
+ if(!out)return;
+ const prev=searchQueryGet();
+ if(prev&&!input.value)input.value=prev;
+ if(input.dataset.bound==='1')return;
+ input.dataset.bound='1';
+ let t=null,seq=0;
+ const run=async()=>{
+  const q=input.value.trim();
+  if(q.length<2){out.hidden=true;out.innerHTML='';return}
+  const my=++seq;
+  out.innerHTML='<p class="sheet-hint">جارٍ البحث…</p>';out.hidden=false;
+  const r=await searchBooks(q,(d,t)=>{if(my===seq)out.innerHTML='<p class="sheet-hint">جارٍ البحث… '+arabic(d)+' من '+arabic(t)+'</p>'});
+  if(my!==seq)return;
+  out.innerHTML=resultRows(r,q,{max:8})+(r.length>8?`<button type="button" class="sheet-all" data-search-all>عرض كل النتائج${r.length>=40?'':' ('+arabic(r.length)+')'}</button>`:'');
   out.hidden=false;
+  const more=out.querySelector('[data-search-all]');
+  if(more)more.addEventListener('click',()=>{out.hidden=true;openSearchSheet(q)});
+ };
+ input.addEventListener('input',()=>{searchQuerySet(input.value.trim());clearTimeout(t);t=setTimeout(run,220)});
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();clearTimeout(t);const q=input.value.trim();out.hidden=true;if(q.length>=1)openSearchSheet(q);return}
+  if(e.key==='Escape'){out.hidden=true;input.blur()}
  });
- document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))out.hidden=true});
+ input.addEventListener('focus',()=>{if(input.value.trim().length>=2)run()});
+ if(!setupSearch.docBound){setupSearch.docBound=1;
+  document.addEventListener('click',e=>{
+   if(e.target.closest('[data-search-open]')){const q=(($('#global-search')||{}).value||searchQueryGet()).trim();openSearchSheet(q);return}
+   const w=document.querySelector('.search-wrap');
+   if(w&&!e.target.closest('.search-wrap')){const o=$('#search-results');if(o)o.hidden=true}
+  });
+ }
 }
 function modal(title,body,actions){const root=$('#modal-root');root.innerHTML=`<div class="modal-backdrop"><section class="modal-card" role="dialog" aria-modal="true"><h2>${title}</h2>${body}<div class="modal-actions">${actions}</div></section></div>`;root.querySelector('.modal-backdrop').addEventListener('click',e=>{if(e.target.classList.contains('modal-backdrop'))root.innerHTML=''});}
 function selectQuote(){let s=window.getSelection()?.toString().trim(),el=window.getSelection()?.anchorNode?.parentElement?.closest('.reader-block');if(!s||!el)return null;return {quote:s.slice(0,1200),block:el.dataset.block,chapter:el.dataset.chapter}}
@@ -995,7 +1077,6 @@ let selection=null;
 function hlModeOn(){return !!(state.settings&&state.settings.hlMode)}
 function toggleRtMenu(){const m=document.getElementById('rt-menu');const b=document.querySelector('[data-rt-more]');if(!m||!b)return;const open=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');if(open){const first=m.querySelector('button');first&&first.focus()}}
 function closeRtMenu(){const m=document.getElementById('rt-menu');const b=document.querySelector('[data-rt-more]');if(!m||m.hidden)return;m.hidden=true;b&&b.setAttribute('aria-expanded','false')}
-const THEMES=[['day','نهاري'],['night','ليلي'],['sepia','سيبيا'],['warm','ورقي دافئ'],['grey','رمادي هادئ'],['olive','أخضر زيتي'],['rose','وردي ورقي']];
 function themeSheetSwatch(t){
   const cs={'day':['#F7F7FB','#0B0E14'],'night':['#0A0C11','#E9ECF3'],'sepia':['#FAF7F0','#2B2318'],'warm':['#F6EEE0','#2A241C'],'grey':['#ECEEF1','#23272E'],'olive':['#EEF1E6','#26301F'],'rose':['#F8EDEC','#2E2324']}[t]||['#fff','#000'];
   return cs;
@@ -1005,7 +1086,7 @@ function openThemeSheet(){
   const body=`<div class="sheet-head"><strong>مظهر القراءة</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
   <div class="theme-grid">${THEMES.map(([k,label])=>{const [bg,fg]=themeSheetSwatch(k);return `<button type="button" class="theme-swatch${k===cur?' is-current':''}" data-pick-theme="${k}" aria-pressed="${k===cur?'true':'false'}" style="--sw-bg:${bg};--sw-fg:${fg}"><span class="sw-preview"><i></i><i></i><i></i></span><span class="sw-name">${label}</span>${k===cur?`<span class="sw-check">${ico('check')||'✓'}</span>`:''}</button>`}).join('')}</div>
   <p class="sheet-hint">المظهر يغيّر ألوان القراءة فقط — المقاسات والتباعد كما هي.</p>`;
-  sheetOpen('theme',body,sc=>{sc.querySelectorAll('[data-pick-theme]').forEach(b=>b.addEventListener('click',()=>{state.settings.theme=b.dataset.pickTheme;save();applySettings({themeOnly:true});syncThemeButtons();sheetClose();toast('المظهر: '+({day:'نهاري',night:'ليلي',sepia:'سيبيا',warm:'ورقي دافئ',grey:'رمادي هادئ',olive:'أخضر زيتي',rose:'وردي ورقي'}[b.dataset.pickTheme]||''))}))});
+  sheetOpen('theme',body,sc=>{sc.querySelectorAll('[data-pick-theme]').forEach(b=>b.addEventListener('click',()=>{state.settings.theme=b.dataset.pickTheme;save();applySettings({themeOnly:true});syncThemeButtons();sheetClose();toast('المظهر: '+themeName(b.dataset.pickTheme))}))});
 }
 function compactReaderChrome(){
   const hdr=document.querySelector('.app-header'); const bar=document.querySelector('.reader-bar'); const tb=document.querySelector('.reader-toolbar');
@@ -1057,7 +1138,7 @@ document.addEventListener('click',async e=>{let t=e.target.closest('button');if(
  if(t.hasAttribute('data-theme-cycle')){openThemeSheet();return;const seq=['day','night','sepia'];const cur=seq.indexOf(state.settings.theme||'day');state.settings.theme=seq[(cur+1)%3];save();applySettings({themeOnly:true});syncThemeButtons();const nm={day:'نهاري',night:'ليلي',sepia:'سيبيا'}[state.settings.theme];toast('المظهر: '+nm);return}
  if(t.dataset.iconstyle){state.settings.iconStyle=t.dataset.iconstyle;save();applySettings();document.querySelectorAll('[data-iconstyle]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.iconstyle===t.dataset.iconstyle)));toast('نمط الأيقونات: '+arabic(Number(t.dataset.iconstyle)));return}
  if(t.dataset.paper){state.settings.paper=t.dataset.paper;save();applySettings();buildPaper();document.querySelectorAll('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paper===state.settings.paper)));toast('خلفية القراءة: '+({grain:'حبيبات ورق',excerpt:'مقتطفات الكتاب',magazine:'مجلة'}[state.settings.paper]||''));return}
- if(t.dataset.theme){state.settings.theme=t.dataset.theme;save();applySettings({themeOnly:true});syncThemeButtons();toast('المظهر: '+({day:'نهاري',night:'ليلي',sepia:'سيبيا'}[t.dataset.theme]||t.dataset.theme))}
+ if(t.dataset.theme){state.settings.theme=t.dataset.theme;save();applySettings({themeOnly:true});syncThemeButtons();toast('المظهر: '+themeName(t.dataset.theme))}
  if(t.dataset.fontfamily){state.settings.font=t.dataset.fontfamily;save();applySettings();toast('الخط: '+({amiri:'أميري',tajawal:'تجوال',cairo:'القاهرة',scheherazade:'شهرزاد',notoNaskh:'نسخ نوتو',lateef:'لطيف'}[t.dataset.fontfamily]||'أميري'));return}
  if(t.dataset.font){const basePx=innerWidth<=1023?19:21;const __ref=document.querySelector('.reader-block[data-type="t"]')||document.querySelector('.reader-block');const __real=__ref?Math.round(parseFloat(getComputedStyle(__ref).fontSize)):0;const cur=Number(state.settings.sizePx)||__real||basePx;state.settings.sizePx=Math.max(14,Math.min(30,cur+(t.dataset.font==='+'?1:-1)));save();applySettings();toast('حجم الخط '+arabic(state.settings.sizePx)+' بكسل')}
  if(t.dataset.columns){state.settings.columns=Number(t.dataset.columns);save();applySettings();toast(Number(t.dataset.columns)===2?'عمودان':'عمود واحد')}
@@ -1135,7 +1216,8 @@ function updateDock(){const q=bookQueue(),aud=$('#audio-engine'),item=q[player.i
  const overall=Math.min(1,(player.i+frac)/Math.max(1,q.length));
  const p=$('.audio-progress');if(p&&document.activeElement!==p){p.value=Math.round(overall*1000);p.setAttribute('aria-valuetext','فقرة '+arabic(player.i+1)+' من '+arabic(q.length))}
  const {elapsed,total}=bookElapsed();const left=Math.max(0,total-elapsed);
- const c=$('#audio-cur'),d=$('#audio-dur');if(c)c.textContent=fmtTime(elapsed);if(d)d.textContent=fmtTime(left);
+ const c=$('#audio-cur'),d=$('#audio-dur');const segNow=aud.currentTime||0,segLen=aud.duration||((audioMap[item.id]&&audioMap[item.id].seconds)||0);
+ if(c)c.textContent=fmtTime(segNow);if(d)d.textContent=fmtTime(segLen);
  const lbl=$('#audio-label');if(lbl)lbl.textContent=`${item.title} · فقرة ${arabic(item.pi+1)} من ${arabic(item.pn)}`;
  const t=$('#audio-title');if(t)t.textContent=book.title;
  if(!player.blocked){setAudioState((aud.paused?'موقوف':'فقرة '+arabic(player.i+1)+' من '+arabic(q.length))+' · متبقٍ '+fmtTime(left))}}
@@ -1165,18 +1247,23 @@ function cycleSleep(btn){const steps=[15,30,45,60,0];const cur=steps.indexOf(pla
  else{player.sleepUntil=0;renderSleep();toast('مؤقت النوم متوقف')}
  saveListen()}
 function updateMediaSession(){if(!('mediaSession' in navigator)||!book)return;const q=bookQueue(),item=q[player.i],aud=$('#audio-engine');try{navigator.mediaSession.metadata=new MediaMetadata({title:book.title,artist:'بنيان',album:item?item.title:'',artwork:[{src:base+'assets/cover-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState=aud.paused?'paused':'playing';navigator.mediaSession.setActionHandler('play',()=>aud.play());navigator.mediaSession.setActionHandler('pause',()=>aud.pause());navigator.mediaSession.setActionHandler('nexttrack',()=>advance(1));navigator.mediaSession.setActionHandler('previoustrack',()=>advance(-1));navigator.mediaSession.setActionHandler('seekbackward',()=>{aud.currentTime=Math.max(0,aud.currentTime-15)});navigator.mediaSession.setActionHandler('seekforward',()=>{aud.currentTime=Math.min(aud.duration||0,aud.currentTime+15)})}catch{}}
-function syncThemeButtons(){const t=state.settings.theme||'day';const nm={day:'نهاري',night:'ليلي',sepia:'سيبيا'}[t]||'نهاري';
+function syncThemeEverywhere(){
+ const t=state.settings.theme||'day',nm=themeName(t),icon=ICONS[THEME_ICON[t]]||ICONS.sun;
+ const paint=(el)=>{if(!el)return;const tmp=document.createElement('span');tmp.innerHTML=icon;const fresh=tmp.firstElementChild;if(!fresh)return;const old=el.querySelector('svg');if(old)old.replaceWith(fresh);else el.insertBefore(fresh,el.firstChild)};
+ document.querySelectorAll('[data-theme-label]').forEach(el=>{el.textContent=nm});
+ document.querySelectorAll('[data-theme-toggle]').forEach(el=>{
+  const lab=el.querySelector('[data-theme-label]');
+  if(lab){paint(el)}else{/* header icon button */}
+  el.setAttribute('aria-label','المظهر: '+nm+' — اختر مظهرًا');el.setAttribute('title','المظهر: '+nm)});
+ document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===t)));
+ document.querySelectorAll('[data-pick-theme]').forEach(b=>{const on=b.dataset.pickTheme===t;b.classList.toggle('is-current',on);b.setAttribute('aria-pressed',String(on))});
  const cyc=document.querySelector('[data-theme-cycle]');
- if(cyc){cyc.hidden=false;const map={day:ICONS.sun,night:ICONS.moon,sepia:ICONS.sepia};const tmp=document.createElement('span');tmp.innerHTML=map[t]||ICONS.sun;const fresh=tmp.firstElementChild;
-  if(fresh){const old=cyc.querySelector('svg');if(old)old.replaceWith(fresh);else cyc.appendChild(fresh)}
-  const nxt={day:'ليلي',night:'سيبيا',sepia:'نهاري'}[t];
-  cyc.setAttribute('aria-label','المظهر الحالي: '+nm+' — يفتح لوحة المظاهر');
-  cyc.setAttribute('title','المظهر: '+nm+' — لوحة المظاهر')}
- syncSidebarTheme()}
-function syncSidebarTheme(){const th=document.querySelector('[data-theme-toggle]');if(!th)return;const t=state.settings.theme||'day';
- const lab=th.querySelector('[data-theme-label]');if(lab)lab.textContent=({day:'نهاري',night:'ليلي',sepia:'سيبيا'})[t]||'نهاري';
- try{const map={day:ICONS.sun,night:ICONS.moon,sepia:ICONS.sepia};const tmp=document.createElement('span');tmp.innerHTML=map[t]||ICONS.sun;const fresh=tmp.firstElementChild;if(fresh){const old=th.querySelector('svg');if(old)old.replaceWith(fresh);else th.insertBefore(fresh,th.firstChild)}}catch(e){}
- const nm=(lab?lab.textContent:'نهاري');th.setAttribute('aria-label','المظهر: '+nm+' — اضغط للتبديل');th.setAttribute('title','المظهر: '+nm+' — اضغط للتبديل')}
+ if(cyc){paint(cyc);cyc.setAttribute('aria-label','المظهر الحالي: '+nm+' — يفتح لوحة المظاهر');cyc.setAttribute('title','المظهر: '+nm+' — لوحة المظاهر')}
+}
+function syncThemeButtons(){syncThemeEverywhere()}
+function syncSidebarTheme(){syncThemeEverywhere()}
+function syncThemeLabels(){syncThemeEverywhere()}
+
 function setSpeedLabel(rate){const b=document.querySelector('[data-audio-speed]');if(b)b.textContent=arDigits(String(rate).replace('.','٫'))+'×'}
 function startBook(){const q=bookQueue();if(!q.length){toast('لا يوجد صوت لهذا الكتاب');return}player.mode='book';startQueueItem(0);$('#audio-dock').hidden=false;document.body.classList.add('dock-open')}
 function startListen(){const q=bookQueue();if(!q.length){toast('لا يوجد صوت لهذا الكتاب');return}
@@ -1379,10 +1466,7 @@ function initReveal(){
 function countUp(el){
   const target=Number(el.dataset.count)||0;
   if(el.dataset.counted)return;el.dataset.counted='1';
-  if(reduceMotion){el.textContent=target;return}
-  const dur=700,t0=performance.now();
-  const step=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=arabic(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step);else el.textContent=arabic(target)};
-  requestAnimationFrame(step);
+  el.textContent=arabic(target);
 }
 function initCount(){
   const els=[...document.querySelectorAll('[data-count]')].filter(e=>!e.dataset.counted);
@@ -1476,7 +1560,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 /* --- shell interactions: theme, sidebar, pills, continue --- */
 document.addEventListener('click',e=>{
   const th=e.target.closest('[data-theme-toggle]');
-  if(th){const seq=['day','night','sepia'];const cur=seq.indexOf(state.settings.theme||'day');state.settings.theme=seq[(cur+1)%3];save();applySettings();syncSidebarTheme();return}
+  if(th){openThemeSheet();return}
   const os=e.target.closest('[data-open-sections]');if(os){openSectionsSheet();return}
   if(e.target.closest('[data-lib-filter]')){openFilterSheet();return}
   if(e.target.closest('[data-scroll-shelf]')){document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1513,9 +1597,7 @@ function openRtSheet(){
    <div class="rts-group">
      <span class="rts-label">المظهر</span>
      <div class="rts-row rts-chips">
-       <button type="button" data-theme="day" aria-pressed="${theme==='day'}">${ICONS.sun}<span>نهاري</span></button>
-       <button type="button" data-theme="night" aria-pressed="${theme==='night'}">${ICONS.moon}<span>ليلي</span></button>
-       <button type="button" data-theme="sepia" aria-pressed="${theme==='sepia'}">${ICONS.sepia}<span>سيبيا</span></button>
+       ${THEMES.map(([k,label])=>`<button type="button" data-theme="${k}" aria-pressed="${theme===k}">${ICONS[THEME_ICON[k]]||ICONS.sun}<span>${label}</span></button>`).join('')}
      </div>
    </div>
    <div class="rts-group">
@@ -1730,5 +1812,10 @@ function scrollToHashAfterRender(){
 }
 window.addEventListener('load',scrollToHashAfterRender);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="#"]');if(!a)return;
-  const href=a.getAttribute('href')||'';if(!href.includes('.html#'))return;
+  const href=a.getAttribute('href')||'';
+  if(href.startsWith('#')&&page==='reader'&&book&&book.chapters){const id=decodeURIComponent(href.slice(1));if(id&&!document.getElementById(id)){const ci=book.chapters.findIndex(c=>c.id===id);if(ci>=0){e.preventDefault();try{ensureChaptersUpTo(ci)}catch(_){}
+  const doJump=()=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({block:'start',behavior:'auto'});
+   setTimeout(()=>{const e2=document.getElementById(id);if(e2&&Math.abs(e2.getBoundingClientRect().top)>innerHeight*1.5)e2.scrollIntoView({block:'start',behavior:'auto'})},360)};
+  setTimeout(doJump,150);return}}}
+  if(!href.includes('.html#'))return;
   setTimeout(scrollToHashAfterRender,500);},true);
