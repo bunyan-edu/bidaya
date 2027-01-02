@@ -1568,3 +1568,4 @@ body[data-theme="night"] .reader-block.type-ask::before{color:#D9BD86}
 /* مساحة تنفّس لآخر بلوك فوق الشريط السفلي */
 body[data-page="reader"] .reader-content{padding-bottom:110px}
 body[data-page="reader"] .reader-chapter:last-child{padding-bottom:24px}
+.rail-audio-row .rail-audio-n{margin-inline-start:auto;font-size:var(--fs-micro);color:var(--muted);font-weight:600;white-space:nowrap}

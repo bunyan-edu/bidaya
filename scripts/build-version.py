@@ -34,10 +34,13 @@ def main():
             page.write_text(out, encoding='utf-8')
             changed += 1
 
-    # البيانات كمان بتدخل في بصمة الكاش (books.json + book.json لكل كتاب)
-    data = sorted(list(ROOT.glob('books.json')) + list(ROOT.glob('books/*/book.json')))
+    # البيانات كمان بتدخل في بصمة الكاش (books.json + book.json لكل كتاب + فهرس الصوت)
+    data = sorted(list(ROOT.glob('books.json')) + list(ROOT.glob('audio-catalog.json')) + list(ROOT.glob('books/*/book.json')))
     data_digest = hashlib.sha256(b''.join(h8(p).encode() for p in data)).hexdigest()[:8]
-    combined = hashlib.sha256(('\n'.join(f'{k}:{v}' for k, v in sorted(digests.items())) + '\ndata:' + data_digest).encode()).hexdigest()[:10]
+    # وصفحات HTML كمان: تغيير عنوان أو وسم وحده لازم يغيّر اسم الكاش (كان بيفضل ثابت قبل كده)
+    html = sorted(p for p in ROOT.rglob('*.html') if p.is_file())
+    html_digest = hashlib.sha256(b''.join(h8(p).encode() for p in html)).hexdigest()[:8]
+    combined = hashlib.sha256(('\n'.join(f'{k}:{v}' for k, v in sorted(digests.items())) + '\ndata:' + data_digest + '\nhtml:' + html_digest + f'\nhtmlCount:{len(html)}').encode()).hexdigest()[:10]
     import json, datetime
     (ROOT / 'assets' / 'version.json').write_text(json.dumps({'v': combined, 'date': datetime.date.today().isoformat()}, ensure_ascii=False), encoding='utf-8')
     sw = ROOT / 'sw.js'
