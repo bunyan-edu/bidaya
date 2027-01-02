@@ -96,14 +96,14 @@
    "chapterCount": 448,
    "wordCount": 155655,
    "estimatedListenMinutes": 940,
-   "sample": false,
-   "data": "books/riyad-salihin/book.json",
+   "sample": true,
+   "data": null,
    "page": "books/riyad-salihin/",
-   "reader": "books/riyad-salihin/read.html",
+   "reader": null,
    "coverColor": "#A9834B",
    "coverImage": "riyad-salihin.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
-   "upcoming": false,
+   "upcoming": true,
    "order": 5
   },
   {
