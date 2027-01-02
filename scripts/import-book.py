@@ -83,6 +83,21 @@ def build(entry, catalog):
         head = " ".join(chapters[0]["blocks"][:4])
         if re.search(r"تأليف|تحقيق|طبع|الناشر", head) and len(chapters[0]["blocks"]) < 12:
             chapters = chapters[1:]
+    # author's text only: drop printed back-matter indexes
+    INDEX_RE = re.compile(r"^\s*(\[?\s*)?(الفهارس|فهرس|كشف|المحتويات)")
+    dropped_idx = [c["title"][:60] for c in chapters if INDEX_RE.match(c["title"])]
+    chapters = [c for c in chapters if not INDEX_RE.match(c["title"])]
+    # page-break debris: fragments shorter than two characters
+    debris = 0
+    for c in chapters:
+        keep = []
+        for t in c["blocks"]:
+            if len(t.strip()) < 2:
+                debris += 1
+            else:
+                keep.append(t)
+        c["blocks"] = keep
+    chapters = [c for c in chapters if c["blocks"]]
     if len(chapters) < 5:
         raise SystemExit(f"REJECT {entry['slug']}: only {len(chapters)} chapters parsed for turath id {tid} (text is unstructured or truncated)")
 
@@ -125,6 +140,7 @@ def build(entry, catalog):
                   "timingFormat": "per-paragraph JSON array: [{\"w\":\"word\",\"s\":0.0,\"e\":0.4}]",
                   "noDeviceSpeechFallback": True},
         "parts": parts, "chapters": out_chs, "pdf": "",
+        "omitted": {"indexChapters": dropped_idx, "debrisBlocks": debris},
     }
     return book
 
