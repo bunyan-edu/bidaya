@@ -213,8 +213,9 @@ function openSectionsSheet(){
     sc.querySelectorAll('[data-sec]').forEach(b=>b.addEventListener('click',()=>{
       const cat=b.dataset.sec;sheetClose();
       const tab=[...document.querySelectorAll('.lib-tab,.pill')].find(p=>p.dataset.cat===cat);
-      if(tab){tab.click();document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'})}
-      else location.href=base+'#shelf';
+      if(tab){tab.click();document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+      try{libCat=cat;applyLibFilter()}catch(e){}
+      document.getElementById('shelf')?.scrollIntoView({behavior:'smooth',block:'start'});
     }));
   });
 }
@@ -243,7 +244,7 @@ function openFilterSheet(){
   const cats=[...new Set(catalog.map(b=>b.category).filter(Boolean))];
   const body=`<div class="sheet-head"><strong>تصفية الكتب</strong><button class="sheet-x" data-sheet-close aria-label="إغلاق" data-tip="إغلاق" title="إغلاق">${ico('x')}</button></div>
    <div class="sheet-group"><span class="sheet-label">الحالة</span><div class="sheet-opts" data-opt="kind">
-     <button class="sheet-opt active" data-val="">الكل</button><button class="sheet-opt" data-val="live">متاح للقراءة</button><button class="sheet-opt" data-val="sample">نماذج</button></div></div>
+     <button class="sheet-opt active" data-val="">الكل</button><button class="sheet-opt" data-val="live">متاح للقراءة</button><button class="sheet-opt" data-val="sample">قيد الإعداد</button></div></div>
    <div class="sheet-group"><span class="sheet-label">القسم</span><div class="sheet-opts" data-opt="cat"><button class="sheet-opt active" data-val="">كل الأقسام</button>${cats.map(c=>`<button class="sheet-opt" data-val="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
    <div class="sheet-group"><span class="sheet-label">الترتيب</span><div class="sheet-opts" data-opt="sort">
      <button class="sheet-opt active" data-val="">ترتيب المكتبة</button><button class="sheet-opt" data-val="words">الأقصر قراءة</button><button class="sheet-opt" data-val="chapters">الأقل فصولًا</button></div></div>
@@ -270,7 +271,9 @@ function openFilterSheet(){
         const num=c=>{const t=c.querySelector('.card-meta')?.textContent||'';const m=t.match(/([\d,٠-٩]+)/);return m?Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'')):0};
         cards.sort((a,b)=>num(a)-num(b)).forEach(c=>grid.appendChild(c));
       }
-      sheetClose();toast('تم تطبيق التصفية');
+      const trigger=document.querySelector('[data-lib-filter]');
+      if(trigger){const on=!!(kind||cat);trigger.setAttribute('aria-pressed',String(on));trigger.classList.toggle('is-filtered',on);trigger.setAttribute('aria-label',on?'تصفية مفعّلة — اضغط للتغيير':'تصفية النتائج')}
+      sheetClose();toast((kind||cat)?'تم تطبيق التصفية':'أُلغيت التصفية');
     };
   });
 }
@@ -1536,3 +1539,15 @@ document.addEventListener('click',e=>{
   b.setAttribute('aria-pressed',String(!!state.settings.pageShadow));
   toast(state.settings.pageShadow?'ظل الصفحة: مفعّل':'ظل الصفحة: مقفول');
 },true);
+
+/* التمرير إلى المرساة بعد الرسم: about.html#review كان لا يصل للقسم */
+function scrollToHashAfterRender(){
+  if(!location.hash)return;
+  const go=()=>{const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);
+    if(el){const y=el.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,y),behavior:'auto'});return true}return false};
+  setTimeout(go,60);setTimeout(go,400);
+}
+window.addEventListener('load',scrollToHashAfterRender);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="#"]');if(!a)return;
+  const href=a.getAttribute('href')||'';if(!href.includes('.html#'))return;
+  setTimeout(scrollToHashAfterRender,500);},true);
