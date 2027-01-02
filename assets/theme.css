@@ -1796,6 +1796,6 @@ body[data-page="reader"] .search-box input{min-width:0}
 :root{--dua-h:46px;--hdr-h:64px}
 @media (max-width:520px){:root{--dua-h:62px;--hdr-h:56px}}
 body.dua-on{scroll-padding-top:calc(var(--hdr-h) + var(--dua-h) + 8px)}
-body.dua-on[data-page="reader"] .reader-bar{top:var(--dua-h)!important}
-body.dua-on[data-page="reader"] .reader-toolbar{top:calc(var(--dua-h) + var(--rb-h,61px))!important}
+body.dua-on[data-page="reader"] .reader-bar{top:calc(var(--hdr-h) + var(--dua-h))!important}
+body.dua-on[data-page="reader"] .reader-toolbar{top:calc(var(--hdr-h) + var(--dua-h) + var(--rb-h,61px))!important}
 body.dua-on [id]{scroll-margin-top:calc(var(--hdr-h) + var(--dua-h) + 8px)}
