@@ -403,6 +403,9 @@ async function audioCatalog(){
 }
 const DUA_LINE="نسألكم الدعاء لأمي";
 window.addEventListener('resize',()=>{try{syncDuaOffsets()}catch(e){}});
+window.addEventListener('scroll',()=>{const st=document.getElementById('dua-strip');if(!st)return;const hdr=document.querySelector('.app-header');
+  const hdrH=hdr&&getComputedStyle(hdr).display!=='none'?Math.round(hdr.getBoundingClientRect().height):0;
+  document.documentElement.style.setProperty('--hdr-h',hdrH+'px')},{passive:true});
 function mountDuaStrip(){
   const hdr=document.querySelector('.app-header');
   if(!hdr)return;
@@ -420,7 +423,7 @@ function syncDuaOffsets(){
   if(!strip)return;
   const hr=hdr?hdr.getBoundingClientRect():{height:0,top:0};
   const headerVisible=hdr&&getComputedStyle(hdr).display!=='none';
-  const hdrH=headerVisible?Math.round(hr.top+hr.height):0;
+  const hdrH=headerVisible?Math.round(hr.height):0;
   document.documentElement.style.setProperty('--hdr-h',hdrH+'px');
   document.documentElement.style.setProperty('--dua-h',Math.round(strip.getBoundingClientRect().height)+'px');
 }
