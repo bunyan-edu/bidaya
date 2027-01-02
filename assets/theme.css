@@ -1805,3 +1805,29 @@ body.dua-on .reading-progress{top:calc(var(--hdr-h) + var(--dua-h))}
 /* هيدر واحد ظاهر في كل الصفحات، بما فيها القارئ على الجوال */
 body[data-page="reader"] .app-header{display:flex!important}
 body[data-page="reader"] .app-main{padding-top:0!important}
+
+/* ===== هيدر واحد موحّد في كل الصفحات ===== */
+.app-header{position:sticky!important;top:0!important;z-index:90!important;height:72px!important;
+  display:flex;align-items:center;gap:10px;margin:0 0 0!important;padding:0 16px!important;
+  background:var(--card-solid,#fff)!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--c-gold,#B08A3E) 26%,transparent)!important;
+  border-radius:0!important;box-shadow:none;transition:box-shadow .18s ease,height .18s ease}
+.app-header.is-scrolled{box-shadow:0 6px 18px rgba(16,18,24,.07)}
+.app-header .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text,#1F2430)}
+.app-header .brand-arch{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--c-gold,#B08A3E)}
+.app-header .brand-copy strong{font-family:var(--display,serif);font-size:21px;line-height:1;letter-spacing:.2px}
+.app-header .brand-copy small{display:none}
+.app-header .icon-button{width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+.app-header .icon-button svg,.app-header .icon-button i{width:20px;height:20px;font-size:20px}
+.app-header .header-actions{display:flex;align-items:center;gap:4px;margin-inline-start:auto}
+.app-header .nav-links{gap:2px}
+.app-header .nav-links a{padding:6px 10px;font-size:14px}
+.app-header .search-box{height:38px}
+.app-header .brand-logo{display:none!important}
+@media (max-width:760px){.app-header{height:60px!important;padding:0 10px!important;gap:6px}
+  .app-header .brand-copy strong{font-size:19px}
+  .app-header .icon-button{width:36px;height:36px}}
+/* الشريط ملتصق بالهيدر ككتلة واحدة */
+.dua-strip{margin:0!important;border-radius:0!important;border-inline:0!important;border-top:0!important;
+  box-shadow:none!important;width:100%}
+body.dua-on .app-main{padding-top:0!important}
+body.dua-on[data-page="reader"] .app-main{padding-top:0!important}

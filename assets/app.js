@@ -168,7 +168,7 @@ function shellSidebar(){
 }
 function shellHeader(){
   const el=$('#app-header');if(!el)return;
-  el.innerHTML=`${page!=="library"?`<button class="icon-button" data-back aria-label="رجوع" title="رجوع">${ico("chevron_right")}</button>`:""}<a class="brand" href="${base}" aria-label="بنيان — المكتبة"><span class="brand-logo">${ico('library')}</span><span class="brand-copy"><strong>بنيان</strong><small>مكتبة شروح وتيسير</small></span></a>
+  el.innerHTML=`${page!=="library"?`<button class="icon-button" data-back aria-label="رجوع" title="رجوع">${ico("chevron_right")}</button>`:""}<a class="brand" href="${base}" aria-label="بنيان — المكتبة"><span class="brand-arch" aria-hidden="true"><svg viewBox="0 0 24 28" width="18" height="21" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2c-4.2 0-7 3.1-7 7v15h14V9c0-3.9-2.8-7-7-7Z"/><path d="M9.5 24V12.5c0-1.6 1.1-2.8 2.5-2.8s2.5 1.2 2.5 2.8V24"/></svg></span><span class="brand-copy"><strong>بنيان</strong></span></a>
     ${navLinks()}
     <div class="search-wrap"><span class="search-icon">${ico('search')}</span>
       <label class="search-box" for="global-search"><input id="global-search" type="search" autocomplete="off" placeholder="ابحث في نصوص الكتب…" aria-label="ابحث في نصوص الكتب"><kbd class="search-kbd">⌘K</kbd></label>
