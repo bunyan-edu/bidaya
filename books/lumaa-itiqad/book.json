@@ -8,7 +8,7 @@
  "direction": "rtl",
  "category": "أساسيات الدين",
  "description": "لمعة الاعتقاد",
- "editionNote": "لمعة الاعتقاد لابن قدامة — أرقام الصفحات تتبع ترقيم النسخة الرقمية المصدر",
+ "editionNote": "الناشر: وزارة الشؤون الإسلامية والأوقاف والدعوة والإرشاد، السعودية — الطبعة: الثانية ١٤٢٠هـ/٢٠٠٠م، ٤٦ صفحة (كما في بطاقة المصدر).",
  "chapterCount": 14,
  "wordCount": 5072,
  "estimatedListenMinutes": 0,
@@ -801,5 +801,9 @@
  "omitted": {
   "indexChapters": [],
   "debrisBlocks": 23
- }
+ },
+ "coverImage": "lumaa-itiqad.webp",
+ "coverCredit": "غلاف نسخة مصوّرة على أرشيف الإنترنت (archive.org/details/LOMAT_QUDAMAH) — ومصدر النص نص رقمي من Turath (كتاب ٣٠٨٥٥).",
+ "promise": "متن أساسي",
+ "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ."
 }
