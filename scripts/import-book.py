@@ -23,6 +23,9 @@ def fetch(url, timeout=60):
 def load_catalog(path):
     return json.loads(open(path, "rb").read())
 
+def arabic(n):
+    return str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+
 TAG = re.compile(r"<[^>]+>")
 TITLE_SPAN = re.compile(r'<span[^>]*data-type="title"[^>]*>(.*?)</span>', re.S)
 
@@ -34,8 +37,25 @@ def clean(s):
     s = s.replace("\u200b", "").replace("\ufeff", "")
     return s
 
-def split_page(text):
-    """-> list of ('h'|'p', text)"""
+HEAD_RE = re.compile(r"^\s*(باب|الباب|كتاب|الكتاب|فصل|الفصل|مقدمة|المقدمة|مقدمات|الربع|ربع|القسم|خاتمة|الخاتمة|تنبيه|خطبة|العبادات|العادات|المهلكات|المنجيات)\b")
+
+DIAC = re.compile(r"[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]")
+
+DUA_OPEN = re.compile(r"^\s*[«\"']?\s*(اللَّهُمَّ|اللهم|سُبْحَانَ|سبحان|الْحَمْدُ|الحمد|رَبَّنَا|ربنا|أَعُوذُ|أعوذ|يَا |يا )")
+
+def is_heading(t):
+    """A title span is a heading when it reads like a title, not like a du'a fragment."""
+    t = t.strip()
+    if not t or len(t) > 140:
+        return False
+    if DUA_OPEN.match(DIAC.sub("", t)):
+        return False
+    if t.endswith(("،", ",")):
+        return False
+    return True
+
+def split_page(text, page_label=None):
+    """-> list of ('h'|'p', text, page_label)"""
     out = []
     for chunk in re.split(r"\n{2,}", clean(text)):
         chunk = chunk.strip()
@@ -46,9 +66,10 @@ def split_page(text):
             if not line:
                 continue
             if line.startswith("@@H@@"):
-                out.append(("h", line[5:].strip()))
+                cand = line[5:].strip()
+                out.append(("h" if is_heading(cand) else "p", cand, page_label))
             else:
-                out.append(("p", line))
+                out.append(("p", line, page_label))
     return out
 
 def build(entry, catalog):
@@ -63,16 +84,27 @@ def build(entry, catalog):
     if not pages:
         raise SystemExit(f"no pages for {tid}")
 
+    QUARTER = re.compile(r"الربع\s+(الأول|الثاني|الثالث|الرابع)")
+    marks = []  # (page, part name) in document order
+    for pg in pages:
+        blob = DIAC.sub("", TAG.sub(" ", pg.get("text", "")))
+        m = QUARTER.search(blob)
+        if m:
+            tail = blob[m.start():m.start() + 90]
+            nm = re.search(r"ربع\s+(العبادات|العادات|المهلكات|المنجيات)", tail)
+            marks.append((pg.get("page"), ("ربع " + nm.group(1)) if nm else tail.split(":")[0].strip()))
+
     chapters, cur = [], None
     for pg in pages:
-        for kind, txt in split_page(pg.get("text", "")):
+        label = pg.get("page")
+        for kind, txt, lab in split_page(pg.get("text", ""), label):
             if kind == "h":
                 if cur and (cur["blocks"] or cur["title"]):
                     chapters.append(cur)
-                cur = {"title": txt, "blocks": []}
+                cur = {"title": txt, "page": lab, "blocks": []}
             else:
                 if cur is None:
-                    cur = {"title": title, "blocks": []}
+                    cur = {"title": title, "page": lab, "blocks": []}
                 cur["blocks"].append(txt)
     if cur:
         chapters.append(cur)
@@ -98,34 +130,52 @@ def build(entry, catalog):
                 keep.append(t)
         c["blocks"] = keep
     chapters = [c for c in chapters if c["blocks"]]
+    if chapters and chapters[0]["title"].strip() == title.strip():
+        head = " ".join(chapters[0]["blocks"][:6])
+        if re.search(r"تأليف|تحقيق|طبع|الناشر|حقوق", head):
+            chapters = chapters[1:]
     if len(chapters) < 5:
         raise SystemExit(f"REJECT {entry['slug']}: only {len(chapters)} chapters parsed for turath id {tid} (text is unstructured or truncated)")
 
-    # parts: split chapters into up to 3 balanced parts
-    n = len(chapters)
-    nparts = 1 if n < 6 else (2 if n < 15 else 3)
-    size = -(-n // nparts)
+    # parts: real quarters when the source names them, else balanced fallback
+    def part_of(page):
+        name = None
+        for mpage, mname in marks:
+            try:
+                if page is not None and mpage is not None and int(page) >= int(mpage):
+                    name = mname
+            except Exception:
+                pass
+        return name
+
+    if len(marks) >= 2:
+        groups = []
+        for c in chapters:
+            nm = part_of(c.get("page")) or "المقدمات"
+            if groups and groups[-1][0] == nm:
+                groups[-1][1].append(c)
+            else:
+                groups.append((nm, [c]))
+    else:
+        n = len(chapters)
+        nparts = 1 if n < 6 else (2 if n < 15 else 3)
+        size = -(-n // nparts)
+        groups = [(f"القسم {['الأول','الثاني','الثالث'][pi]}", chapters[pi * size:(pi + 1) * size]) for pi in range(nparts)]
+
     parts, out_chs = [], []
-    for pi in range(nparts):
-        chunk = chapters[pi * size:(pi + 1) * size]
-        if not chunk:
-            continue
-        pid = f"p{pi+1}"
-        first = out_chs and len(out_chs) or 0
+    for pid_i, (ptitle, chunk) in enumerate([g for g in groups if g[1]], 1):
+        pid = f"p{pid_i}"
         ids = []
-        for ci, ch in enumerate(chunk):
+        for ch in chunk:
             number = len(out_chs) + 1
             cid = f"ch{number}"
             ids.append(cid)
-            blocks = []
-            for bi, text in enumerate(ch["blocks"]):
-                blocks.append({"id": f"{cid}-b{bi+1:03d}", "type": "t", "text": text})
-            out_chs.append({
-                "id": cid, "number": number, "title": ch["title"][:120],
-                "kicker": "", "subtitle": "", "partId": pid,
-                "partTitle": f"القسم {['الأول','الثاني','الثالث'][pi]}", "blocks": blocks,
-            })
-        parts.append({"id": pid, "title": f"القسم {['الأول','الثاني','الثالث'][pi]}", "chapterIds": ids})
+            page = ch.get("page")
+            title_txt = ch["title"][:120] + (f" · ص {arabic(page)}" if page else "")
+            blocks = [{"id": f"{cid}-b{bi+1:03d}", "type": "t", "text": tx} for bi, tx in enumerate(ch["blocks"])]
+            out_chs.append({"id": cid, "number": number, "title": title_txt, "kicker": "",
+                            "subtitle": "", "partId": pid, "partTitle": ptitle, "blocks": blocks})
+        parts.append({"id": pid, "title": ptitle, "chapterIds": ids})
 
     words = sum(len(b["text"].split()) for c in out_chs for b in c["blocks"])
     desc_src = out_chs[0]["blocks"][0]["text"] if out_chs[0]["blocks"] else ""
