@@ -1,3 +1,0 @@
-// Cover art: generated star-lattice patterns for the book covers.
-export function starPath(cx,cy,r,points=8){let p='';for(let k=0;k<points*2;k++){const rr=k%2?r*.45:r;const a=Math.PI*k/points-Math.PI/2;p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)}return p+'Z'}
-export function coverPattern(seed){const n=Math.abs(seed)%4;let g='';const step=44;for(let y=step/2;y<200;y+=step){for(let x=step/2;x<200;x+=step){const off=(Math.round(y/step)%2)*step/2;g+=`<path d="${starPath(x+off,y,n===1?15:n===2?11:13,n===3?6:8)}" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/>`}}return g}
