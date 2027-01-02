@@ -19,7 +19,11 @@
    "sample": false,
    "upcoming": false,
    "order": 1,
-   "kind": "نص"
+   "kind": "نص",
+   "promise": "متن أساسي",
+   "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ.",
+   "coverImage": "matn-abi-shujaa.webp",
+   "coverCredit": "غلاف طبعي من تصميم بنيان (لا صورة مصدر)"
   },
   {
    "slug": "umdat-al-fiqh",
@@ -39,7 +43,11 @@
    "sample": false,
    "upcoming": false,
    "order": 2,
-   "kind": "نص"
+   "kind": "نص",
+   "promise": "متن أساسي",
+   "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ.",
+   "coverImage": "umdat-al-fiqh.webp",
+   "coverCredit": "غلاف طبعي من تصميم بنيان (لا صورة مصدر)"
   },
   {
    "slug": "zad-mustaqni",
@@ -59,7 +67,11 @@
    "sample": false,
    "upcoming": false,
    "order": 3,
-   "kind": "نص"
+   "kind": "نص",
+   "promise": "متن أساسي",
+   "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ.",
+   "coverImage": "zad-mustaqni.webp",
+   "coverCredit": "غلاف طبعي من تصميم بنيان (لا صورة مصدر)"
   },
   {
    "slug": "aqida-wasitiyya",
@@ -79,7 +91,11 @@
    "sample": false,
    "upcoming": false,
    "order": 4,
-   "kind": "نص"
+   "kind": "نص",
+   "promise": "متن أساسي",
+   "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ.",
+   "coverImage": "aqida-wasitiyya.webp",
+   "coverCredit": "غلاف طبعي من تصميم بنيان (لا صورة مصدر)"
   },
   {
    "slug": "lumaa-itiqad",
@@ -99,7 +115,11 @@
    "sample": false,
    "upcoming": false,
    "order": 5,
-   "kind": "نص"
+   "kind": "نص",
+   "promise": "متن أساسي",
+   "promiseNote": "متن مختصر يُقرأ مع شيخ أو شرح، وليس مدخلًا معاصرًا للمبتدئ.",
+   "coverImage": "lumaa-itiqad.webp",
+   "coverCredit": "غلاف طبعي من تصميم بنيان (لا صورة مصدر)"
   },
   {
    "slug": "bidaya",
@@ -123,7 +143,9 @@
    "audio": {
     "availableSegments": 18
    },
-   "order": 6
+   "order": 6,
+   "promise": "نص مشروح",
+   "promiseNote": "نص المؤلف محفوظ، وحوله شرح مبسّط من إعداد بنيان."
   },
   {
    "slug": "arbain-nawawiyya",
@@ -144,7 +166,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 7
+   "order": 7,
+   "promise": "نص مشروح",
+   "promiseNote": "نص المؤلف محفوظ، وحوله شرح مبسّط من إعداد بنيان."
   },
   {
    "slug": "hikam-ataiyya",
@@ -165,7 +189,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 8
+   "order": 8,
+   "promise": "نص مشروح",
+   "promiseNote": "نص المؤلف محفوظ، وحوله شرح مبسّط من إعداد بنيان."
   },
   {
    "slug": "fawaid",
@@ -183,7 +209,9 @@
    "reader": "books/fawaid/read.html",
    "sample": false,
    "upcoming": false,
-   "order": 9
+   "order": 9,
+   "promise": "نص مشروح",
+   "promiseNote": "نص المؤلف محفوظ، وحوله شرح مبسّط من إعداد بنيان."
   },
   {
    "slug": "riyad-salihin",
@@ -204,7 +232,9 @@
    "coverImage": "riyad-salihin.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "upcoming": false,
-   "order": 10
+   "order": 10,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "wabil-sayyib",
@@ -224,7 +254,9 @@
    "coverImage": "wabil-sayyib.webp",
    "sample": false,
    "upcoming": false,
-   "order": 11
+   "order": 11,
+   "promise": "نص مشروح",
+   "promiseNote": "نص المؤلف محفوظ، وحوله شرح مبسّط من إعداد بنيان."
   },
   {
    "slug": "tadhkirat-sami",
@@ -245,7 +277,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 12
+   "order": 12,
+   "promise": "نص مشروح",
+   "promiseNote": "نص المؤلف محفوظ، وحوله شرح مبسّط من إعداد بنيان."
   },
   {
    "slug": "lataif-maarif",
@@ -266,7 +300,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 13
+   "order": 13,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "sayd-khatir",
@@ -287,7 +323,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 14
+   "order": 14,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "adab-dunya-din",
@@ -308,7 +346,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 15
+   "order": 15,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "mukhtasar-minhaj",
@@ -328,7 +368,9 @@
    "coverImage": "mukhtasar-minhaj.webp",
    "sample": false,
    "upcoming": false,
-   "order": 16
+   "order": 16,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "risala-qushayriyya",
@@ -349,7 +391,9 @@
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "sample": false,
    "upcoming": false,
-   "order": 17
+   "order": 17,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "madarij-salikin",
@@ -370,7 +414,9 @@
    "coverImage": "madarij-salikin.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "upcoming": false,
-   "order": 18
+   "order": 18,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   },
   {
    "slug": "ihya-ulum",
@@ -391,7 +437,9 @@
    "coverImage": "ihya-ulum.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
    "upcoming": false,
-   "order": 19
+   "order": 19,
+   "promise": "نص أصلي بلا شرح",
+   "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
   }
  ]
 }
