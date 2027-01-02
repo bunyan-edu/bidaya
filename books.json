@@ -132,16 +132,16 @@
    "description": "منهاج القاصدين مختصرًا في أربعة أرباع: العبادات، والعادات، والمهلكات، والمنجيات. النص قيد الإعداد الآن، وسيأتي كاملًا مع رقم صفحة المطبوع عند كل موضع.",
    "cover": "geo-mukh",
    "featured": false,
-   "chapterCount": 33,
-   "wordCount": 115818,
+   "chapterCount": 239,
+   "wordCount": 108841,
    "estimatedListenMinutes": 1331,
-   "data": null,
+   "data": "books/mukhtasar-minhaj/book.json",
    "page": "books/mukhtasar-minhaj/",
-   "reader": null,
+   "reader": "books/mukhtasar-minhaj/read.html",
    "coverColor": "#C08A3E",
    "coverImage": "mukhtasar-minhaj.webp",
-   "sample": true,
-   "upcoming": true
+   "sample": false,
+   "upcoming": false
   },
   {
    "slug": "wabil-sayyib",
