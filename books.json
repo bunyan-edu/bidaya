@@ -112,8 +112,8 @@
    "description": "خواطر ابن الجوزي في العلم والنفس والدنيا، كتبها على غير ترتيب باب، فجاءت مرآةً لحاله وفكره. النص قيد الإعداد الآن (٣٧٠ فصلًا بعناوين المؤلف)، وسيأتي كاملًا كما في المطبوع.",
    "cover": "geo-sayd",
    "featured": false,
-   "chapterCount": 370,
-   "wordCount": 101262,
+   "chapterCount": 390,
+   "wordCount": 138961,
    "estimatedListenMinutes": 1164,
    "data": null,
    "page": "books/sayd-khatir/",
@@ -121,8 +121,8 @@
    "coverColor": "#8A5A5A",
    "coverImage": "sayd-khatir.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
-   "sample": true,
-   "upcoming": true
+   "sample": false,
+   "upcoming": false
   },
   {
    "slug": "mukhtasar-minhaj",
