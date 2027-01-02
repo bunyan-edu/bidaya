@@ -370,7 +370,7 @@ body[data-theme="night"] .toast{background:#1e293b}
 .cmdk-hint{display:flex;gap:14px;justify-content:flex-end;padding:8px 14px;border-top:1px solid var(--border);color:var(--muted-2);font-size:var(--fs-micro)}
 
 /* ===== تحميل وحركة ===== */
-.skel-wrap{display:grid;gap:16px}
+.skel-wrap{display:grid;gap:16px;min-height:min(78vh,760px);align-content:start}
 .skel{display:block;border-radius:20px;background:linear-gradient(90deg,var(--input-bg) 0%,var(--card-solid) 50%,var(--input-bg) 100%);background-size:200% 100%;animation:skelshift 1.2s linear infinite}
 .skel-hero{height:170px}
 .skel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
