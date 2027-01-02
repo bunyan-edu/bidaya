@@ -158,14 +158,14 @@
    "chapterCount": 129,
    "wordCount": 31599,
    "estimatedListenMinutes": 1375,
-   "data": "books/lataif-maarif/book.json",
+   "data": null,
    "page": "books/lataif-maarif/",
-   "reader": "books/lataif-maarif/read.html",
+   "reader": null,
    "coverColor": "#9A6B2A",
    "coverImage": "lataif-maarif.webp",
    "coverCredit": "غلاف الطبعة، من نسخة مصوّرة على أرشيف الإنترنت (archive.org)",
-   "sample": false,
-   "upcoming": false,
+   "sample": true,
+   "upcoming": true,
    "order": 8
   },
   {
