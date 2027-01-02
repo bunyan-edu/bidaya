@@ -424,8 +424,8 @@ async function renderHome(){let app=$('#app');
  const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
  const first=ready[0]||catalog[0];
  app.innerHTML=`<section class="lib-head">${ornTile('star8','lib-head-wash')}
-   <div class="lib-head-top"><h1>اقرأ كتب التزكية بشرحٍ ميسّر</h1><span class="issue-chip"><span>العدد الأول</span><span class="issue-sep" aria-hidden="true">·</span><span>${arabic(catalog.length)} عنوانًا</span></span></div>
-   <p class="lib-standfirst">شرح مبسّط مع النص الأصلي، تُقرأ في جلسات قصيرة.</p>
+   <div class="lib-head-top"><h1>ابدأ بأساسيات دينك، ثم كتب التزكية</h1><span class="issue-chip"><span>العدد الأول</span><span class="issue-sep" aria-hidden="true">·</span><span>${arabic(catalog.length)} عنوانًا</span></span></div>
+   <p class="lib-standfirst">متون أساسية ونصوص كاملة من طبعات مذكورة، تُقرأ في جلسات قصيرة.</p>
    <div class="lib-hero-cta">
      <a class="button-primary" href="${readUrl(first.slug)}">${ico('book')}ابدأ بـ${esc(first.title)}</a>
      <button class="button-secondary" type="button" data-scroll-shelf>تصفّح المكتبة</button>
