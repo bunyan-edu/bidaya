@@ -402,6 +402,7 @@ async function audioCatalog(){
   return __audioCat;
 }
 const DUA_LINE="نسألكم الدعاء لأمي";
+window.addEventListener('resize',()=>{try{syncDuaOffsets()}catch(e){}});
 function mountDuaStrip(){
   const hdr=document.querySelector('.app-header');
   if(!hdr)return;
@@ -411,6 +412,17 @@ function mountDuaStrip(){
     <p class="dua-strip-line">${DUA_LINE}</p>
   </section>`);
   document.body.classList.add('dua-on');
+  syncDuaOffsets();
+}
+function syncDuaOffsets(){
+  const hdr=document.querySelector('.app-header');
+  const strip=document.getElementById('dua-strip');
+  if(!strip)return;
+  const hr=hdr?hdr.getBoundingClientRect():{height:0,top:0};
+  const headerVisible=hdr&&getComputedStyle(hdr).display!=='none';
+  const hdrH=headerVisible?Math.round(hr.top+hr.height):0;
+  document.documentElement.style.setProperty('--hdr-h',hdrH+'px');
+  document.documentElement.style.setProperty('--dua-h',Math.round(strip.getBoundingClientRect().height)+'px');
 }
 
 async function renderHome(){let app=$('#app');
