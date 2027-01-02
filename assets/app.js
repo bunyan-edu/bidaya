@@ -325,6 +325,7 @@ async function init(){ensureIcons();ensureOrn();
  catalog.sort((a,b)=>(a.order??999)-(b.order??999))
  if(new URLSearchParams(location.search).get('sample')==='0')catalog=catalog.filter(b=>!b.sample)
  setNav();
+ mountDuaStrip();
  const appEl=$('#app');if(appEl)appEl.removeAttribute('aria-busy');
  if(page==='library'){const first=catalog.find(b=>!b.sample)||catalog[0];if(first){try{book=await(await fetch(`${base}books/${first.slug}/book.json`,{cache:'no-cache'})).json()}catch{book=null}}
    await Promise.all(catalog.filter(b=>!b.sample&&!(b.audio&&typeof b.audio.availableSegments==='number')).map(async b=>{try{const ix=await(await fetch(`${base}books/${b.slug}/audio/index.json`,{cache:'no-cache'})).json();b.audio={availableSegments:Object.keys(ix.blocks||{}).filter(k=>!/-b\d+$/.test(k)).length}}catch(_){b.audio={availableSegments:0}}}));
@@ -475,6 +476,7 @@ async function renderHome(){let app=$('#app');
  document.querySelectorAll('.lib-tab').forEach(t=>t.addEventListener('click',()=>{libCat=t.dataset.cat||'';document.querySelectorAll('.lib-tab').forEach(x=>{const on=x===t;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter()}));
  const clr=document.querySelector('[data-lib-clear]');if(clr)clr.addEventListener('click',()=>{libQ='';libCat='';const qq=$('#lib-q');if(qq)qq.value='';document.querySelectorAll('.lib-tab').forEach(x=>{const on=!(x.dataset.cat);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter();qq&&qq.focus()});
  applyLibFilter();
+ mountDuaStrip();
  setupSearch();}
 let libQ='',libCat='';
 function libNorm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim()}
