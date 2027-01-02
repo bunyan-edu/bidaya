@@ -1767,3 +1767,9 @@ body[data-iconstyle="2"] .rt-ico svg,body[data-iconstyle="2"] .icon{stroke-width
 body[data-iconstyle="3"] .rt-ico svg,body[data-iconstyle="3"] .icon{stroke-width:2.1!important}
 body[data-iconstyle="3"] .rt-ico svg,body[data-iconstyle="3"] .icon{stroke-linecap:square!important;stroke-linejoin:miter!important}
 body[data-iconstyle="2"] .rt-ico svg,body[data-iconstyle="2"] .icon{stroke-linecap:round!important;stroke-linejoin:round!important}
+/* بحث الهيدر على صفحة القراءة: كان صندوقه بعرض صفر فلا يمكن الكتابة فيه */
+@media(min-width:1024px){body[data-page="reader"] .search-box{width:clamp(220px,22vw,340px)}}
+body[data-page="reader"] .search-box input{min-width:0}
+@media(min-width:1024px){
+  body[data-page="reader"] .app-header .search-box{display:block!important;width:clamp(220px,22vw,340px)!important;min-width:180px!important;visibility:visible!important;opacity:1!important}
+}
