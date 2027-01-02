@@ -31,7 +31,7 @@ TITLE_SPAN = re.compile(r'<span[^>]*data-type="title"[^>]*>(.*?)</span>', re.S)
 
 def clean(s):
     s = re.sub(r"<br\s*/?>", "\n", s, flags=re.I)
-    s = TITLE_SPAN.sub(lambda m: "\n\n@@H@@ " + TAG.sub("", m.group(1)) + "\n\n", s)
+    s = TITLE_SPAN.sub(lambda m: "\n\n@@H@@ " + re.sub(r"\s*\n\s*", " ", TAG.sub("", m.group(1))) + "\n\n", s)
     s = TAG.sub("", s)
     s = html.unescape(s)
     s = s.replace("\u200b", "").replace("\ufeff", "")
@@ -40,6 +40,8 @@ def clean(s):
 HEAD_RE = re.compile(r"^\s*(باب|الباب|كتاب|الكتاب|فصل|الفصل|مقدمة|المقدمة|مقدمات|الربع|ربع|القسم|خاتمة|الخاتمة|تنبيه|خطبة|العبادات|العادات|المهلكات|المنجيات)\b")
 
 DIAC = re.compile(r"[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]")
+
+CONNECT_OPEN = re.compile(r"^\s*(قال |وأما |الصنف |ثم |وقد |فقال |قلت |انظر |وقال )")
 
 DUA_OPEN = re.compile(r"^\s*[«\"']?\s*(اللَّهُمَّ|اللهم|سُبْحَانَ|سبحان|الْحَمْدُ|الحمد|رَبَّنَا|ربنا|أَعُوذُ|أعوذ|يَا |يا )")
 
@@ -53,7 +55,8 @@ def is_heading(t):
         return True   # long but genuine chapter heading
     if len(t) > 140:
         return False
-    if DUA_OPEN.match(DIAC.sub("", t)):
+    plain = DIAC.sub("", t)
+    if DUA_OPEN.match(plain) or CONNECT_OPEN.match(plain):
         return False
     if t.endswith(("،", ",")):
         return False
@@ -99,10 +102,22 @@ def build(entry, catalog):
             nm = re.search(r"ربع\s+(العبادات|العادات|المهلكات|المنجيات)", tail)
             marks.append((pg.get("page"), ("ربع " + nm.group(1)) if nm else tail.split(":")[0].strip()))
 
-    chapters, cur = [], None
+    items = []
     for pg in pages:
-        label = pg.get("page")
-        for kind, txt, lab in split_page(pg.get("text", ""), label):
+        items.extend(split_page(pg.get("text", ""), pg.get("page")))
+
+    # numbering policy: in books whose headings are numbered (باب ١، ٢، ...), a heading
+    # without a number is body text, not a chapter (keeps du'a fragments out of the titles)
+    NUM_HEAD = re.compile(r"^[\s\(\[]*[\d\u0660-\u0669]+\s*[-–—.)]\s*(باب|كتاب|فصل|الربع|مقدمة|خاتمة)")
+    heads = [t for k, t, _ in items if k == "h"]
+    numbered = [t for t in heads if NUM_HEAD.match(DIAC.sub("", t))]
+    KEEP_HEAD = re.compile(r"^[\s\(\[]*(كتاب|مقدمة|خاتمة|الربع|مقدمات)")
+    if heads and len(numbered) / len(heads) >= 0.6:
+        items = [(("h" if (NUM_HEAD.match(DIAC.sub("", t)) or KEEP_HEAD.match(DIAC.sub("", t))) else "p"), t, lab) for k, t, lab in items]
+
+    chapters, cur = [], None
+    if True:
+        for kind, txt, lab in items:
             if kind == "h":
                 if cur and (cur["blocks"] or cur["title"]):
                     chapters.append(cur)
