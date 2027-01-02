@@ -398,6 +398,33 @@ async function audioCatalog(){
   try{const j=await(await fetch(base+'audio-catalog.json',{cache:'no-cache'})).json();__audioCat=Array.isArray(j.books)?j.books:[]}catch(e){__audioCat=[]}
   return __audioCat;
 }
+const DUA_PHRASES=["اللهم اغفر لها وارحمها","نسألكم الدعاء لأمي","اللهم اجعل قبرها روضة من رياض الجنة","سبحان الله وبحمده، سبحان الله العظيم"];
+let duaTimer=null,duaIdx=0;
+function duaDismissed(){try{return localStorage.getItem('bunyan-dua-dismissed')==='1'}catch(e){return false}}
+function duaStrip(){
+  if(duaDismissed())return '';
+  return `<section class="dua-strip" id="dua-strip" aria-label="دعاء لأم صاحب المكتبة">
+    <span class="dua-strip-mark" aria-hidden="true">﷽</span>
+    <p class="dua-strip-line"><span id="dua-text">${DUA_PHRASES[0]}</span></p>
+    <button class="dua-strip-close" type="button" aria-label="إخفاء الدعاء">×</button>
+  </section>`;
+}
+function startDuaStrip(){
+  const strip=document.getElementById('dua-strip'); if(!strip)return;
+  if(duaTimer)clearInterval(duaTimer);
+  const txt=document.getElementById('dua-text');
+  duaTimer=setInterval(()=>{
+    if(!document.getElementById('dua-strip')){clearInterval(duaTimer);duaTimer=null;return}
+    duaIdx=(duaIdx+1)%DUA_PHRASES.length;
+    txt.style.opacity='0';
+    setTimeout(()=>{txt.textContent=DUA_PHRASES[duaIdx];txt.style.opacity='1'},600);
+  },9000);
+  strip.querySelector('.dua-strip-close')?.addEventListener('click',()=>{
+    try{localStorage.setItem('bunyan-dua-dismissed','1')}catch(e){}
+    clearInterval(duaTimer);duaTimer=null;strip.remove();
+  });
+}
+
 async function renderHome(){let app=$('#app');
  await prewarmCovers(catalog.slice(0,4));
  const mins=minutesThisMonth(),done=Object.values(state.status).filter(v=>v==='done').length,notes=(state.highlights||[]).length;
@@ -408,7 +435,7 @@ async function renderHome(){let app=$('#app');
  const audioBooks=(await audioCatalog()).slice(0,3);
  const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
  const first=ready[0]||catalog[0];
- app.innerHTML=`<section class="lib-head">${ornTile('star8','lib-head-wash')}
+ app.innerHTML=`${duaStrip()}<section class="lib-head">${ornTile('star8','lib-head-wash')}
    <div class="lib-head-top"><h1>اقرأ كتب التزكية بشرحٍ ميسّر</h1><span class="issue-chip"><span>العدد الأول</span><span class="issue-sep" aria-hidden="true">·</span><span>${arabic(catalog.length)} عنوانًا</span></span></div>
    <p class="lib-standfirst">شرح مبسّط مع النص الأصلي، تُقرأ في جلسات قصيرة.</p>
    <div class="lib-hero-cta">
@@ -461,6 +488,7 @@ async function renderHome(){let app=$('#app');
  document.querySelectorAll('.lib-tab').forEach(t=>t.addEventListener('click',()=>{libCat=t.dataset.cat||'';document.querySelectorAll('.lib-tab').forEach(x=>{const on=x===t;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter()}));
  const clr=document.querySelector('[data-lib-clear]');if(clr)clr.addEventListener('click',()=>{libQ='';libCat='';const qq=$('#lib-q');if(qq)qq.value='';document.querySelectorAll('.lib-tab').forEach(x=>{const on=!(x.dataset.cat);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false')});applyLibFilter();qq&&qq.focus()});
  applyLibFilter();
+ startDuaStrip();
  setupSearch();}
 let libQ='',libCat='';
 function libNorm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim()}
