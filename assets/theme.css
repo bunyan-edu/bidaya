@@ -1791,3 +1791,4 @@ body[data-page="reader"] .search-box input{min-width:0}
 .dua-strip-close:hover{background:color-mix(in srgb,var(--c-gold,#B08A3E) 12%,transparent)}
 @media (max-width:520px){.dua-strip{padding:8px 40px;margin-bottom:10px}.dua-strip-line{font-size:13.5px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){#dua-text{transition:none}}
+#app > .dua-strip{order:-1}
