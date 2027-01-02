@@ -34,6 +34,8 @@ def main():
         b['sample'] = not installed
         b['upcoming'] = not installed
         if not installed:
+            b['data'] = None
+            b['reader'] = None
             d = b.get('description', '') or ''
             d2 = d.replace('النص كامل، ورقم صفحة المطبوع عند كل موضع.',
                            'النص قيد الإعداد الآن، وسيأتي كاملًا مع رقم صفحة المطبوع عند كل موضع.')
