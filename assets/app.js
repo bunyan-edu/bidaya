@@ -321,6 +321,7 @@ function setNav(){shellSidebar();shellHeader();shellTabbar();try{syncThemeLabels
 async function init(){ensureIcons();ensureOrn();
  setNav();applySettings();try{mountFatiha()}catch(e){}if(page==='static'){setupSearch();return}skeleton();
  try{catalog=(await (await fetch(base+'books.json',{cache:'no-cache'})).json()).books||[]}catch{catalog=[]}
+ catalog.sort((a,b)=>(a.order??999)-(b.order??999))
  if(new URLSearchParams(location.search).get('sample')==='0')catalog=catalog.filter(b=>!b.sample)
  setNav();
  const appEl=$('#app');if(appEl)appEl.removeAttribute('aria-busy');
