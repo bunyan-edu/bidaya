@@ -153,6 +153,7 @@ function shellSidebar(){
   const last=catalog.find(b=>state.progress[b.slug]);
   const done=Object.values(state.status).filter(v=>v==='done').length;
   const mins=minutesThisMonth(),goal=Math.max(1,state.goal||30);
+  const goalPctVal=Math.min(100,Math.round(mins/goal*100));
   const items=[['library','المكتبة',base,ICONS.grid,catalog.length],['personal','مكتبتي',base+'my-library.html',ICONS.book,Object.keys(state.status).length],['stats','إحصائياتي',base+'statistics.html',ICONS.chart,done],['highlights','تظليلاتي',base+'highlights.html',ICONS.marker,(state.highlights||[]).length],['bookmarks','علاماتي',base+'bookmarks.html',ico('bookmark'),(state.bookmarks||[]).length]];
   el.innerHTML=`<div class="sidebar-inner">
     <button class="sidebar-cta" data-continue-read>${ICONS.play}<span>${last?'تابع القراءة':'ابدأ القراءة'}</span></button>
@@ -160,7 +161,7 @@ function shellSidebar(){
       ${items.map(([k,label,href,ico,count])=>`<a class="nav-item${page===k?' active':''}" href="${href}"><span>${ico}<span>${label}</span></span><span class="nav-count">${arabic(count)}</span></a>`).join('')}
     </nav></div>
     <div class="sidebar-foot">
-      <div class="goal-card" title="${mins>=goal?'تجاوزت هدف الشهر':'هدف الشهر '+arabic(goal)+' دقيقة'}" aria-label="${mins>=goal?'تجاوزت هدف الشهر: '+arabic(mins)+' دقيقة من هدف '+arabic(goal):'هدف الشهر: '+arabic(mins)+' من '+arabic(goal)+' دقيقة'}"><div class="goal-head"><span>${mins>=goal?'الهدف اتحقق ✓':'هدف الشهر'}</span><span>${arabic(Math.min(100,Math.round(mins/goal*100)))}%</span></div><div class="goal-track"><span style="width:${Math.min(100,Math.round(mins/goal*100))}%"></span></div><div class="goal-head" style="margin:6px 0 0;font-weight:500;color:var(--muted)"><span>${arabic(mins)} من ${arabic(goal)} دقيقة${mins>=goal?' · +'+arabic(mins-goal):''}</span></div></div>
+      <div class="goal-card" title="${mins>=goal?'تجاوزت هدف الشهر':'هدف الشهر: '+arabic(mins)+' من '+arabic(goal)+' دقيقة'}" aria-label="${mins>=goal?'تجاوزت هدف الشهر: '+arabic(mins)+' دقيقة من هدف '+arabic(goal):'هدف الشهر: '+arabic(mins)+' دقيقة مقروءة من '+arabic(goal)}"><div class="goal-head"><span>${mins>=goal?'الهدف اتحقق ✓':'هدف الشهر'}</span><span>${arabic(goalPctVal)}%</span></div><div class="goal-track"><span style="width:${goalPctVal}%"></span></div><div class="goal-head" style="margin:6px 0 0;font-weight:500;color:var(--muted)"><span>${arabic(mins)} دقيقة مقروءة من ${arabic(goal)}${mins>=goal?' · +'+arabic(mins-goal):''}</span></div></div>
       <div class="theme-row"><span>المظهر</span><button class="theme-toggle" data-theme-toggle>${ICONS.moon}<span data-theme-label>${state.settings.theme==='night'?'ليلي':'نهاري'}</span></button></div>
     </div>`;
 }
@@ -463,7 +464,8 @@ async function renderHome(){let app=$('#app');
 let libQ='',libCat='';
 function libNorm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim()}
 function applyLibFilter(){
-  if(page!=='library'||!catalog.length)return;
+  if(!catalog.length)return;
+  if(!document.querySelector('.book-card[data-slug],.soon-row[data-slug]'))return;
   const q=libNorm(libQ);
   const ok=b=>{if(libCat&&(b.category||'')!==libCat)return false;if(!q)return true;return libNorm((b.title||'')+' '+(b.author||'')+' '+(b.category||'')).includes(q)};
   const ready=catalog.filter(b=>!b.sample),soon=catalog.filter(b=>b.sample);
