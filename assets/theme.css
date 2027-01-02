@@ -1870,6 +1870,15 @@ body[data-theme="grey"] .lib-tab.active{background:#6E5F41!important;border-colo
 .sheet-result mark{background:color-mix(in srgb,var(--c-gold,#B08A3E) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .sheet-result small{direction:rtl;unicode-bidi:isolate;display:block}
 .sheet-result mark{direction:inherit;unicode-bidi:isolate;background:color-mix(in srgb,var(--c-gold,#B08A3E) 26%,transparent);color:inherit;padding:0 1px;border-radius:3px}
+.sheet-count--sub{margin-top:14px;color:var(--muted-2);font-size:12px}
+.sheet-near{margin-top:12px;border-top:1px solid var(--border);padding-top:6px}
+.sheet-near>summary{cursor:pointer;font-family:var(--ui);font-size:12.5px;color:var(--muted);padding:6px 2px}
+.sheet-near .sheet-result{margin-top:8px}
+.sheet-all{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);font-family:var(--ui);font-size:12.5px;color:var(--text);cursor:pointer}
+.search-results .sheet-result{margin-bottom:6px}
+.search-results .sheet-count{margin:4px 4px 8px}
+.search-results .sheet-hint{margin:6px 6px}
+
 @media (min-width:761px){.search-results{width:480px;max-width:calc(100vw - 40px)}}
 /* قارئ مضغوط: صف واحد + شريط دعاء رفيع = ٨٨px */
 body.reader-compact[data-page="reader"] .reader-bar,
