@@ -46,7 +46,12 @@ DUA_OPEN = re.compile(r"^\s*[«\"']?\s*(اللَّهُمَّ|اللهم|سُبْ
 def is_heading(t):
     """A title span is a heading when it reads like a title, not like a du'a fragment."""
     t = t.strip()
-    if not t or len(t) > 140:
+    if not t:
+        return False
+    core = re.sub(r"^[\s\d\u0660-\u0669\-–—\.\(\)\[\]«»،:;]+", "", DIAC.sub("", t))
+    if HEAD_RE.match(core) and len(t) <= 300:
+        return True   # long but genuine chapter heading
+    if len(t) > 140:
         return False
     if DUA_OPEN.match(DIAC.sub("", t)):
         return False
