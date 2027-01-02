@@ -39,6 +39,9 @@ def main():
                 chs = j.get('chapters', [])
                 b['chapterCount'] = len(chs)
                 b['wordCount'] = sum(len(x.get('text', '').split()) for c in chs for x in c.get('blocks', []))
+                b['data'] = f'books/{slug}/book.json'
+                if os.path.exists(os.path.join(ROOT, 'books', slug, 'read.html')):
+                    b['reader'] = f'books/{slug}/read.html'
             except Exception:
                 pass
         if not installed:
