@@ -953,6 +953,7 @@ function compactReaderChrome(){
     hdr.appendChild(row);
     if(pct){pct.classList.add('rc-pct'); row.appendChild(pct)}
     const tools=document.createElement('div'); tools.className='rc-tools';
+    const menu0=document.querySelector('#rt-menu'); if(menu0){menu0.classList.add('rt-menu--float'); document.body.appendChild(menu0);}
     tb.querySelectorAll('.rt-cell').forEach(c=>tools.appendChild(c));
     const more=tb.querySelector('[data-rt-more]'); if(more)tools.appendChild(more);
     row.appendChild(tools);
@@ -967,6 +968,7 @@ function compactReaderChrome(){
       lastY=y;
     },{passive:true});
   }
+  const menuNow=document.querySelector('#rt-menu'); if(menuNow&&menuNow.parentElement!==document.body){menuNow.classList.add('rt-menu--float'); document.body.appendChild(menuNow)}
   const sync=()=>{const c=document.getElementById('rc-chapter'); const src=document.getElementById('rb-chapter'); if(c&&src)c.textContent=src.textContent||''};
   sync(); setInterval(sync,800);
 }
