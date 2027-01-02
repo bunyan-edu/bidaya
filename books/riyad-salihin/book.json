@@ -8,7 +8,7 @@
  "direction": "rtl",
  "category": "حديث",
  "description": "بسم الله الرحمن الرحيم",
- "editionNote": "نسخة الفحل، دار الوطن",
+ "editionNote": "الناشر: دار ابن كثير، دمشق – بيروت — المحقق: د. ماهر ياسين الفحل — الطبعة: الأولى ١٤٢٨هـ (كما في بطاقة المصدر).",
  "chapterCount": 373,
  "wordCount": 155226,
  "estimatedListenMinutes": 0,
@@ -43040,5 +43040,7 @@
  "omitted": {
   "indexChapters": [],
   "debrisBlocks": 4
- }
+ },
+ "promise": "نص أصلي بلا شرح",
+ "promiseNote": "نص كامل كما في طبعته، بلا شرح ولا إضافة."
 }
