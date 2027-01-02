@@ -321,7 +321,7 @@ async function init(){ensureIcons();ensureOrn();
  setNav();
  const appEl=$('#app');if(appEl)appEl.removeAttribute('aria-busy');
  if(page==='library'){const first=catalog.find(b=>!b.sample)||catalog[0];if(first){try{book=await(await fetch(`${base}books/${first.slug}/book.json`,{cache:'no-cache'})).json()}catch{book=null}}
-   await Promise.all(catalog.filter(b=>!b.sample).map(async b=>{try{const ix=await(await fetch(`${base}books/${b.slug}/audio/index.json`,{cache:'no-cache'})).json();b.audio={availableSegments:Object.keys(ix.blocks||{}).filter(k=>!/-b\d+$/.test(k)).length}}catch(_){b.audio={availableSegments:0}}}));
+   await Promise.all(catalog.filter(b=>!b.sample&&!(b.audio&&typeof b.audio.availableSegments==='number')).map(async b=>{try{const ix=await(await fetch(`${base}books/${b.slug}/audio/index.json`,{cache:'no-cache'})).json();b.audio={availableSegments:Object.keys(ix.blocks||{}).filter(k=>!/-b\d+$/.test(k)).length}}catch(_){b.audio={availableSegments:0}}}));
    return renderHome();}
  if(page==='about')return renderAbout();
  if(page==='personal'){renderPersonal();return ensureCrumbs()}
